@@ -1,0 +1,34 @@
+// Emülatörde gerçek APK: açılış, GPS, sürüş, seslendirme, mikrofon, arka plan servisi, geri tuşu
+const {execFileSync}=require('child_process'),assert=require('assert'),fs=require('fs');
+const adb=(...a)=>execFileSync('adb',a,{encoding:'utf8',maxBuffer:5e7}).trim(),sh=c=>adb('shell',c),sleep=t=>new Promise(r=>setTimeout(r,t));
+const shot=n=>{fs.mkdirSync('shots',{recursive:true});fs.writeFileSync('shots/'+n+'.png',execFileSync('adb',['exec-out','screencap','-p'],{maxBuffer:5e7}))};
+let ws,id=0;const wait=new Map();
+async function connect(){for(let i=0;i<40;i++){try{adb('forward','tcp:9333','localabstract:webview_devtools_remote_'+sh('pidof com.estnavi.app').split(' ')[0]);const j=await(await fetch('http://127.0.0.1:9333/json')).json(),p=j.find(x=>x.url.includes('motor-nav'));
+  if(p){ws=new WebSocket(p.webSocketDebuggerUrl);await new Promise((r,x)=>{ws.onopen=r;ws.onerror=x});ws.onmessage=e=>{const m=JSON.parse(e.data);if(m.id){wait.get(m.id)?.(m);wait.delete(m.id)}else if(m.method==='Runtime.exceptionThrown'){errs.push(m.params.exceptionDetails.exception?.description||'?')}};ws.send(JSON.stringify({id:++id,method:'Runtime.enable'}));return}}catch{}await sleep(1500)}throw new Error('sayfaya bağlanılamadı')}
+const errs=[],ev=e=>new Promise((r,x)=>{const n=++id;setTimeout(()=>x(new Error('zaman aşımı: '+e)),30000);wait.set(n,m=>m.result.exceptionDetails?x(new Error(JSON.stringify(m.result.exceptionDetails.exception?.description))):r(m.result.result.value));ws.send(JSON.stringify({id:n,method:'Runtime.evaluate',params:{expression:e,awaitPromise:true,returnByValue:true,userGesture:true}}))});
+const until=async(e,t=30,n=e)=>{for(let i=0;i<t;i++){if(await ev(e))return;await sleep(1000)}throw new Error('olmadı: '+n)};
+const geo=(lat,lon)=>adb('emu','geo','fix',String(lon),String(lat));
+const svc=()=>sh('dumpsys activity services com.estnavi.app');
+(async()=>{const api=+sh('getprop ro.build.version.sdk');console.log('Android API',api);
+ for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','RECORD_AUDIO',...(api>=31?['BLUETOOTH_CONNECT']:[]),...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant com.estnavi.app android.permission.'+p);
+ geo(40.9903,29.0253);sh('am start -W -n com.estnavi.app/.MainActivity');await connect();
+ await until("document.readyState==='complete'&&typeof S!=='undefined'");console.log('UA',await ev('navigator.userAgent'));
+ assert.equal(await ev('typeof EstNative'),'object');assert.equal(await ev('isSecureContext'),true);
+ const g=setInterval(()=>{try{geo(40.9903,29.0253)}catch{}},1500);await until('!!S.pos',40,'ilk konum');clearInterval(g);console.log('konum',await ev('S.pos'));
+ await until('map.loaded()',40,'harita').catch(e=>console.log('uyarı',e.message));await sleep(3000);shot('1-ana');console.log('hava:',await ev("$('wx').textContent"));
+ await ev("setDest([29.0253,41.0003],'Test');0");await until("!$('go').disabled",60,'rota');console.log('rotalar',await ev("$('cards').textContent"));await sleep(2500);shot('2-rota');
+ await ev("$('go').click()");await sleep(3000);shot('3-surus');let d=svc();assert(/isForeground=true/.test(d),'ön plan servisi yok');console.log('servis:',(d.match(/isForeground=.*/)||[''])[0]);
+ // rota boyunca ilerle, sonra uygulamayı arka plana at
+ const line=await ev('S.nav.r.line');const at=()=>ev('S.nav?S.nav.at:-1');let k=0;const go=async n=>{for(let i=0;i<n&&k<line.length-2;i++,k++){geo(line[k][1],line[k][0]);await sleep(1100)}};
+ await go(5);const a1=await at();sh('input keyevent HOME');await sleep(1500);assert.equal(await ev('document.hidden'),true);await go(6);const a2=await at();console.log('ilerleme önde',a1,'arkada',a2);assert(a2>a1,'arka planda konum gelmiyor');
+ sh('input keyevent SLEEP');await sleep(2000);await go(5);const a3=await at();console.log('ekran kapalı',a3);assert(a3>a2,'ekran kapalıyken konum gelmiyor');
+ sh('input keyevent WAKEUP');sh('wm dismiss-keyguard');sh('am start -n com.estnavi.app/.MainActivity');await sleep(2500);
+ // mikrofon ve grup
+ await ev("$('mk').click()");await until('T.on&&!!T.mic',20,'mikrofon');await until('T.peer&&T.peer.open',25,'grup sunucusu');await sleep(1500);d=svc();console.log('servis:',(d.match(/isForeground=.*/)||[''])[0]);
+ const am=sh('dumpsys audio');console.log('ses modu:',(am.match(/MODE_IN_COMMUNICATION|mMode.*|Actual mode.*/)||[''])[0]);
+ await ev("show('talk',true)");await sleep(800);shot('4-grup');await ev("show('talk',false);leaveGroup()");
+ await ev("$('stop').click()");await sleep(1500);assert(!/isForeground=true/.test(svc()),'servis kapanmadı');assert.equal(await ev('document.body.dataset.view'),'plan');
+ sh('input keyevent BACK');await sleep(1200);assert.equal(await ev('document.body.dataset.view'),'home');
+ await ev("store.set('theme','dark');theme()");await sleep(4000);shot('5-gece');
+ const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|W EST |E AndroidRuntime/.test(l));console.log('kayıt:',crash.slice(0,20).join('\n')||'temiz');assert(!crash.some(l=>/FATAL/.test(l)));
+ console.log('sayfa hataları',errs);assert.equal(errs.length,0);console.log('ANDROID OK');process.exit()})().catch(e=>{try{shot('hata')}catch{}console.error(e);try{console.log(adb('logcat','-d').split('\n').filter(l=>/estnavi|EST |AndroidRuntime|chromium/.test(l)).slice(-40).join('\n'))}catch{}process.exit(1)});

@@ -57,9 +57,26 @@ public class MainActivity extends Activity implements LocationListener {
                 if ("https".equals(u.getScheme())) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) {}
                 return true;
             }
-            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { setActive(false, false); recreate(); return true; }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+                android.util.Log.w("EST", "sayfa sureci kapandi, crash=" + d.didCrash());
+                setActive(false, false);
+                long now = SystemClock.elapsedRealtime();
+                crashes = now - lastCrash < 120000 ? crashes + 1 : 1; lastCrash = now;
+                if (crashes < 3) recreate(); else failed(); // sonsuz açılma döngüsüne girme
+                return true;
+            }
         });
         web.loadUrl(HOME);
+    }
+
+    private static int crashes; private static long lastCrash;
+    private void failed() {
+        WebView w = web; web = null;
+        android.widget.TextView t = new android.widget.TextView(this);
+        t.setText("EST Navi açılamadı.\n\nPlay Store'dan “Android System WebView” ve “Chrome” uygulamalarını güncelle, sonra yeniden dene.\n\nYeniden denemek için dokun.");
+        t.setTextColor(0xffffffff); t.setTextSize(20); t.setGravity(android.view.Gravity.CENTER); t.setPadding(64, 64, 64, 64); t.setBackgroundColor(0xff0b4da2);
+        t.setOnClickListener(v -> { crashes = 0; recreate(); });
+        setContentView(t); if (w != null) w.destroy();
     }
 
     private WebResourceResponse asset(Uri u) {
@@ -211,12 +228,13 @@ public class MainActivity extends Activity implements LocationListener {
     @Override protected void onStart() { super.onStart(); visible = true; if (nav || talk) syncService(); if (wantLoc) startLoc(); }
     @Override protected void onStop() { visible = false; if (!nav) stopLoc(); super.onStop(); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+        if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("!!(window.__est&&__est.back&&__est.back())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
         stopLoc(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
         stopService(new Intent(this, RideService.class));
-        tts.shutdown(); tts = null; WebView w = web; web = null; w.destroy(); super.onDestroy();
+        tts.shutdown(); tts = null; WebView w = web; web = null; if (w != null) w.destroy(); super.onDestroy();
     }
 
     /** Yalnızca APK içindeki sayfa yüklendiği için bu köprüye başka site erişemez. */
