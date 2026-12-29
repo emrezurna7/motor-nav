@@ -5,7 +5,7 @@ const G=9.81,deg=r=>r*180/Math.PI,A={imuT:0,lean:0,show:0};
 const newRide=()=>({hist:[],brk:[],gaz:0,turns:[],limT:0,over5:0,over20:0,R:0,L:0,cur:null,last:0,ev:null});
 const rideOf=()=>S.log?(S.log.a=S.log.a||newRide()):null;
 // wz: telefonun yukarı eksenindeki dönüş hızı (rad/sn, sola artı). Motorla yatan eksende sin(açı)=v*wz/g
-function imu(wz){if(!S.nav||S.sim)return;A.imuT=Date.now();const v=S.spd||0;leanStep(v<4?0:Math.asin(Math.max(-.87,Math.min(.87,v*wz/G))),v,.35)}
+function imu(wz){if(!S.nav&&!S.free||S.sim)return;A.imuT=Date.now();const v=S.spd||0;leanStep(v<4?0:Math.asin(Math.max(-.87,Math.min(.87,v*wz/G))),v,.35)}
 function leanGps(v,h){const p=A.gps,t=Date.now();A.gps=h==null||v<4?null:{h,t};if(t-A.imuT<2500)return; // sensör varsa gerek yok
  if(!p||!A.gps){leanStep(0,v,1);return}const dt=(t-p.t)/1000;if(dt<.4||dt>4)return;
  const w=-(((h-p.h+540)%360)-180)*Math.PI/180/dt;leanStep(Math.max(-1.05,Math.min(1.05,Math.atan(v*w/G))),v,.7)}

@@ -9,7 +9,7 @@ const onMsg={ // gelen ileti türleri
 function link(c,name){const id=c.peer;T.links.get(id)?.close();T.links.set(id,c);c.fname=String(name||'Sürücü').slice(0,20);
  c.on('data',d=>{if(d&&typeof d==='object'&&T.links.get(id)===c&&Object.hasOwn(onMsg,d.f))onMsg[d.f](id,d)});
  const gone=()=>{if(T.links.get(id)===c){T.links.delete(id);forget(id);fList()}};c.on('close',gone);c.on('error',gone);
- const hi=()=>{fSent=0;sendPos();hzHello(c)};c.open?hi():c.on('open',hi)}
+ const hi=()=>{fSent=0;sendPos();hzHello(c);raceHello(c)};c.open?hi():c.on('open',hi)}
 function toAll(d){let n=0;for(const c of T.links.values())if(c.open){c.send(d);n++}return n}
 function sendPos(){if(!T.on||!S.pos||!shares()||Date.now()-fSent<2500)return;fSent=Date.now();toAll({f:'pos',p:S.pos.map(x=>+x.toFixed(5)),h:S.hd??null,v:Math.round((S.spd||0)*3.6)})}
 setInterval(sendPos,5000);

@@ -35,17 +35,17 @@ async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=
 // ---- tema
 function theme(){const f=store.get('theme'),h=new Date().getHours(),day=S.isDay??(h>=7&&h<19),t=f||(day?'light':'dark');if(document.documentElement.dataset.theme===t&&S.theme===t)return;
  document.documentElement.dataset.theme=t;if(S.theme!==t){S.theme=t;map.setStyle(API[t==='dark'?'dark':'style'],{diff:false})}}
-setInterval(()=>{if(document.hidden)return;theme();if(!S.nav)weather()},6e4);
+setInterval(()=>{if(document.hidden)return;theme();if(!S.nav){weather();gezSync()}},6e4);
 // ---- sürüş kaydı
-function logFix(p,speed){const n=S.log;if(!n)return;if(n.p){const d=dist(n.p,p);if(d>300)n.p=p;else if(d>8){n.m+=d;n.p=p}}else n.p=p;if(speed*3.6<250)n.max=Math.max(n.max,speed*3.6)}
-function endLog(){const n=S.log;S.log=null;if(!n||n.m<300)return'';const r={t:n.t,m:Math.round(n.m),s:Math.round((Date.now()-n.t)/1000),max:Math.round(n.max),n:n.name,...ridePack(n)};
- const L=load('rides',[]);L.unshift(r);save('rides',L.slice(0,100).map((x,i)=>{if(i>24)delete x.T;return x}));store.set('odo',(+store.get('odo')||0)+r.m);rideBtn();remindSync();return fD(r.m)+' yol, '+fT(r.s)+'. '}
-function rideBtn(){const o=+store.get('odo')||0,u=bikeUrgent();show('ridesBtn',o);$('ridesBtn').replaceChildren(el('span',0,'Sürüşlerim'),el('span',0,fD(o)));$('bikeBtn').replaceChildren(el('span',0,'Motorum'),el('span',0,u));sheet()}
+function logFix(p,speed){const n=S.log;if(!n)return;if(n.p){const d=dist(n.p,p);if(d>300)n.p=p;else if(d>8){n.m+=d;n.p=p}}else n.p=p;if(speed*3.6<250)n.max=Math.max(n.max,speed*3.6);streak(n,speed)}
+function endLog(){const n=S.log;S.log=null;if(!n||n.m<300)return'';const r={t:n.t,m:Math.round(n.m),s:Math.round((Date.now()-n.t)/1000),max:Math.round(n.max),n:n.name,mv:Math.round((n.mv||0)/1000),str:Math.round((n.str||0)/1000),...ridePack(n)};
+ const L=load('rides',[]);L.unshift(r);save('rides',L.slice(0,100).map((x,i)=>{if(i>24)delete x.T;return x}));store.set('odo',(+store.get('odo')||0)+r.m);rideBtn();remindSync();return fD(r.m)+' yol, '+fT(r.s)+'. '+statRide(r).trim()}
+function rideBtn(){const o=+store.get('odo')||0,u=bikeUrgent();show('ridesBtn',true);$('ridesBtn').replaceChildren(el('span',0,'Sürüşlerim'),el('span',0,fD(o)));$('bikeBtn').replaceChildren(el('span',0,'Motorum'),el('span',0,u));sheet()}
 $('ridesBtn').onclick=()=>{const L=load('rides',[]),B=$('ridesBody'),o=+store.get('odo')||0,T=el('div','tot');
  for(const[a,b]of[[fD(o),'toplam'],[L.length,'sürüş'],[Math.max(0,...L.map(r=>r.max)),'en yüksek km/sa']]){const d=el('div');d.append(el('b',0,a),el('span',0,b));T.append(d)}
- B.replaceChildren(T);
+ {const g=el('div','menu');for(const k in TAB)g.append(btn(TAB[k],()=>raporOpen(k)));B.replaceChildren(T,g,el('h3',0,'Son sürüşler'))}
  for(const r of L){const x=el('button','ride');x.onclick=()=>rideDetail(r);const d=el('div',0,r.n||'Sürüş');d.append(el('small',0,new Date(r.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})));x.append(d,el('span',0,(r.sc?'Puan '+r.sc.n+', ':'')+fD(r.m)+', '+fT(r.s)));B.append(x)}
- if(!L.length)B.append(el('p',0,'Navigasyonla yaptığın sürüşler burada görünecek.'));show('rides',true)};
+ if(!L.length)B.append(el('p',0,'Navigasyonla veya sürüş kaydıyla yaptığın sürüşler burada görünecek.'));show('rides',true)};
 $('ridesX').onclick=()=>show('rides',false);
 // ---- ayarlar
 function openSet(){$('key').value=store.get('ttkey');$('style').value=CFG.style;$('theme').value=store.get('theme');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
@@ -55,12 +55,12 @@ $('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('
  {const k=$('key').value.trim();store.set('ttkey',k);CFG.key=k||(ORTAK&&'ortak')}CFG.style=$('style').value;store.set('style',CFG.style);store.set('theme',$('theme').value);
  for(const k in CAPS)store.set('cap_'+k,$('cap_'+k).value);show('set',false);theme();rideBtn();if(S.dest&&!S.nav)plan();else msg('Kaydedildi.',2500)};
 $('clrPlaces').onclick=()=>{store.set('places','');msg('Ev ve iş adresi silindi.')};
-$('clrHist').onclick=()=>{if(!confirm('Son aramalar ve tüm sürüş kayıtları silinsin mi?'))return;{const b=bike(),k=kmNow(),f=appM()-(+store.get('tankAt')||0);save('bike',{...b,km:b.km==null?undefined:k,at:b.km==null?-k*1000:0});store.set('tankAt',-f)}for(const k of['recent','rides','odo'])store.set(k,'');recents();rideBtn();msg('Geçmiş silindi.')};
+$('clrHist').onclick=()=>{if(!confirm('Son aramalar ve tüm sürüş kayıtları silinsin mi?'))return;{const b=bike(),k=kmNow(),f=appM()-(+store.get('tankAt')||0);save('bike',{...b,km:b.km==null?undefined:k,at:b.km==null?-k*1000:0});store.set('tankAt',-f)}for(const k of['recent','rides','odo','gun','stat','gez','gezP','gezC','rozet','board'])store.set(k,'');statInit();recents();rideBtn();msg('Geçmiş silindi.')};
 $('grip').onclick=()=>{const o=$('more').hidden;show('more',o);$('grip').setAttribute('aria-expanded',o);sheet()};
 $('planX').onclick=()=>goHome();
 // ---- yazarken öneri
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();offInit();

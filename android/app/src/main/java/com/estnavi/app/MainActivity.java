@@ -119,17 +119,33 @@ public class MainActivity extends Activity implements LocationListener {
     // GPX aç ve kaydet: yeri telefonun kendi dosya ekranında kullanıcı seçer
     private static final int PICK = 21, SAVE = 22;
     private android.webkit.ValueCallback<Uri[]> picked;
-    private String saving;
+    private byte[] savingBytes;
     @Override protected void onActivityResult(int code, int result, Intent d) {
         super.onActivityResult(code, result, d);
         Uri u = result == RESULT_OK && d != null ? d.getData() : null;
         if (code == PICK && picked != null) { picked.onReceiveValue(u == null ? null : new Uri[]{u}); picked = null; }
-        if (code == SAVE && saving != null) {
-            String t = saving; saving = null;
+        if (code == SAVE && savingBytes != null) {
+            byte[] t = savingBytes; savingBytes = null;
             if (u == null) return;
-            try (java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(t.getBytes(java.nio.charset.StandardCharsets.UTF_8)); js("msg('GPX dosyası kaydedildi.')"); }
+            try (java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(t); js("msg('Dosya kaydedildi.')"); }
             catch (Exception e) { js("msg('Dosya kaydedilemedi.')"); }
         }
+    }
+
+    private void shareImage(String name, String b64) {
+        try {
+            byte[] b = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
+            if (Build.VERSION.SDK_INT < 29) { // eski Android: yeri kullanıcı seçer
+                savingBytes = b;
+                startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/png").putExtra(Intent.EXTRA_TITLE, name), SAVE);
+                return;
+            }
+            android.content.ContentValues v = new android.content.ContentValues();
+            v.put("_display_name", name); v.put("mime_type", "image/png"); v.put("relative_path", "Pictures/EST Navi");
+            Uri u = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+            try (java.io.OutputStream o = getContentResolver().openOutputStream(u)) { o.write(b); }
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Resmi paylaş"));
+        } catch (Exception e) { savingBytes = null; js("msg('Resim paylaşılamadı.')"); }
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
@@ -375,10 +391,11 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
         @JavascriptInterface public void remind(String id, double at, String title, String text) { ui.post(() -> RemindReceiver.set(MainActivity.this, id, (long) at, title, text)); }
         @JavascriptInterface public void saveFile(String name, String text) { ui.post(() -> {
-            saving = text;
+            savingBytes = text.getBytes(java.nio.charset.StandardCharsets.UTF_8);
             try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE, name), SAVE); }
-            catch (ActivityNotFoundException e) { saving = null; js("msg('Dosya kaydedilemedi.')"); }
+            catch (ActivityNotFoundException e) { savingBytes = null; js("msg('Dosya kaydedilemedi.')"); }
         }); }
+        @JavascriptInterface public void shareImage(String name, String b64) { ui.post(() -> MainActivity.this.shareImage(name, b64)); }
         @JavascriptInterface public void unremind(String id) { ui.post(() -> RemindReceiver.cancel(MainActivity.this, id)); }
         @JavascriptInterface public void askNotify() { ui.post(() -> { if (Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS)) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 4); }); }
         @JavascriptInterface public void share(String t) { ui.post(() ->

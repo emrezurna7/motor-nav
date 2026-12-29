@@ -143,7 +143,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
 
 // ---- konum
 function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);if(first){setTimeout(hzSync,1500);resume()}if(S.nav&&!S.sim)store.set('navOn',Date.now());
- if(S.nav){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
+ if(S.nav||S.free){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:S.d3?16:15,pitch:tilt()})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
 function startWatch(){if(N){N.startLocation();return}
@@ -157,11 +157,12 @@ map.on('dragstart',()=>{if(S.nav)S.nav.follow=false});
 const speaking=()=>N?!!duck.on:!!window.speechSynthesis?.speaking;
 function hush(){N?N.stopSpeak():window.speechSynthesis?.cancel();duck(false)}
 function say(t){if(S.mute||!t)return;if(N){N.speak(t);return}if(!window.speechSynthesis)return;hush();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.onstart=()=>duck(true);u.onend=u.onerror=()=>duck(false);speechSynthesis.speak(u)}
-async function wake(){if(N){N.setActive(!!S.nav,T.on);return}try{S.wake=await navigator.wakeLock?.request('screen')}catch{}}
-document.addEventListener('visibilitychange',()=>{if((S.nav||T.on)&&!document.hidden)wake()});
+async function wake(){if(N){N.setActive(!!S.nav||!!S.free,T.on);return}try{S.wake=await navigator.wakeLock?.request('screen')}catch{}}
+document.addEventListener('visibilitychange',()=>{if((S.nav||S.free||T.on)&&!document.hidden)wake()});
 const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:false,last:0,hd:null});
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Açık alana çıkıp biraz bekle.');return}
+ if(S.free&&!sim){S.free=false;endLog();freeUI()}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
  if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();yolPins();d3Look();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
