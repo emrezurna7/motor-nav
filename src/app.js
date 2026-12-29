@@ -7,6 +7,7 @@ const MODES=[
  {id:'otoyolsuz',name:'Otoyolsuz',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const CFG={key:store.get('ttkey'),style:store.get('style')||'normal'};
+if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...n){while(this.firstChild)this.firstChild.remove();this.append(...n)}; // eski WebView
 // Android uygulamasının köprüsü; tarayıcıda yoktur.
 const N=window.EstNative||null;
 window.__est={fix:(lat,lon,speed,heading,accuracy)=>onPos({latitude:lat,longitude:lon,speed,heading,accuracy}),err:c=>onPosErr(c),tts:on=>duck(on),msg:t=>msg(t,9000)};

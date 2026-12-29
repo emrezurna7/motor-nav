@@ -3,7 +3,7 @@
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:17px/1.4 "Overpass Variable",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h2,h3,p{margin:0}h2{font-size:23px;line-height:1.2;font-weight:800;text-wrap:balance}h3{font-size:18px;margin:22px 0 8px}
-#map{position:absolute;inset:0}
+#map{position:absolute;top:0;right:0;bottom:0;left:0}
 .i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sr{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
 button,input,select{font:inherit;color:inherit}

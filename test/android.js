@@ -20,7 +20,7 @@ const svc=()=>sh('dumpsys activity services com.estnavi.app');
  await ev("$('go').click()");await sleep(3000);shot('3-surus');let d=svc();assert(/isForeground=true/.test(d),'ön plan servisi yok');console.log('servis:',(d.match(/isForeground=.*/)||[''])[0]);
  // rota boyunca ilerle, sonra uygulamayı arka plana at
  const line=await ev('S.nav.r.line');const at=()=>ev('S.nav?S.nav.at:-1');let k=0;const go=async n=>{for(let i=0;i<n&&k<line.length-2;i++,k++){geo(line[k][1],line[k][0]);await sleep(1100)}};
- await go(5);const a1=await at();sh('input keyevent HOME');await sleep(1500);assert.equal(await ev('document.hidden'),true);await go(6);const a2=await at();console.log('ilerleme önde',a1,'arkada',a2);assert(a2>a1,'arka planda konum gelmiyor');
+ await go(5);const a1=await at();sh('input keyevent HOME');await sleep(1500);console.log('sayfa gizli mi',await ev('document.hidden'));assert(!/topResumedActivity.*estnavi/.test(sh('dumpsys activity activities')),'arka plana geçmedi');await go(6);const a2=await at();console.log('ilerleme önde',a1,'arkada',a2);assert(a2>a1,'arka planda konum gelmiyor');
  sh('input keyevent SLEEP');await sleep(2000);await go(5);const a3=await at();console.log('ekran kapalı',a3);assert(a3>a2,'ekran kapalıyken konum gelmiyor');
  sh('input keyevent WAKEUP');sh('wm dismiss-keyguard');sh('am start -n com.estnavi.app/.MainActivity');await sleep(2500);
  // mikrofon ve grup
