@@ -102,7 +102,7 @@ body:not([data-view=home]) #tabs{display:none}
 [data-view=home] #home{padding-bottom:calc(var(--tabs) + 12px)}
 /* tam sayfalar */
 .page{z-index:7;top:0;border-radius:0;background:var(--page);box-shadow:none;padding-top:calc(14px + env(safe-area-inset-top))}[data-view=home] .page{padding-bottom:calc(var(--tabs) + 20px)}
-[data-view=home] .tabp>.head .ic{display:none}.page>.head{min-height:52px}.page>.head h2{font-size:28px}#set>.head,#rapor>.head,#ekran>.head{justify-content:flex-start}#set>.head h2,#rapor>.head h2,#ekran>.head h2{font-size:24px}.page>.head .ic{background:var(--bg)}
+[data-view=home] .tabp>.head .ic{display:none}.page>.head{min-height:52px}.page>.head h2{font-size:28px}#set>.head,#rapor>.head,#ekran>.head,#ucret>.head{justify-content:flex-start}#set>.head h2,#rapor>.head h2,#ekran>.head h2,#ucret>.head h2{font-size:24px}.page>.head .ic{background:var(--bg)}
 .page h3{margin:24px 4px 8px}.box,.sec{background:var(--bg);border-radius:18px;padding:14px 16px;margin-top:12px}h3+.box{margin-top:0}.sec h3{margin:0 0 8px}.sec h4{font-size:17px;margin:14px 0 8px}
 .box>:first-child{margin-top:0!important}.box>:last-child{margin-bottom:0!important}.box>.ride:first-child{border-top:0;padding-top:2px}.box>.ride:last-child{padding-bottom:2px}.page .seg button:not([aria-pressed=true]),.page .rz>div,.page .tiles button{background:var(--bg)}.box>button:not(.ride){width:100%}#raporBody .box p{margin:8px 0}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.tiles button{flex-direction:column;gap:4px;min-height:104px;padding:12px 4px 8px;border-radius:18px;font-size:16px;line-height:1.2}.tiles .i{width:28px;height:28px;color:var(--acc);margin-bottom:2px}.tiles small{color:var(--dim);font-weight:500;font-size:14px}.tiles [aria-pressed=true]{background:var(--acc);color:var(--on)}.tiles [aria-pressed=true] .i{color:var(--on)}
@@ -122,6 +122,7 @@ body:not([data-view=home]) #tabs{display:none}
 #ekApp>button{width:100%;min-height:56px;margin-top:12px}#ekApp>button:not(.main){background:var(--bg)}#ekScan .i{margin-right:10px;vertical-align:-5px}#ekran ol{padding-left:38px}#ekran li{margin:8px 0;font-size:17px;line-height:1.4}#ekran .box p{color:var(--dim)}#ekran .box>button{width:100%}
 #tara{position:absolute;z-index:19;top:0;right:0;bottom:0;left:0;background:#000;color:#fff}#tara video{position:absolute;width:100%;height:100%;object-fit:cover}.qrBox{position:absolute;left:50%;top:44%;width:min(74vw,46vh);height:min(74vw,46vh);transform:translate(-50%,-50%);border:4px solid #fff;border-radius:24px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
 #taraP{position:absolute;left:24px;right:24px;bottom:112px;text-align:center;font-size:20px;font-weight:700;margin:0}#taraX{position:absolute;left:24px;right:24px;bottom:28px;min-height:64px;background:#fff;color:#14181c;font-size:20px;border-radius:18px}
+.ucr{padding:10px 0 12px;border-top:1px solid var(--line)}.box>.ucr:first-child,h4+.ucr{border-top:0}.ucr>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px;margin-top:6px}.ucr small{color:var(--dim)}.ucr.el small{color:var(--fg);font-weight:700}.ucr button{min-height:44px;font-size:15px;flex:none}#detayBody h4{margin:18px 0 0;font-size:18px}#detayBody p.bad,#ucretBody p.bad{color:var(--red)}[data-theme=dark] #detayBody p.bad,[data-theme=dark] #ucretBody p.bad{color:#ff9c93}
 </style></head>
 <body data-view="home">
 <svg hidden><defs>
@@ -256,6 +257,7 @@ body:not([data-view=home]) #tabs{display:none}
 <section id="rides" class="panel page tabp" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
 <section id="rotalar" class="panel page tabp" aria-label="Rotalarım" hidden><header class="head"><h2>Rotalarım</h2><button id="rotalarX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="rotalarBody"></div></section>
 <section id="detay" class="panel" aria-label="Rota ayrıntıları" hidden><header class="head"><h2>Rota ayrıntıları</h2><button id="detayX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="detayBody"></div></section>
+<section id="ucret" class="panel page" aria-label="Köprü ve otoyol ücretleri" hidden><header class="head"><button id="ucretX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Geçiş ücretleri</h2></header><div id="ucretBody"></div></section>
 <section id="rapor" class="panel page" aria-label="Sürüş raporu" hidden><header class="head"><button id="raporX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="raporH">Sürüş raporu</h2></header><div id="raporBody"></div></section>
 <section id="bike" class="panel page tabp" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
 <section id="ekran" class="panel page" aria-label="Motor ekranı" hidden><header class="head"><button id="ekX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Motor ekranı</h2></header>
@@ -593,9 +595,9 @@ function cards(loading){const live=Object.keys(S.routes).some(k=>k[0]==='t');
  $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Canlı trafiği aç';
  const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.ozel?[{id:'ozel',name:'Rota'}]:S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:S.routes.manzara?[...MODES,{id:'manzara',name:'Manzaralı'}]:MODES;$('cards').classList.toggle('two',list.length%2===0);$('cards').classList.toggle('one',list.length===1);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
-  const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.noLive?', trafiksiz süre':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
+  const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+ucTag(r)+(r.noLive?', trafiksiz süre':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
   b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw();if(m.id==='viraj'&&!loading)curvyMore()};return b}));
- const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;show('addStop',!S.fixed);show('setT',!S.fixed);show('tollL',!S.fixed);show('pickStart',!S.fixed);show('detayBtn',ok);if(ok)wayUI();else show('way',false);yolPlan(ok);stopsUI()}
+ const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;show('addStop',!S.fixed);show('setT',!S.fixed);show('tollL',!S.fixed);show('pickStart',!S.fixed);show('detayBtn',ok);if(ok)wayUI();else show('way',false);yolPlan(ok);if(ok)ucCards();stopsUI()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
  const f=S.nav?[ft(S.nav.r,true)]:Object.entries(S.routes).map(([k,r])=>ft(r,k===S.mode)),a=S.nav?S.nav.r:S.routes[S.mode];
  for(const s of a?.jams||[])if(s.car-s.moto>1)f.push(ft({line:a.line.slice(s.i,s.j+1)},'jam'));
@@ -1100,7 +1102,7 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 'use strict';
 // Yol analizi: keskin viraj ve eğim (rota şekli + yükseklik), hız kamerası, kasis, bozuk/dar yol, aydınlatma (OpenStreetMap)
 const Y={q:Promise.resolve(),at:0,cache:[],said:[],last:0,M:[],on:'',box:null,T:0};
@@ -1343,15 +1345,6 @@ function eleChart(e,len){const W=340,T=120,lo=e.min,sp=Math.max(40,e.max-lo),x=i
  const s=w.querySelector('svg'),a=w.querySelector('.eleY');a.textContent=Math.round(lo+sp)+' m';w.querySelector('.eleX span:last-child').textContent=fD(len);s.setAttribute('aria-label','Rakım grafiği: en alçak '+Math.round(e.min)+', en yüksek '+Math.round(e.max)+' metre');
  const at=ev=>{const q=s.getBoundingClientRect(),i=Math.max(0,Math.min(e.h.length-1,Math.round((ev.clientX-q.left)/q.width*(e.h.length-1))));s.querySelector('.c').setAttribute('d','M'+x(i)+' 0V'+T);const k=Math.max(1,Math.round(150/e.step)),i0=Math.max(0,i-k),i1=Math.min(e.h.length-1,i+k),g=(e.h[i1]-e.h[i0])/((i1-i0)*e.step)*100;lab.textContent=(i*e.step/1000).toFixed(1).replace('.',',')+' km: '+Math.round(e.h[i])+' m, eğim %'+Math.abs(Math.round(g))+(g>=1?' çıkış':g<=-1?' iniş':'')};
  s.onpointerdown=ev=>{try{s.setPointerCapture(ev.pointerId)}catch{}at(ev)};s.onpointermove=at;w.append(lab);return w}
-// ---- masraf
-const KOP={t15:['15 Temmuz Köprüsü',[29.0344,41.0455]],fsm:['Fatih Sultan Mehmet Köprüsü',[29.0615,41.0912]],yss:['Yavuz Sultan Selim Köprüsü',[29.1116,41.2029]],avr:['Avrasya Tüneli',[28.997,41.0035]],osg:['Osmangazi Köprüsü',[29.5157,40.7552]],c15:['1915 Çanakkale Köprüsü',[26.6365,40.34]]};
-function crossings(r){const O=[];for(const k in KOP){let n=0,inn=false;const c=KOP[k][1],cos=Math.cos(c[1]*rad);for(let i=0;i<r.line.length-1;i++){const a=r.line[i],b=r.line[i+1],m=.004;if(Math.min(a[1],b[1])>c[1]+m||Math.max(a[1],b[1])<c[1]-m||Math.min(a[0],b[0])*cos>c[0]*cos+m||Math.max(a[0],b[0])*cos<c[0]*cos-m){inn=false;continue}const near=project(c,{line:[a,b],cum:[0,1]},0,1).d<320;if(near&&!inn)n++;if(near)inn=true}if(n)O.push([k,n])}return O}
-function cost(r,box){const Q=load('masraf',{}),K=crossings(r),km=r.len/1000,avg=fuelAvg(),I=[],out=el('div','sum'),tl=x=>Math.round(x).toLocaleString('tr-TR')+' TL';
- const add=(t,v,key,ph)=>{const f=field(t,v==null?'':String(+(+v).toFixed(2)).replace('.',','),{placeholder:ph||'TL'});f.i.oninput=calc;I.push([key,f.i]);box.append(f)};box.append(out);
- add('Yakıtın litre fiyatı (TL)',Q.y,'y');add('100 km’de tüketim (litre)',avg?+avg.toFixed(1):Q.l,'l','Örneğin 4,5');for(const[k,n]of K)add(KOP[k][0]+' motosiklet ücreti'+(n>1?' (tek geçiş, rotada '+n+' geçiş var)':''),Q[k],k);if(r.toll)add('Otoyol ücreti (bu rota için toplam)',null,'oto');
- box.append(el('p',0,'Ücretler sık değiştiği için güncel tutarı KGM’nin veya işletmecinin sayfasından bakıp yaz. Yakıt ve köprü ücretleri hatırlanır.'));
- function calc(){const v=Object.fromEntries(I.map(([k,i])=>[k,num(i.value)])),ok=x=>x>=0&&x<1e5,S2=load('masraf',{});for(const[k,i]of I)if(k!=='oto'){if(ok(v[k]))S2[k]=v[k];else if(!i.value.trim())delete S2[k]}save('masraf',S2);const y=ok(v.y)&&ok(v.l)?km*v.l/100*v.y:null,miss=[];let g=0;for(const[k,n]of K)ok(v[k])?g+=v[k]*n:miss.push(KOP[k][0]);if(r.toll)ok(v.oto)?g+=v.oto:miss.push('otoyol');if(y==null)miss.unshift('yakıt');
-  out.replaceChildren(el('b',0,y==null&&!g?'Tutarları gir':tl((y||0)+g)),el('span',0,[y!=null?'Yakıt '+tl(y)+' ('+dec(km*v.l/100)+' L)':'',g?'geçişler '+tl(g):''].filter(Boolean).join(', ')),...(miss.length&&(y!=null||g)?[el('span','bad','Toplama katılmayan: '+miss.join(', '))]:[]))}calc()}
 // ---- Rota ayrıntıları ekranı
 function detay(){const r=S.nav?S.nav.r:S.routes[S.mode],B=$('detayBody');if(!r)return;const z=el('div'),e=el('div'),m=el('div'),name=S.fixed?r.name:S.destName;B.replaceChildren(z,el('h3',0,'Rakım'),e,el('h3',0,'Tahmini masraf'),m,el('h3',0,'Bu rota'));
  const D=()=>{const h=hard(r);z.replaceChildren();if(!h){z.append(el('p',0,'Zorluk hesaplanıyor…'));return false}const s=el('div','score z'+h.t);s.append(el('b',0,h.t),el('span',0,h.why.length?'Etkileyen: '+h.why.join(', '):'Belirgin bir zorluk yok'));z.append(s,el('p',0,[h.part?'İlk '+fD(r.yol.to)+' incelendi.':'',h.osm?'':'Yol kalitesi bilgisi alınamadı.',h.live?'':'Trafik hesaba katılmadı.','Bozuk yolların çoğu haritada kayıtlı değildir.'].filter(Boolean).join(' ')));return true};
@@ -1363,6 +1356,69 @@ $('detayBtn').onclick=()=>{detay();show('detay',true);$('detay').scrollTop=0};$(
 // ---- virajlı yollar haritası
 function bends(P){ // yolun 1 km'lik parçalarında km başına viraj derecesi
  const L=P.map(p=>[p.lon,p.lat]),r={line:L,cum:cumOf(L)};r.len=r.cum[r.cum.length-1];if(r.len<300)return[];const g=walker(r),n=Math.max(1,Math.round(r.len/1000)),O=[];for(let k=0;k<n;k++){const a=r.len*k/n,b=r.len*(k+1)/n,Q=[];for(let s=a;s<=b;s+=25)Q.push(g(s));let d=0;for(let i=2;i<Q.length;i++){const t=Math.abs(turnBy(bearing(Q[i-2],Q[i-1]),bearing(Q[i-1],Q[i])));if(t>=4&&t<=70)d+=t}const v=d/((b-a)/1000);if(v>=150)O.push({c:v>=500?3:v>=300?2:1,L:[g(a),...L.filter((_,i)=>r.cum[i]>a&&r.cum[i]<b),g(b)]})}return O}
+'use strict';
+// Motosiklet (6. sınıf) köprü, tünel ve otoyol ücretleri. Tablo ucret.json dosyasındadır: uygulamaya gömülür,
+// günde bir kez internetten yenilenir. Otoyol tutarı [km, TL] noktaları arasında oranlanarak tahmin edilir; elle yazılan tutar önceliklidir.
+const UCRET={"d":"2026-07-01","kop":{"t15":25,"fsm":25,"yss":75,"avr":257.4,"avrG":128.7,"osg":820,"c15":295},"yol":{"o3":[[2,15],[56.9,33],[92.3,33],[211.9,69]],"o4":[[1.6,15],[15.2,20],[106,36],[122.6,36],[234,115],[289,134],[381,136]],"o5":[[12,45],[116,415],[355,1270]],"o6":[[10,25],[40,45],[60,65],[78,75]],"kma":[[10,65],[62,195]],"kmy":[[8,65],[40,195],[73,345]],"kmd":[[10,65],[30,120],[112,410]],"ankn":[[25,50],[95,115],[270,315]],"nma":[[7.8,15],[49,20],[74,20],[182.5,82],[201,94]],"agu":[[5,15],[17,15],[53.8,25],[85,33],[120,45],[178,45]],"ia":[[9,15],[44.4,20],[65.5,33],[99.6,33]],"ad":[[18,20],[62,55],[140,120]],"ic":[[8.8,20],[56.3,20]],"mc":[[15,25],[25,30],[56,60]]}},UCRETURL='https://emrezurna7.github.io/motor-nav/ucret.json';
+const KOP={t15:['15 Temmuz Köprüsü',[29.0344,41.0455]],fsm:['Fatih Sultan Mehmet Köprüsü',[29.0615,41.0912]],yss:['Yavuz Sultan Selim Köprüsü',[29.1116,41.2029]],avr:['Avrasya Tüneli',[28.997,41.0035]],osg:['Osmangazi Köprüsü',[29.5157,40.7552]],c15:['1915 Çanakkale Köprüsü',[26.6365,40.34]]};
+const KADI={t15:KOP.t15[0],fsm:KOP.fsm[0],yss:KOP.yss[0],avr:'Avrasya Tüneli (gündüz)',avrG:'Avrasya Tüneli (gece, 00.00-05.00)',osg:KOP.osg[0],c15:KOP.c15[0]};
+const YOL={o3:'Avrupa Otoyolu',o4:'Anadolu Otoyolu',o5:'İstanbul İzmir Otoyolu',o6:'Malkara Çanakkale Otoyolu',kma:'Kuzey Marmara, Avrupa kesimi',kmy:'Kuzey Çevre Otoyolu',kmd:'Kuzey Marmara, Anadolu kesimi',ankn:'Ankara Niğde Otoyolu',nma:'Niğde Mersin Adana Otoyolu',agu:'Adana Gaziantep Şanlıurfa Otoyolu',ia:'İzmir Aydın Otoyolu',ad:'Aydın Denizli Otoyolu',ic:'İzmir Çeşme Otoyolu',mc:'Menemen Çandarlı Otoyolu'};
+const ucOk=t=>{const p=x=>Number.isFinite(x)&&x>=0&&x<1e5;return!!t&&/^\d{4}-\d\d-\d\d$/.test(t.d)&&!!t.kop&&!!t.yol&&Object.keys(KADI).every(k=>p(t.kop[k]))&&Object.keys(YOL).every(k=>Array.isArray(t.yol[k])&&t.yol[k].length>1&&t.yol[k].every((q,i,a)=>Array.isArray(q)&&p(q[0])&&p(q[1])&&(!i||q[0]>a[i-1][0])))};
+const ucTab=()=>{const c=load('ucret',null);return ucOk(c?.t)&&c.t.d>UCRET.d?c.t:UCRET};
+const gunOf=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+async function ucLoad(){const c=load('ucret',{})||{};if(Date.now()-(c.at||0)<864e5&&c.at<=Date.now())return;try{const t=await getJSON(UCRETURL,{cache:'no-cache'},8000);if(ucOk(t))save('ucret',{at:Date.now(),t})}catch{}}
+const ucDate=()=>new Date(ucTab().d+'T12:00').toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'});
+const ucOld=()=>{const n=new Date(),z=n.getFullYear()+(n.getMonth()>5?'-07-01':'-01-01');return ucTab().d<z}; // zamlar 1 Ocak ve 1 Temmuz'da gelir
+// ---- elle düzeltmeler. Tarifeden önce yazılmışsa yeni tarife geçerli olur.
+const elAll=()=>{const e=load('ucretEl',null);if(e)return e;const o={k:{},y:[]},m=load('masraf',{}),d=gunOf(Date.now());for(const k in KOP)if(m[k]>=0)o.k[k]={v:m[k],d};return o};
+const elLive=x=>x&&x.d>=ucTab().d;
+const elNear=(x,g)=>x.k===g.k&&(dist(x.a,g.a)<3000&&dist(x.b,g.b)<3000||dist(x.a,g.b)<3000&&dist(x.b,g.a)<3000);
+function elGet(it){const e=elAll(),x=it.g?e.y.find(x=>elNear(x,it.g)):e.k[it.k];return elLive(x)?x.v:null}
+function elSet(it,v){const e=elAll(),d=gunOf(Date.now());if(it.g){e.y=e.y.filter(x=>!elNear(x,it.g));if(v!=null)e.y=[...e.y,{k:it.g.k,a:it.g.a,b:it.g.b,v,d}].slice(-60)}else if(v!=null)e.k[it.k]={v,d};else delete e.k[it.k];save('ucretEl',e)}
+// ---- rotadaki geçişler
+function crossings(r){const O=[];for(const k in KOP){let n=0,inn=false,at=0;const c=KOP[k][1],cos=Math.cos(c[1]*rad);for(let i=0;i<r.line.length-1;i++){const a=r.line[i],b=r.line[i+1],m=.004;if(Math.min(a[1],b[1])>c[1]+m||Math.max(a[1],b[1])<c[1]-m||Math.min(a[0],b[0])*cos>c[0]*cos+m||Math.max(a[0],b[0])*cos<c[0]*cos-m){inn=false;continue}const near=project(c,{line:[a,b],cum:[0,1]},0,1).d<320;if(near&&!inn){n++;at=r.cum[i]}if(near)inn=true}if(n)O.push([k,n,at])}return O}
+function yolKey(ref,[x,y]){switch(ref){case'O-3':return'o3';case'O-4':return'o4';case'O-5':return y>40.735?null:'o5';case'O-6':return x>27.5?'kma':'o6';case'O-7':return x<28.79||x<28.845&&y>41.215?'kma':x<29.34?'kmy':'kmd';case'O-21':return y>38?'ankn':'nma';case'O-50':case'O-51':return'nma';case'O-52':case'O-53':case'O-54':return'agu';case'O-31':return x<27.83?'ia':'ad';case'O-32':return'ic';case'O-33':return'mc'}return ref==='O-1'||ref==='O-2'?null:'diger'}
+// Yol parçalarını (E: names, toll, length, p) aynı otoyolda kesintisiz gidilen bölümlere ayırır
+function yolGroups(E){const O=[];let c=null,gap=0;const same=(e,k)=>{const f=(e.names||[]).find(n=>/^O-\d+$/.test(n));return!!f&&yolKey(f,e.p)===k};
+ for(const e of E){const f=(e.names||[]).find(n=>/^O-\d+$/.test(n)),kp=(e.names||[]).some(n=>/Köprüsü|Avrasya/.test(n));if(kp)continue;
+  if(!e.toll){if(c&&!same(e,c.k)){gap+=e.length;if(gap>2.5)c=null}continue}
+  const k=f?yolKey(f,e.p):c?c.k:'diger';if(!k)continue;gap=0;
+  if(c&&c.k==='diger'&&k!=='diger')c.k=k;
+  if(!c||c.k!==k){c={k,km:0,a:e.p};O.push(c)}c.km+=e.length;c.b=e.p}
+ return O.filter(g=>g.km>=(g.k==='diger'?3:.7))}
+const ucPrice=(k,km)=>{const T=ucTab().yol[k];if(!T)return null;if(km<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(km<=T[i][0]){const[a,p]=T[i-1],[b,q]=T[i];return Math.round(p+(q-p)*(km-a)/(b-a))}return T[T.length-1][1]};
+async function yolTrace(r){const f={action:'include',attributes:['edge.names','edge.toll','edge.length','edge.begin_shape_index','shape']},ask=(L,m)=>POST('trace_attributes',{encoded_polyline:enc6(L),costing:'motorcycle',shape_match:m,filters:f},40000),add=(E,t)=>{const P=decode(t.shape);for(const e of t.edges)E.push({names:e.names,toll:!!e.toll,length:e.length,p:P[e.begin_shape_index]||P[0]})};
+ if(r.car==null&&!r.fixed)try{const E=[];add(E,await ask(r.line,'edge_walk'));return E}catch{} // Valhalla'nın kendi çizgisi birebir izlenebilir
+ const E=[],n=Math.max(1,Math.ceil(r.len/12e4)),g=walker(r);for(let i=0;i<n;i++){const a=r.len*i/n,b=r.len*(i+1)/n,Q=[g(a),...r.line.filter((_,k)=>r.cum[k]>a&&r.cum[k]<b),g(b)],L=[Q[0]];for(const p of Q.slice(1)){const q=L[L.length-1],k=Math.ceil(dist(q,p)/400);for(let j=1;j<=k;j++)L.push([q[0]+(p[0]-q[0])*j/k,q[1]+(p[1]-q[1])*j/k])}add(E,await ask(L,'map_snap'))}return E}
+// r.uc: hesaplanan otoyol bölümleri; r.ucP: süren hesap
+function ucGroups(r){if(!r.toll)return Promise.resolve(r.uc=[]);if(r.uc)return Promise.resolve(r.uc);return r.ucP=r.ucP||yolTrace(r).then(E=>r.uc=yolGroups(E)).finally(()=>r.ucP=null)}
+function ucItems(r){const O=crossings(r).map(([k,n,at])=>{if(k==='avr'){const h=new Date(Date.now()+(r.time||0)*1000*at/r.len).getHours();if(h<5)k='avrG'}return{k,n,t:KADI[k],auto:ucTab().kop[k]}});
+ for(const g of r.uc||[])O.push({g,n:1,t:(YOL[g.k]||'Diğer ücretli yol')+', '+Math.round(g.km)+' km',auto:ucPrice(g.k,g.km)});return O}
+const ucSum=r=>{let v=0,miss=0;for(const i of ucItems(r)){const x=elGet(i)??i.auto;if(x==null)miss++;else v+=x*i.n}return{v,miss}};
+const tlT=x=>Math.round(x).toLocaleString('tr-TR')+'\u00a0TL',pT=v=>v==null?'':String(+(+v).toFixed(2)).replace('.',',');
+const ucTag=r=>{if(r.uc||!r.toll){const s=ucSum(r);if(s.v)return', geçiş yaklaşık '+tlT(s.v)}return r.toll?', ücretli':''};
+// Plan ekranı: ücretli rotaların tutarı kartlara gelir
+async function ucCards(){const id=S.req;for(const r of Object.values(S.routes))if(r.toll&&!r.uc&&!r.ucP&&!r.ucErr){try{await ucGroups(r)}catch{r.ucErr=true}if(id!==S.req||S.nav)return;if(r.uc)cards()}}
+// ---- düzeltilebilir satır
+function ucRow(it,ch){const w=el('div','ucr'),e=elGet(it),f=field(it.t+(it.n>1?' (tek geçiş, rotada '+it.n+' geçiş var)':''),pT(e??it.auto),{placeholder:'Tutarı yaz (TL)'}),h=el('small'),b=btn('Otomatiğe dön',()=>{elSet(it,null);f.i.value=pT(it.auto);ui();ch()}),ok=x=>x>=0&&x<1e5;
+ const ui=()=>{const m=elGet(it)!=null;h.textContent=m?'Senin yazdığın tutar.':it.auto==null?'Otomatik tutar yok, elle yaz.':it.g?'Otomatik tahmin.':'Otomatik.';b.hidden=!m||it.auto==null;w.classList.toggle('el',m)};
+ f.i.oninput=()=>{const v=num(f.i.value);if(!f.i.value.trim())elSet(it,null);else if(ok(v))elSet(it,v===it.auto?null:v);ui();ch()};f.i.onblur=()=>{if(!ok(num(f.i.value)))f.i.value=pT(elGet(it)??it.auto)};
+ const l=el('div');l.append(h,b);w.append(f,l);ui();return w}
+const ucNote=()=>[el('p',0,'Motosiklet (6. sınıf) ücretleri, '+ucDate()+' tarifesi. Yanlış görürsen kutuya doğrusunu yaz, bir dahaki sefere hatırlanır.'),...(ucOld()?[el('p','bad','Bu tarifeden sonra zam gelmiş olabilir. Tutarları kontrol et.')]:[])];
+// ---- Rota ayrıntılarındaki masraf bölümü
+function cost(r,box){const Q=load('masraf',{}),km=r.len/1000,avg=fuelAvg(),out=el('div','sum'),z=el('div'),fy=field('Yakıtın litre fiyatı (TL)',pT(Q.y),{placeholder:'TL'}),fl=field('100 km’de tüketim (litre)',avg?dec(avg):pT(Q.l),{placeholder:'Örneğin 4,5'}),ok=x=>x>=0&&x<1e5;let wait=false,err=false;
+ function calc(){const m=load('masraf',{});for(const[k,f]of[['y',fy],['l',fl]]){const v=num(f.i.value);if(ok(v))m[k]=v;else if(!f.i.value.trim())delete m[k]}save('masraf',m);
+  const y=num(fy.i.value),l=num(fl.i.value),f=ok(y)&&ok(l)?km*l/100*y:null,s=ucSum(r),miss=[f==null?'yakıt':'',err?'otoyol':s.miss?'tutarı yazılmamış geçiş':'',r.ferry?'vapur':''].filter(Boolean);
+  out.replaceChildren(el('b',0,f==null&&!s.v?'Tutarları gir':tlT((f||0)+s.v)),el('span',0,[f!=null?'Yakıt '+tlT(f)+' ('+dec(km*l/100)+' L)':'',s.v?'geçişler '+tlT(s.v):'',wait?'otoyol hesaplanıyor…':''].filter(Boolean).join(', ')),...(miss.length&&(f!=null||s.v)?[el('span','bad','Toplama katılmayan: '+miss.join(', '))]:[]))}
+ function rows(){const I=ucItems(r);z.replaceChildren();if(I.length||wait||err)z.append(el('h4',0,'Köprü ve otoyol'));z.append(...I.map(i=>ucRow(i,()=>{calc();if(!S.nav)cards()})));if(wait)z.append(el('p',0,'Otoyol ücreti hesaplanıyor…'));if(err)z.append(el('p','bad','Otoyol ücreti hesaplanamadı.'),btn('Tekrar dene',go));if(I.length)z.append(...ucNote());else if(!wait&&!err)z.append(el('p',0,'Bu rotada ücretli geçiş yok.'))}
+ function go(){err=false;wait=!!r.toll&&!r.uc;rows();calc();if(wait)ucGroups(r).catch(()=>{err=true}).then(()=>{wait=false;rows();calc();if(!S.nav&&!err)cards()})}
+ fy.i.oninput=fl.i.oninput=calc;box.append(out,fy,fl,z);go();ucLoad().then(()=>{if(!z.contains(document.activeElement)){rows();calc()}})}
+// ---- Menü > Köprü ve otoyol ücretleri
+function ucPage(){const B=$('ucretBody'),e=elAll().y.filter(elLive),n=()=>{};B.replaceChildren(el('h3',0,'Köprü ve tünel'),...Object.keys(KADI).map(k=>ucRow({k,n:1,t:KADI[k],auto:ucTab().kop[k]},n)),el('h3',0,'Otoyollar'),el('p',0,'Otoyol ücreti gittiğin mesafeye göre rotada hesaplanır. Rota ayrıntıları ekranında düzeltebilirsin.'));
+ for(const x of e){const w=el('div','ride'),d=el('div',0,YOL[x.k]||'Diğer ücretli yol');d.append(el('small',0,'Senin yazdığın: '+pT(x.v)+' TL, '+fD(dist(x.a,x.b))+' arayla iki nokta'));w.append(d,btn('Sil',()=>{elSet({g:x},null);ucPage()}));B.append(w)}
+ B.append(el('h3',0,'Tarife'),...ucNote(),el('p',0,'Resmî tutarlar KGM’nin ve işletmecilerin sayfasındadır. Otoyol tutarları tahmindir.'));grp(B)}
+const ucOpen=()=>{ucPage();show('ucret',true);$('ucret').scrollTop=0;ucLoad().then(()=>{if(!$('ucret').hidden&&!$('ucretBody').contains(document.activeElement))ucPage()})};$('ucretX').onclick=()=>show('ucret',false);
+setTimeout(ucLoad,8000);
 'use strict';
 // Raporlar, rekorlar, aylık hedef, rozetler, gezilen yerler, arkadaş yarışması ve yıl özeti. Hepsi telefonda tutulur.
 const p2=n=>String(n).padStart(2,'0'),dKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},noon=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,12)};
@@ -1496,12 +1552,12 @@ $('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&EK.cam)camStop()});
 'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli
-const PAGES=['ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
+const PAGES=['ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
-const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
+const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
 const tabUI=()=>{const n=tabNow();for(const b of $('tabs').children)b.id===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
-{const o=new MutationObserver(tabUI);for(const k of['menu','rotalar','rides','rapor','bike','set','ekran'])o.observe($(k),{attributes:true,attributeFilter:['hidden']})}tabUI();
+{const o=new MutationObserver(tabUI);for(const k of['menu','rotalar','rides','rapor','bike','set','ekran','ucret'])o.observe($(k),{attributes:true,attributeFilter:['hidden']})}tabUI();
 $('katBtn').onclick=()=>show('katman',true);$('katmanX').onclick=()=>show('katman',false);
 // ---- menü: [bölüm, simge, ad, alt yazı, arama sözcükleri, iş]. Bölümü boş olanlar yalnızca aramada çıkar.
 const goBike=id=>()=>{$('bikeBtn').click();const h=[...$('bikeBody').querySelectorAll('h3')].find(h=>h.textContent===id);h?.scrollIntoView()},goLay=id=>()=>{$('tabMap').click();$(id).getAttribute('aria-pressed')==='true'||$(id).click()},goSet=k=>()=>openSet(k),goMap=f=>()=>{$('tabMap').click();f()};
@@ -1509,6 +1565,7 @@ const MN=[
  ['Birlikte','group','Grup ve sesli sohbet',()=>T.on?'Gruba bağlısın':'Arkadaşlarınla konuş, haritada görün','interkom telsiz arkadas mikrofon konum paylas bluetooth',()=>$('talkBtn').click()],
  ['Birlikte','cup','Kilometre yarışması',()=>raceOn()?'Katılıyorsun':'Kapalı','arkadas yaris siralama',()=>raporOpen('yaris')],
  ['Motorun','dash','Motor ekranı',()=>EK.st==='yayin'?'Bağlı':EK.on?'Bağlanıyor':'QR okut, harita motorun ekranına gelsin','qr yansit ayna motoplay cfmoto mirror gosterge ekran bagla easyconnect',()=>ekOpen()],
+ ['Motorun','road','Köprü ve otoyol ücretleri','Otomatik gelir, yanlışsa düzelt','gecis ucreti hgs ogs gise tunel avrasya osmangazi para masraf',()=>ucOpen()],
  ['Güvenlik','sos','Acil durum',()=>crashOn()?'Kaza algılama açık':'Kaza algılama kapalı','sos kaza sms yakin telefon 112',goSet('acil')],
  ['Güvenlik','warn','Yol uyarıları','Viraj, eğim, kasis ve hız kamerası','radar kamera cevirme bozuk dar ses',goSet('uyari')],
  ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk',goSet('gorunum')],

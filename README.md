@@ -48,6 +48,11 @@ Rotalar (`src/rota.js`): tur, farklı yoldan gidiş dönüş, manzaralı yol, fa
 Menü (`src/menu.js`): alt sekmeler ve menü araması. Yeni özellik eklerken `MN` listesine bir satır ekle, aramada çıksın.
 Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık hedef, rozetler, gezilen şehirler, grup yarışması, yıl özeti resmi, hedefsiz sürüş kaydı. Şehir adı için sürüşte 8 km’de bir, 1 km’ye yuvarlanmış nokta Nominatim’e sorulur.
 
+## 1.6: Köprü ve otoyol ücretleri
+`src/ucret.js` rotadaki köprü, tünel ve otoyolları bulur, motosiklet (6. sınıf) tutarını kendisi yazar. Otoyol kilometresi Valhalla'nın yol verisinden gelir, tutar `ucret.json` içindeki [km, TL] noktaları arasında oranlanır; bu yüzden tahmindir. Elle yazılan tutar önceliklidir ve hatırlanır.
+
+Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
+
 ## 1.6: Motor ekranı (CFMOTO MotoPlay)
 Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorda henüz denenmedi**, sahte ekranla (`test/gosterge.js`) sınandı.
 - `DashQr` QR'ı okur, `DashWifi` ağa katılır, `DashLink` motorla konuşur, `DashPaint` resmi çizer, `DashVideo` H.264'e çevirir, `Dash` hepsini yönetir. Sayfa tarafı `src/ekran.js`.

@@ -2,7 +2,7 @@ name: Android testi
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'src/**', 'index.html', 'test/android.js', 'test/android-ekran.js', 'test/gosterge.js', 'jsqr.js', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/**', 'index.html', 'ucret.json', 'test/android.js', 'test/android-ekran.js', 'test/gosterge.js', 'jsqr.js', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
