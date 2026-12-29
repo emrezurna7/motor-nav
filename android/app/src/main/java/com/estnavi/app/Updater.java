@@ -41,10 +41,12 @@ class Updater {
         new Thread(this::run, "guncelle").start();
     }
     void asked() { if (a.getPackageManager().canRequestPackageInstalls()) start(code, sha); else out.state("hata", "Güncellemek için “Bu kaynaktan izin ver” seçeneğini açman gerekiyor."); }
-    void close() { if (rec != null) { a.unregisterReceiver(rec); rec = null; } }
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Runnable late = () -> { if (busy) fail("Android’den yanıt gelmedi. Tekrar dene."); };
+    void close() { ui.removeCallbacks(late); if (rec != null) { a.unregisterReceiver(rec); rec = null; } }
 
     private int mine() { try { return a.getPackageManager().getPackageInfo(a.getPackageName(), 0).versionCode; } catch (PackageManager.NameNotFoundException e) { return Integer.MAX_VALUE; } }
-    private void say(String s, String t) { new Handler(Looper.getMainLooper()).post(() -> out.state(s, t)); }
+    private void say(String s, String t) { ui.post(() -> out.state(s, t)); }
     private void fail(String t) { busy = false; say("hata", t); }
 
     private void run() {
@@ -90,7 +92,7 @@ class Updater {
         q.setAppPackageName(a.getPackageName()); q.setSize(f.length());
         if (Build.VERSION.SDK_INT >= 31) q.setRequireUserAction(PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED); // kullanıcı "Güncelle"ye zaten bastı
         int id = pi.createSession(q);
-        new Handler(Looper.getMainLooper()).post(this::listen);
+        ui.post(() -> { listen(); ui.postDelayed(late, 120000); });
         try (PackageInstaller.Session s = pi.openSession(id)) {
             try (InputStream i = new FileInputStream(f); OutputStream o = s.openWrite("apk", 0, f.length())) {
                 byte[] b = new byte[32768]; for (int k; (k = i.read(b)) > 0; ) o.write(b, 0, k);
@@ -103,6 +105,7 @@ class Updater {
     private void listen() {
         close();
         rec = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) {
+            ui.removeCallbacks(late);
             int st = i.getIntExtra(PackageInstaller.EXTRA_STATUS, PackageInstaller.STATUS_FAILURE);
             if (st == PackageInstaller.STATUS_PENDING_USER_ACTION) {
                 busy = false; out.state("onay", "");
