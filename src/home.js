@@ -24,12 +24,12 @@ function rideWx(c,rain){ // en ciddi durum öne çıkar
  const k=c.weather_code,g=c.wind_gusts_10m,t=c.temperature_2m;
  if(k>=95)return['Fırtına var, bekle',1];if(k>=71&&k<=77||k===85||k===86)return['Kar var, sürme',1];if(k===56||k===57||k===66||k===67)return['Buzlu yağmur, sürme',1];
  if(g>=60)return['Çok sert rüzgâr',1];if(t<=3)return['Gizli buza dikkat',1];
- if(c.precipitation>0||k>=51&&k<=82)return['Yol ıslak, mesafeni artır',1];if(k===45||k===48)return['Sis var, yavaş sür',1];
+ if(c.precipitation>=2||c.visibility<1000)return['Görüş düşük, yavaş sür',1];if(c.precipitation>0||k>=51&&k<=82)return['Yol ıslak, mesafeni artır',1];if(k===45||k===48)return['Sis var, yavaş sür',1];
  if(g>=40)return['Yan rüzgâra dikkat',1];if(rain>=50)return['3 saat içinde yağmur olabilir',1];
  if(t<10)return['Soğuk, kalın giyin',0];if(t>=33)return['Çok sıcak, sık su iç',0];return['Sürüş için uygun',0]}
 async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=Date.now();
- try{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability&forecast_hours=3&timezone=auto');
-  const w=j.current,rain=Math.max(0,...j.hourly.precipitation_probability),[t,bad]=rideWx(w,rain);S.isDay=!!w.is_day;theme();
+ try{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=visibility,temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability&forecast_hours=3&timezone=auto');
+  const w=j.current,rain=Math.max(0,...j.hourly.precipitation_probability),[t,bad]=rideWx(w,rain);S.isDay=!!w.is_day;S.wet=w.precipitation>0||w.weather_code>=51;theme();
   const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur ihtimali %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
  catch{wxT.t=Date.now()-8e5}}
 // ---- tema

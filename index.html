@@ -79,6 +79,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 .edit{padding:4px 14px 16px;margin:4px 0 12px;border-radius:16px;background:var(--soft)}.edit input:not([type=checkbox]){background:var(--bg)}.edit button{width:100%;margin-top:10px}.edit button:not(.main){background:var(--bg)}.tot.two{grid-template-columns:1fr 1fr;margin:10px 0}#bikeBody .row .main{margin:0}#bikeBody p{margin:8px 0}#bikeBody .ride .main{width:auto;margin:0;flex:none}
 .score{display:flex;align-items:center;gap:16px;margin:16px 0 10px}.score b{font-size:64px;line-height:1;font-weight:800}.score span{font-size:18px;font-weight:700}.bar{display:grid;grid-template-columns:88px 1fr 40px;align-items:center;gap:10px;min-height:34px}.bar div{height:10px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}.bar b{text-align:right}#rideBack{margin:8px 0 14px}
 #lean{display:flex;align-items:center;gap:6px;height:56px;padding:0 16px 0 10px;border-radius:18px;background:var(--bg);box-shadow:var(--shade)}#lean[hidden]{display:none}#lean svg{width:32px;height:32px;fill:none;stroke:var(--acc);stroke-width:2.4;stroke-linecap:round}#lean b{font-size:24px;min-width:2ch;padding-top:3px;font-variant-numeric:tabular-nums}#lean span{color:var(--dim);min-width:2.2em;padding-top:3px}
+#yolP{margin:4px 0 0;color:var(--dim);font-size:15px}#yolN{margin:8px 0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:15px}#yolN strong{display:block;margin-bottom:6px}#yolN div{color:var(--dim)}#yolN button{margin-bottom:8px}#yolN button{width:100%;margin-top:10px;background:var(--bg)}.hz.kamera{background:#fff;border-color:#d1261c;cursor:default}.hz.kasis{cursor:default}
 #offGo{width:100%}#offState{font-weight:700;margin:8px 0}#offState:empty{display:none}#netOff{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));padding:7px 14px 5px;border-radius:12px;background:#101418;color:#fff;font-size:15px;font-weight:700}[data-view=nav] #netOff{top:calc(var(--turn,130px) + 22px + env(safe-area-inset-top))}
 @media(max-width:380px){#fabs{gap:8px}#fabs button{padding-inline:12px}#d3Btn{flex:0 0 52px}#locate{flex:0 0 56px}}
 @media(orientation:landscape) and (max-height:520px){.sheet,#talk,#turn{right:auto;width:min(440px,54vw)}.sheet{border-radius:0 24px 0 0;max-height:100vh;overflow:auto}#turn .now{min-height:0;padding-block:6px}#arrow{width:56px;height:56px}#dist{font-size:36px}#road{font-size:18px}#then{display:none}#search,#results{left:calc(min(440px,54vw) + 12px)}#msg,[data-view=nav] #msg{left:calc(min(440px,54vw) + 12px);top:12px}[data-view=home] #msg,[data-view=plan] #msg{top:84px}#fabs{left:calc(min(440px,54vw) + 12px);bottom:12px}.maplibregl-ctrl-bottom-right{bottom:74px}#home,#plan{max-height:100vh}}
@@ -117,6 +118,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
   <div id="wx" hidden></div>
   <article id="tip"><header><span id="tipCat"></span><button id="tipNext">Başka bilgi</button></header><h2 id="tipT"></h2><p id="tipP"></p></article>
   <div id="recent" hidden></div>
+  <button id="ykBtn" class="wide"></button>
   <button id="bikeBtn" class="wide"></button>
   <button id="ridesBtn" class="wide" hidden></button>
  </div>
@@ -127,6 +129,8 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
  <div id="cards" role="group" aria-label="Rota tipi"></div>
  <label id="tollL" class="sw"><span>Ücretli yoldan kaçın</span><input type="checkbox" id="toll" checked></label>
  <p id="way" role="status" hidden></p>
+ <p id="yolP" hidden></p>
+ <div id="yolN" hidden></div>
  <div id="stops"></div>
  <div class="links"><button id="addStop">Mola ekle</button><button id="sendRide" hidden>Rotayı gruba gönder</button><button id="setT"></button></div>
  <button id="go" class="main">Başla</button>
@@ -159,6 +163,10 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
  <h3>İnternetsiz harita</h3>
  <p>Gittiğin rotanın çevresi kendiliğinden saklanır. İstersen bulunduğun çevreyi de önceden indir. İnternetsizken adres arama ve yeni rota çalışmaz.</p>
  <button id="offGo"></button><p id="offState" role="status"></p><div id="offList"></div>
+ <h3>Yol uyarıları</h3>
+ <label class="sw"><span>Keskin viraj, eğim, kasis, bozuk ve dar yol</span><input type="checkbox" id="wYol"></label>
+ <label class="sw"><span>Hız kamerası</span><input type="checkbox" id="wKam"></label>
+ <p>Bilgiler gönüllülerin tuttuğu OpenStreetMap haritasından gelir, eksik olabilir. Uyarı gelmemesi yolun güvenli olduğunu göstermez.</p>
  <h3>Görünüm</h3>
  <label class="sw"><span>Sürerken yatış açısını göster</span><input type="checkbox" id="leanOn"></label>
  <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
@@ -415,7 +423,8 @@ map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
   else if(l.type==='symbol'){P('text-color','#d3dde6');P('text-halo-color','#12181e');P('text-halo-width',1.4)}}
  const sym=map.getStyle().layers.find(l=>l.type==='symbol')?.id;if(map.getSource('openmaptiles'))map.addLayer({id:'b3',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,filter:['!',['has','hide_3d']],paint:{'fill-extrusion-color':dk?'#4d5f70':'#d9dde0'}},sym);d3Look();
  const L=(id,on,color,w)=>map.addLayer({id,type:'line',source:'r',filter:['==',['get','on'],on],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],11,w*.7,17,w*1.5]}});
- L('alt',false,dk?'#66727d':'#8d99a5',6);L('edge',true,dk?'#0a1420':'#fff',12);L('on',true,dk?'#5aa2ff':'#1467e0',8);L('jam','jam',dk?'#ff5a4d':'#d1261c',8);
+ L('alt',false,dk?'#66727d':'#8d99a5',6);L('edge',true,dk?'#0a1420':'#fff',12);L('on',true,dk?'#5aa2ff':'#1467e0',8);L('jam','jam',dk?'#ff5a4d':'#d1261c',8);L('bad','bad','#f08c00',5);
+ map.addSource('yk',{type:'geojson',data:EMPTY});map.addLayer({id:'yk',type:'line',source:'yk',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round'},paint:{'line-color':'#f08c00','line-width':['interpolate',['linear'],['zoom'],10,2,17,7]}},'alt');map.addLayer({id:'ykp',type:'circle',source:'yk',filter:['==',['geometry-type'],'Point'],paint:{'circle-color':'#ffc21a','circle-stroke-color':'#14181c','circle-stroke-width':1.5,'circle-radius':['interpolate',['linear'],['zoom'],10,2,17,8]}},'alt');if(typeof ykDraw==='function')try{ykDraw()}catch{}
  draw();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)});
 let msgT;
 function msg(t,ms=6000){clearTimeout(msgT);$('msg').textContent=t;show('msg',!!t);if(t&&ms)msgT=setTimeout(()=>show('msg',false),ms)}
@@ -472,7 +481,7 @@ const origin=()=>S.manual||S.pos;
 function setDest(c,name,o){if(S.adding){addStop(c,name);return}const k=S.saving;S.stops=o?.stops||[];S.via=o?.via||null;
  if(k){S.saving=null;const P=load('places',{});P[k]={c,n:k==='home'?'Ev':'İş'};save('places',P);name=P[k].n;msg(name+' kaydedildi.')}
  S.dest=c;S.destName=name||'Seçilen nokta';S.userMode=o?.mode||null;$('q').value=name||'';$('destName').textContent=S.destName;flag.setLngLat(c).addTo(map);if(!k)remember(c,name);plan()}
-function goHome(){S.req++;S.stops=[];S.adding=false;S.via=null;stopsUI();S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:S.d3?16:15,bearing:0,pitch:tilt()})}
+function goHome(){S.req++;S.stops=[];S.adding=false;S.via=null;stopsUI();S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;yolPlan();yolPins();$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:S.d3?16:15,bearing:0,pitch:tilt()})}
 map.on('click',e=>{if(S.nav)return;const c=e.lngLat.toArray();show('results',false);
  if(S.picking){S.picking=false;S.manual=c;startFlag.setLngLat(c).addTo(map);msg('');if(S.dest)plan();return}
  setDest(c)});
@@ -504,10 +513,11 @@ function cards(loading){const live=Object.keys(S.routes).some(k=>k[0]==='t');
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
   const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.noLive?', trafiksiz süre':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
   b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw();if(m.id==='viraj'&&!loading)curvyMore()};return b}));
- const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;if(ok)wayUI();else show('way',false);stopsUI()}
+ const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;if(ok)wayUI();else show('way',false);yolPlan(ok);stopsUI()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
  const f=S.nav?[ft(S.nav.r,true)]:Object.entries(S.routes).map(([k,r])=>ft(r,k===S.mode)),a=S.nav?S.nav.r:S.routes[S.mode];
  for(const s of a?.jams||[])if(s.car-s.moto>1)f.push(ft({line:a.line.slice(s.i,s.j+1)},'jam'));
+ for(const b of badLines(a))f.push(ft(b,'bad'));
  map.getSource('r')?.setData({type:'FeatureCollection',features:f})}
 function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.length)return;const b=new maplibregl.LngLatBounds();all.forEach(p=>b.extend(p));
  const wide=innerWidth>innerHeight&&innerHeight<=520;map.fitBounds(b,wide?{padding:{top:90,left:Math.min(440,innerWidth*.54)+30,right:30,bottom:30},maxZoom:16,bearing:0,pitch:0}:{padding:{top:110,left:40,right:40,bottom:$('plan').offsetHeight+30},maxZoom:16,bearing:0,pitch:0})}
@@ -534,7 +544,7 @@ const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:fal
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Açık alana çıkıp biraz bekle.');return}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
- if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();d3Look();wake();
+ if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();yolPins();d3Look();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
@@ -560,7 +570,7 @@ function onFix(p,speed,heading,acc){
  n.hd=moving?heading:n.hd??bearing(r.line[n.i],r.line[n.i+1]);me.setRotation(n.hd);
  if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:S.d3?55:0,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:900,easing:t=>t});
  speedLimit(n,speed*3.6);
- n.p=p;hzWarn(p,n,speed);stopCheck(p,n);fuelCheck(n);wayRide(n);
+ n.p=p;hzWarn(p,n,speed);yolNav(n);stopCheck(p,n);fuelCheck(n);wayRide(n);
  const left=r.len-n.at;
  if(left<25&&q.d<=limit){const sim=!!S.sim,t=end();say('Hedefine ulaştın.');if(!sim)goHome();msg('Hedefine ulaştın. '+t,9000);return}
  const k=r.man.findIndex((m,i)=>i>0&&m.at>n.at+3),m=r.man[k]||r.man[r.man.length-1],d=Math.max(0,m.at-n.at);
@@ -571,6 +581,7 @@ function onFix(p,speed,heading,acc){
  else if(d<=far&&d>near&&!sd){n.said[k]='far';say(fD(d).replace(' km',' kilometre').replace(' m',' metre')+' sonra. '+(m.verbal_transition_alert_instruction||m.instruction))}
  const jam=(r.jams||[]).find(s=>s.from>n.at&&s.from-n.at<Math.max(300,speed*15)&&s.to-s.from>100&&!s.said);
  if(jam&&d>near+80){jam.said=true;const t=fD(jam.from-n.at)+' sonra trafik sıkışık, yavaşla.';msg(t);if(!speaking())say(t)}
+ yolWarn(n,speed,d>near+50);
  if(CFG.key&&!S.stops.length&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>(CFG.key==='ortak'?3e5:18e4))refresh(p,moving?heading:null);
  const sec=remain(r,n.at),e=$('eta'),s=document.createElement('small');s.textContent=fT(sec)+', '+fD(left);
  e.replaceChildren(new Date(Date.now()+sec*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),s)}
@@ -810,19 +821,19 @@ $('navFuel').onclick=async()=>{show('navMenu',false);const n=S.nav;if(!n)return;
   const at=S.nav.r.stops?.find(s=>S.stops[0]&&dist(s.c,S.stops[0].c)<5)?.at;S.stops.splice(at!=null&&at<x.at?1:0,0,{c:x.c,n:x.n});stopsUI();S.nav.last=0;await reroute(S.nav.p||S.pos,S.nav.hd,'Benzinliğe uğrayan rota hesaplanıyor…');
   if(S.nav?.r.stops?.some(s=>dist(s.c,x.c)<5)){const t=x.n+' mola olarak eklendi.';msg(t);say(t)}}catch{msg('Benzinlikler alınamadı. Biraz sonra tekrar dene.')}};
 // ---- yol boyunca hava
-function wayWarn(L){ // her nokta: {at, t, h}; ilk ciddi durum söylenir
- for(const x of L){const c=x.h.weather_code,when=new Date(x.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),where=x.at<3000?'Yola çıkınca':fD(x.at)+' sonra, saat '+when+' civarı';
-  const w=c>=95?'fırtına':c>=71&&c<=77||c===85||c===86?'kar':[56,57,66,67].includes(c)?'buzlu yağmur':x.h.precipitation_probability>=50||x.h.precipitation>=.3?'yağmur':x.h.wind_gusts_10m>=60?'çok sert rüzgâr':x.h.temperature_2m<=2?'buzlanma riski':'';
-  if(w)return where+' '+w+(w==='yağmur'?' (%'+Math.round(x.h.precipitation_probability)+')':'')+(w==='buzlanma riski'?' var.':' bekleniyor.')}return''}
+function wayWarn(L){ // her nokta: {at, t, h}; her durumun ilk görüldüğü yer, en ciddi ikisi
+ const F={};for(const x of L){const h=x.h,c=h.weather_code,v=h.visibility??1e5,w=c>=95?[0,'fırtına']:c>=71&&c<=77||c===85||c===86?[1,'kar']:[56,57,66,67].includes(c)?[2,'buzlu yağmur']:v<300?[3,'yoğun sis',1]:c===45||c===48||v<1000?[4,'sis',1]:h.precipitation>=4?[5,'yoğun yağmur',1]:h.precipitation_probability>=50||h.precipitation>=.3?[7,'yağmur']:h.wind_gusts_10m>=60?[6,'çok sert rüzgâr']:h.temperature_2m<=2?[8,'buzlanma riski']:null;if(w&&!F[w[1]])F[w[1]]={x,w}}
+ const T=Object.values(F).sort((a,b)=>a.w[0]-b.w[0]).slice(0,2).sort((a,b)=>a.x.at-b.x.at);if(!T.length)return'';
+ return T.map(({x,w})=>(x.at<3000?S.nav?'Yakında':'Yola çıkınca':fD(x.at)+' sonra, saat '+new Date(x.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' civarı')+' '+w[1]+(w[1]==='yağmur'?' (%'+Math.round(x.h.precipitation_probability)+')':'')+(w[0]===8?' var.':' bekleniyor.')).join(' ')+(T.some(t=>t.w[2])?' Görüş düşer, yavaşla ve mesafeni artır.':'')}
 async function wayWx(r,at0=0){const n=Math.min(10,Math.max(2,Math.ceil((r.len-at0)/15000)+1)),P=[];for(let i=0;i<n;i++)P.push(at0+(r.len-at0)*i/(n-1));
- const k=P.map(a=>{const i=Math.max(0,r.cum.findIndex(c=>c>=a-1));return r.line[i]}),V=['temperature_2m','precipitation_probability','precipitation','weather_code','wind_gusts_10m'];
+ const k=P.map(a=>{const i=Math.max(0,r.cum.findIndex(c=>c>=a-1));return r.line[i]}),V=['temperature_2m','precipitation_probability','precipitation','weather_code','wind_gusts_10m','visibility'];
  let j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+k.map(p=>p[1].toFixed(2))+'&longitude='+k.map(p=>p[0].toFixed(2))+'&hourly='+V+'&forecast_days=3&timeformat=unixtime&timezone=UTC');if(!Array.isArray(j))j=[j];
- const now=Date.now();return P.map((a,i)=>{const t=now+Math.max(0,remain(r,at0)-remain(r,a))*1000,H=j[i].hourly,q=Math.max(0,H.time.findIndex(x=>x*1000+36e5>t));return{at:a-at0,t,h:Object.fromEntries(V.map(v=>[v,H[v][q]??0]))}})}
+ const now=Date.now();return P.map((a,i)=>{const t=now+Math.max(0,remain(r,at0)-remain(r,a))*1000,H=j[i].hourly,q=Math.max(0,H.time.findIndex(x=>x*1000+36e5>t));return{at:a-at0,t,h:Object.fromEntries(V.map(v=>[v,H[v]?.[q]??(v==='visibility'?1e5:0)]))}})}
 let wayT;function wayUI(){clearTimeout(wayT);const r=S.routes[S.mode],id=S.req;if(!r){show('way',false);return}
  const put=t=>{$('way').textContent=t||'Yol boyunca yağmur beklenmiyor.';$('way').classList.toggle('bad',!!t);show('way',true);sheet()};
  if(r.wx!=null){put(r.wx);return}show('way',false);
  wayT=setTimeout(async()=>{try{r.wx=wayWarn(await wayWx(r));if(id===S.req&&S.routes[S.mode]===r)put(r.wx)}catch{if(id===S.req&&S.routes[S.mode]===r){put('');$('way').textContent='Yol boyunca hava bilgisi alınamadı.'}}},700)}
-async function wayRide(n){if(S.sim||Date.now()-(S.wayAt||0)<12e5)return;S.wayAt=Date.now();try{const t=wayWarn(await wayWx(n.r,n.at));if(t&&S.nav&&S.waySaid!==t.replace(/^.*civarı |\(.*$/g,'')){S.waySaid=t.replace(/^.*civarı |\(.*$/g,'');msg(t,9000);say(t.replace(/ km/g,' kilometre').replace(/ \(.*\)/,''))}}catch{}}
+async function wayRide(n){if(S.sim||Date.now()-(S.wayAt||0)<12e5)return;S.wayAt=Date.now();try{const t=wayWarn(await wayWx(n.r,n.at)),k=(t.match(/fırtına|kar |buzlu yağmur|yoğun sis|sis|yoğun yağmur|yağmur|rüzgâr|buzlanma/g)||[]).join();if(t&&S.nav&&S.waySaid!==k){S.waySaid=k;msg(t,9000);say(t.replace(/ km/g,' kilometre').replace(/ \([^)]*\)/g,''))}}catch{}}
 // ---- sürüş menüsü
 $('navMore').onclick=()=>{show('navSend',T.on&&T.links.size>0);$('navGroup').textContent=T.on?'Grup ekranı':'Grup kur veya katıl';show('navMenu',true)};
 $('navMenuX').onclick=()=>show('navMenu',false);$('navGroup').onclick=()=>{show('navMenu',false);show('talk',true)};$('hzNav').onclick=()=>show('hzNew',true);
@@ -965,12 +976,12 @@ function rideWx(c,rain){ // en ciddi durum öne çıkar
  const k=c.weather_code,g=c.wind_gusts_10m,t=c.temperature_2m;
  if(k>=95)return['Fırtına var, bekle',1];if(k>=71&&k<=77||k===85||k===86)return['Kar var, sürme',1];if(k===56||k===57||k===66||k===67)return['Buzlu yağmur, sürme',1];
  if(g>=60)return['Çok sert rüzgâr',1];if(t<=3)return['Gizli buza dikkat',1];
- if(c.precipitation>0||k>=51&&k<=82)return['Yol ıslak, mesafeni artır',1];if(k===45||k===48)return['Sis var, yavaş sür',1];
+ if(c.precipitation>=2||c.visibility<1000)return['Görüş düşük, yavaş sür',1];if(c.precipitation>0||k>=51&&k<=82)return['Yol ıslak, mesafeni artır',1];if(k===45||k===48)return['Sis var, yavaş sür',1];
  if(g>=40)return['Yan rüzgâra dikkat',1];if(rain>=50)return['3 saat içinde yağmur olabilir',1];
  if(t<10)return['Soğuk, kalın giyin',0];if(t>=33)return['Çok sıcak, sık su iç',0];return['Sürüş için uygun',0]}
 async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=Date.now();
- try{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability&forecast_hours=3&timezone=auto');
-  const w=j.current,rain=Math.max(0,...j.hourly.precipitation_probability),[t,bad]=rideWx(w,rain);S.isDay=!!w.is_day;theme();
+ try{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=visibility,temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability&forecast_hours=3&timezone=auto');
+  const w=j.current,rain=Math.max(0,...j.hourly.precipitation_probability),[t,bad]=rideWx(w,rain);S.isDay=!!w.is_day;S.wet=w.precipitation>0||w.weather_code>=51;theme();
   const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur ihtimali %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
  catch{wxT.t=Date.now()-8e5}}
 // ---- tema
@@ -1004,6 +1015,91 @@ let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
 window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+'use strict';
+// Yol analizi: keskin viraj ve eğim (rota şekli + yükseklik), hız kamerası, kasis, bozuk/dar yol, aydınlatma (OpenStreetMap)
+const Y={q:Promise.resolve(),at:0,cache:[],said:[],last:0,M:[],on:false,box:null,T:0};
+const OVER='https://overpass-api.de/api/interpreter';
+const over=q=>{const run=async()=>{for(let k=0;;k++){const w=Y.at+1500-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));Y.at=Date.now();
+  try{const j=await getJSON(OVER,{method:'POST',body:new URLSearchParams({data:q})},25000);if(/error|timed out/i.test(j.remark||''))throw new Error('yarım yanıt');return j.elements}catch(e){Y.at=Date.now()+3000;if(k)throw e}}};const p=Y.q.then(run);Y.q=p.catch(()=>{});return p}; // ortak sunucu: istekler sırayla
+const BAD=/^(unpaved|gravel|fine_gravel|compacted|ground|dirt|earth|mud|sand|grass|pebblestone|rock|cobblestone|unhewn_cobblestone|sett)$/,ROUGH=/^(bad|very_bad|horrible|very_horrible|impassable)$/;
+const isBad=t=>ROUGH.test(t.smoothness||'')||!t.smoothness&&BAD.test(t.surface||''),isNarrow=t=>t.narrow==='yes'||parseFloat(t.width)<5&&t.oneway!=='yes'||t.lanes==='1'&&t.oneway!=='yes'&&!t.junction;
+const isBump=t=>/^(bump|hump|table|cushion|yes|rumble_strip|mini_bumps)$/.test(t.traffic_calming||'');
+function slim(L,tol){const keep=new Uint8Array(L.length),st=[[0,L.length-1]];keep[0]=keep[L.length-1]=1;while(st.length){const[a,b]=st.pop(),r={line:[L[a],L[b]],cum:[0,1]};let m=0,k=-1;for(let i=a+1;i<b;i++){const d=project(L[i],r,0,1).d;if(d>m){m=d;k=i}}if(m>tol){keep[k]=1;st.push([a,k],[k,b])}}return L.filter((_,i)=>keep[i])}
+function walker(r){let i=0;return s=>{while(i>0&&r.cum[i]>s)i--;while(i<r.line.length-2&&r.cum[i+1]<s)i++;const a=r.line[i],b=r.line[i+1],t=Math.max(0,Math.min(1,(s-r.cum[i])/((r.cum[i+1]-r.cum[i])||1)));return[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]}}
+const turnBy=(a,b)=>((b-a+540)%360)-180;
+function curves(r,a,b){ // 10 m'de bir, 60 m'lik parçanın yarıçapı
+ const g=walker(r),P=[],O=[];for(let s=a-30;s<=b+30;s+=10)P.push(g(Math.max(0,Math.min(r.len,s))));let c=null;
+ for(let i=3;i<P.length-3;i++){const s=a-30+i*10;if(s<30||s>r.len-30)continue;const d=turnBy(bearing(P[i-3],P[i]),bearing(P[i],P[i+3])),R=30/Math.max(1e-3,2*Math.sin(Math.min(90,Math.abs(d))/2*Math.PI/180));
+  if(R<150&&(!c||Math.sign(d)===c.g)){if(!c)c={at:s,g:Math.sign(d),R,i0:i};c.R=Math.min(c.R,R);c.i1=i}
+  else if(c){c.ang=Math.abs(turnBy(bearing(P[c.i0-3],P[c.i0]),bearing(P[c.i1],P[c.i1+3])));if(c.ang>=35||c.R<30&&c.i1-c.i0>6)O.push({k:'viraj',at:c.at,to:s,R:Math.round(c.R),d:c.g>0?'sağa':'sola',p:P[c.i0]});c=null;if(R<150)i--}}
+ return O.filter(c=>!r.man.some(m=>m.type>7&&m.at>c.at-40&&m.at<c.to+40)&&!r.man.some(m=>m.type<=7&&Math.abs(m.at-c.at)<40))} // dönüşler zaten söyleniyor
+const advise=(R,wet)=>Math.round(Math.sqrt((wet?2:3.2)*R)*3.6/5)*5;
+function grades(H,a,step,min){ // H: step metrede bir yükseklik; 300 m boyunca eğim
+ const S3=H.map((_,i)=>{const w=H.slice(Math.max(0,i-1),i+2);return w.reduce((t,x)=>t+x,0)/w.length}),n=Math.round(300/step),g=S3.map((h,i)=>i+n<S3.length?(S3[i+n]-h)/(n*step)*100:0),O=[];let c=null;
+ g.forEach((x,i)=>{const k=x<=-min?'inis':x>=min?'cikis':'';if(c&&c.k!==k){O.push(c);c=null}if(k){c=c||{k,at:a+i*step,g:0};c.to=a+(i+n)*step;c.g=Math.max(c.g,Math.abs(x))}});if(c)O.push(c);return{O,g}}
+function match(r,a,b,E){ // rotanın her 40 m'si hangi yolda?
+ const G=new Map(),key=(x,y)=>Math.floor(x*500)+'/'+Math.floor(y*500);for(const w of E){if(w.type!=='way'||!w.geometry)continue;for(let i=0;i<w.geometry.length-1;i++){const p=[w.geometry[i].lon,w.geometry[i].lat],q=[w.geometry[i+1].lon,w.geometry[i+1].lat],s={p,q,t:w.tags||{},h:bearing(p,q)},n=Math.ceil(dist(p,q)/100)+1,K=new Set();for(let k=0;k<=n;k++)K.add(key(p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n));for(const k of K)G.has(k)?G.get(k).push(s):G.set(k,[s])}}
+ const g=walker(r),O=[];for(let s=a;s<b;s+=40){const p=g(s),h=bearing(g(Math.max(0,s-8)),g(Math.min(r.len,s+8)));let best=null,m=18;const cx=Math.floor(p[0]*500),cy=Math.floor(p[1]*500);
+  for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const x of G.get((cx+i)+'/'+(cy+j))||[]){const e=Math.abs(turnBy(h,x.h));if(e>30&&e<150)continue;const d=project(p,{line:[x.p,x.q],cum:[0,1]},0,1).d+(e>90&&x.t.oneway==='yes'?6:0);if(d<m){m=d;best=x.t}}O.push({at:s,t:best})}return O}
+function runs(M,f,min,k){const O=[];let c=null;for(const m of M){if(m.t&&f(m.t)){if(c&&m.at-c.to<=90)c.to=m.at+40;else{if(c)O.push(c);c={k,at:m.at,to:m.at+40}}}}if(c)O.push(c);return O.filter(x=>x.to-x.at>=min)}
+function yolCalc(r,a,b,E,H){ // E: OSM ögeleri veya null, H: 100 m'de bir yükseklik veya null
+ const ev=curves(r,a,b),g=walker(r),st={lit:0,dark:0,bil:0,bad:0,dar:0};let M=[];
+ if(E){M=match(r,a,b,E);for(const m of M){const l=m.t?.lit;st[l==='no'?'dark':l&&l!=='disused'||m.t?.tunnel==='yes'?'lit':'bil']+=40}
+  const bad=runs(M,isBad,80,'bozuk'),dar=runs(M,isNarrow,200,'dar');for(const x of bad)st.bad+=x.to-x.at;for(const x of dar)st.dar+=x.to-x.at;ev.push(...bad,...dar);
+  for(const e of E){if(e.type!=='node')continue;const t=e.tags||{},cam=t.highway==='speed_camera';if(!cam&&!isBump(t))continue;const p=[e.lon,e.lat],q=project(p,r,0,Infinity);if(q.d>(cam?30:10)||q.at<a||q.at>=b)continue;ev.push({k:cam?'kamera':'kasis',at:q.at,p})}}
+ if(H){const h=H.slice();for(const m of M)if(m.t&&(m.t.tunnel||m.t.bridge)){const i=Math.round((m.at-a)/100);for(const k of[i-1,i,i+1])if(k>0&&k<h.length-1)h[k]=null} // köprü ve tünelde zemin yüksekliği yanıltır
+  for(let i=0;i<h.length;i++)if(h[i]==null){let j=i;while(h[j]==null)j++;for(let k=i;k<j;k++)h[k]=h[i-1]+(h[j]-h[i-1])*(k-i+1)/(j-i+1)}
+  const{O,g:sl}=grades(h,a,100,E?8:10);ev.push(...O);for(const c of ev)if(c.k==='viraj'){const i=Math.round((c.at-a)/100);if((sl[Math.max(0,i-4)]||0)>4&&(sl[Math.min(sl.length-1,i+1)]||0)<-3)c.tepe=1}}
+ ev.sort((x,y)=>x.at-y.at);const L=[];for(const e of ev){e.p=e.p||g(e.at);const o=L.filter(x=>x.k===e.k).pop();if(o&&(e.k==='kamera'&&e.at-o.at<150||e.k==='kasis'&&e.at-(o.to||o.at)<80)){o.to=e.at;if(e.k==='kasis')o.n=(o.n||1)+1;continue}L.push(e)}
+ return{from:a,to:b,ev:L,st,osm:!!E,hts:!!H}}
+async function yolLoad(r,a,span){const b=Math.min(r.len,a+span);
+ for(const c of Y.cache){if(!c.y.osm)continue;const g=walker(r);let ok=true;for(let s=a;s<b&&ok;s+=250){const q=project(g(s),c.r,0,Infinity);ok=q.d<20&&q.at>=c.y.from-50&&q.at<=c.y.to+50}if(!ok)continue; // aynı yol daha önce okundu
+  const ev=[];for(const e of c.y.ev){const q=project(e.p,r,0,Infinity);if(q.d<30&&q.at>=a-5&&q.at<=b)ev.push({...e,at:q.at,to:e.to?q.at+e.to-e.at:undefined})}return{...c.y,from:a,to:b,ev:ev.sort((x,y)=>x.at-y.at)}}
+ const L=[walker(r)(a),...r.line.filter((_,i)=>r.cum[i]>a&&r.cum[i]<b),walker(r)(b)],P=slim(L,6).map(p=>p[1].toFixed(5)+','+p[0].toFixed(5)).join(),g=walker(r),hp=[];for(let s=a;s<=b;s+=100){const p=g(s);hp.push({lat:+p[1].toFixed(5),lon:+p[0].toFixed(5)})}
+ const[E,H]=await Promise.all([over('[out:json][timeout:20];(node(around:35,'+P+')[highway=speed_camera];node(around:15,'+P+')[traffic_calming];way(around:20,'+P+')[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|road|track)(_link)?$"];);out tags geom qt;').catch(()=>null),
+  hp.length>3?getJSON(API.trace.replace('trace_attributes','height'),{method:'POST',body:JSON.stringify({shape:hp})}).then(j=>j.height?.length===hp.length&&j.height.every(Number.isFinite)?j.height:null).catch(()=>null):null]);
+ const y=yolCalc(r,a,b,E,H);if(E){Y.cache.unshift({r,y});Y.cache.length=Math.min(Y.cache.length,8)}return y}
+// ---- plan ekranı
+const night=()=>S.isDay!=null?!S.isDay:(h=>h<7||h>=19)(new Date().getHours());
+const count=(y,k,f)=>y.ev.filter(e=>e.k===k&&(!f||f(e))).length,sharp=e=>e.R<70;
+function yolText(r){const y=r.yol,n=(k,t,f)=>{const c=count(y,k,f);return c?c+' '+t:''},A=[n('kamera','hız kamerası'),n('viraj','keskin viraj',sharp),n('inis','dik iniş'),n('cikis','dik çıkış'),n('kasis','yerde kasis'),y.st.bad>=80?fD(y.st.bad)+' bozuk yol':'',y.st.dar>=200?fD(y.st.dar)+' dar yol':''].filter(Boolean);
+ return(y.to<r.len-50?'İlk '+fD(y.to)+': ':'Yolda: ')+(A.length?A.join(', ')+'.':'kayıtlı bir uyarı yok.')+(y.osm?'':' Kamera ve yol durumu bilgisi alınamadı.')}
+const nightRisk=y=>(y.st.bil+2*y.st.dark+2*y.st.bad+y.st.dar)/1000+.5*count(y,'viraj',sharp)+.5*count(y,'inis');
+let yolT;function yolPlan(ok){clearTimeout(yolT);const id=S.req,r=ok?S.routes[S.mode]:null,cur=()=>id===S.req&&!S.nav&&S.routes[S.mode]===r;show('yolN',false);if(!r){show('yolP',false);return}
+ const put=()=>{$('yolP').textContent=yolText(r);show('yolP',true);sheet();draw();yolPins()};if(r.yol?.osm)put();else show('yolP',false);
+ yolT=setTimeout(async()=>{try{if(!r.yol?.osm){const y=await yolLoad(r,0,6e4);if(S.nav?.r===r)return;r.yol=y}if(!cur())return;put();if(!night()||S.mode==='kayit'||!r.yol.osm)return;
+   for(const o of Object.values(S.routes)){if(!o.yol?.osm){const y=await yolLoad(o,0,6e4);if(!cur())return;o.yol=y}}nightUI(r)}catch{}},900)}
+function nightUI(r){const A=Object.entries(S.routes).filter(([,o])=>o!==r&&o.yol?.osm&&!o.ferry&&o.len<=6e4&&r.len<=6e4&&(!o.toll||r.toll||!$('toll').checked)&&o.time<=Math.max(r.time*1.25,r.time+300)&&nightRisk(o.yol)<=nightRisk(r.yol)*.75&&nightRisk(r.yol)-nightRisk(o.yol)>=2).sort((a,b)=>nightRisk(a[1].yol)-nightRisk(b[1].yol))[0],B=$('yolN');
+ const y=r.yol,all=y.st.lit+y.st.dark+y.st.bil,pct=x=>Math.round(x/all*100);B.replaceChildren(el('div',0,'Gece: yolun %'+pct(y.st.lit)+' kadarı aydınlatılmış, %'+pct(y.st.dark)+' karanlık, %'+pct(y.st.bil)+' için bilgi yok.'));
+ if(A){const[k,o]=A,W=[],l=o.yol.st.lit-y.st.lit,c=count(y,'viraj',sharp)-count(o.yol,'viraj',sharp),bd=y.st.bad+y.st.dar-o.yol.st.bad-o.yol.st.dar;if(l>=500)W.push(fD(l)+' daha fazla aydınlatılmış yol');if(c>0)W.push(c+' keskin viraj daha az');if(bd>=300)W.push(fD(bd)+' daha az bozuk veya dar yol');
+  if(W.length){const dt=o.time-r.time,b=el('button',0,'Gece için bunu seç');b.onclick=()=>{S.mode=S.userMode=k;cards();draw()};B.prepend(el('strong',0,(o.name||MODES.find(m=>m.id===k)?.name||'Başka rota')+' gece daha uygun: '+W.join(', ')+(dt>60?', '+fT(dt)+' daha uzun.':'.')),b)}}
+ show('yolN',true);sheet()}
+// ---- harita işaretleri
+const PIN={kamera:['Hız kamerası','M4 8h10v7H4zM14 11l5-3v7l-5-3M8 15v5'],kasis:['Kasis','M3 17h4c2-8 8-8 10 0h4']};
+function yolPins(){Y.M.forEach(m=>m.remove());Y.M=[];const r=S.nav?S.nav.r:S.routes[S.mode];for(const e of(r?.yol?.ev||[]).filter(e=>PIN[e.k]&&e.at>(S.nav?.at||0)-100).slice(0,60)){const x=el('div','hz '+e.k);x.setAttribute('role','img');x.setAttribute('aria-label',PIN[e.k][0]);x.innerHTML='<svg viewBox="0 0 24 24"><path d="'+PIN[e.k][1]+'"/></svg>';Y.M.push(new maplibregl.Marker({element:x}).setLngLat(e.p).addTo(map))}}
+const badLines=r=>(r?.yol?.ev||[]).filter(e=>e.k==='bozuk').map(e=>({line:[e.p,...r.line.filter((_,i)=>r.cum[i]>e.at&&r.cum[i]<e.to),walker(r)(Math.min(r.len,e.to))]}));
+// ---- sürerken
+function yolNav(n){const r=n.r;if(r.ferry||Y.busy||Date.now()-Y.T<3e4)return;const y=r.yol,miss=!y||!y.osm&&Date.now()-Y.T>9e4,next=y&&y.to<r.len-50&&n.at>y.to-6000;if(!miss&&!next)return;
+ Y.busy=true;Y.T=Date.now();const a=next&&!miss?y.to:n.at;yolLoad(r,a,4e4).then(z=>{if(next&&!miss)r.yol={...z,from:y.from,ev:[...y.ev.filter(e=>e.at>n.at-500),...z.ev],st:z.st};else r.yol=z;if(S.nav?.r===r){draw();yolPins()}}).catch(()=>{}).finally(()=>{Y.busy=false})}
+function yolSay(e,d,kmh){const t=fD(d)+' sonra ';if(e.k==='kamera')return t+'hız kamerası.'+(S.limV&&kmh>S.limV?' Sınır '+S.limV+', yavaşla.':'');if(e.k==='kasis')return t+(e.n>1?'art arda kasis var.':'kasis var.');
+ if(e.k==='bozuk')return t+'bozuk yol var, '+fD(e.to-e.at)+' sürüyor.';if(e.k==='dar')return t+'yol daralıyor.';if(e.k==='inis')return t+'dik iniş, yüzde '+Math.round(e.g)+'. Motor freni kullan.';if(e.k==='cikis')return t+'dik çıkış, yüzde '+Math.round(e.g)+'.';
+ return t+'keskin '+e.d+' viraj.'+(e.tepe?' Tepe üstünde, önünü göremeyebilirsin.':'')+' '+advise(e.R,S.wet)+' civarına düş.'}
+function yolWarn(n,v,free){const y=n.r.yol;if(!y||n.off)return;const kmh=v*3.6,road=store.get('warnYol')!=='0',cam=store.get('warnKam')!=='0';
+ for(const e of y.ev){const d=e.at-n.at;if(d<15)continue;if(d>1500)break;if(e.said||!(e.k==='kamera'?cam:road))continue;let on;
+  if(e.k==='kamera')on=d<Math.max(400,v*20);else if(e.k==='kasis')on=kmh>25&&d<Math.max(100,v*8);
+  else if(e.k==='viraj'){const a=advise(e.R,S.wet)/3.6;on=e.R<110&&kmh>a*3.6+8&&d<v*4+(v*v-a*a)/4}else on=kmh>20&&d<Math.max(200,v*14);
+  if(!on)continue;if(Y.said.some(s=>s.k===e.k&&Date.now()-s.t<6e5&&dist(s.p,e.p)<80)){e.said=1;continue}
+  if(!free&&e.k!=='viraj'||speaking()||Date.now()-Y.last<5000)return;
+  e.said=1;Y.last=Date.now();Y.said=[...Y.said.slice(-60),{k:e.k,p:e.p,t:Y.last}];const t=yolSay(e,d,kmh);msg(t,7000);say(t.replace(/(\d) km/g,'$1 kilometre').replace(/(\d) m\b/g,'$1 metre'));return}}
+// ---- yol kalitesi haritası: görünen bölge
+function ykUI(){$('ykBtn').replaceChildren(el('span',0,'Yol kalitesi haritası'),el('span',0,Y.on?'Açık':'Kapalı'))}
+function ykDraw(){const E=Y.on?Y.E||[]:[];map.getSource('yk')?.setData({type:'FeatureCollection',features:E.map(e=>e.type==='way'?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:e.geometry.map(p=>[p.lon,p.lat])}}:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[e.lon,e.lat]}})})}
+async function ykLoad(){if(!Y.on||S.nav)return;const b=map.getBounds(),B=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()],o=Y.box;if(B[2]-B[0]>.6||B[3]-B[1]>.6){msg('Yol kalitesini görmek için haritayı yaklaştır.');return}if(o&&B[0]>=o[0]&&B[1]>=o[1]&&B[2]<=o[2]&&B[3]<=o[3])return;
+ const h=Math.max(.02,(B[2]-B[0])*.4),w=Math.max(.02,(B[3]-B[1])*.4),X=[B[0]-h,B[1]-w,B[2]+h,B[3]+w].map(x=>+x.toFixed(4)),id=Y.id=(Y.id||0)+1,H='[highway~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"]';msg('Yol durumu yükleniyor…',0);
+ try{const E=await over('[out:json][timeout:20][bbox:'+X+'];(way'+H+'[smoothness~"^(bad|very_bad|horrible|very_horrible|impassable)$"];way'+H+'[surface~"'+BAD.source+'"];node[traffic_calming];);out tags geom qt 4000;');if(id!==Y.id||!Y.on)return;Y.box=X;Y.E=E.filter(e=>e.type==='way'?e.geometry&&isBad(e.tags||{}):isBump(e.tags||{}));ykDraw();
+  const w=Y.E.filter(e=>e.type==='way').length,k=Y.E.length-w;msg(Y.E.length?'Turuncu çizgi bozuk veya asfaltsız yol ('+w+'), sarı nokta kasis ('+k+').':'Bu bölgede kayıtlı bozuk yol veya kasis yok. Kayıt olmaması yolun iyi olduğunu göstermez.',9000)}catch{if(id===Y.id)msg('Yol durumu alınamadı. Biraz sonra tekrar dene.')}}
+$('ykBtn').onclick=()=>{Y.on=!Y.on;ykUI();ykDraw();if(Y.on){if(!$('more').hidden)$('grip').click();ykLoad()}else msg('')};ykUI();let ykT;map.on('moveend',()=>{clearTimeout(ykT);if(Y.on&&!S.nav&&!S.dest)ykT=setTimeout(ykLoad,900)});
+for(const[i,k]of[['wYol','warnYol'],['wKam','warnKam']]){$(i).checked=store.get(k)!=='0';$(i).onchange=e=>store.set(k,e.target.checked?'1':'0')}
 'use strict';
 // Motorum: kilometre, yakıt tüketimi ve menzil, lastik basıncı, bakım takvimi
 const appM=()=>(+store.get('odo')||0)+(S.log?.m||0),bike=()=>load('bike',{}),today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate(),12).getTime()};
@@ -1071,7 +1167,7 @@ talkUI();quick();recents();tip();rideBtn();theme();offInit();
 // Tehlike bildirme. Kayıt önce telefona, sonra gruba, FB doluysa herkese açık veritabanına gider.
 const FB={project:'',key:'',db:'https://firestore.googleapis.com',auth:'https://identitytoolkit.googleapis.com'}; // Firebase web bilgisi; gizli değildir, koruma firestore.rules içinde
 const HZ={cukur:['Çukur',14,'M3 13h4c1 7 9 7 10 0h4'],micir:['Mıcır',7,'M6 17h.1M10 13h.1M12 18h.1M15 14h.1M18 18h.1M12 9h.1'],yag:['Yağ',1,'M12 5c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z'],
- buz:['Buz',.5,'M12 4v16M5 8l14 8M19 8L5 16'],kaza:['Kaza',.125,'M6 6l12 12M18 6L6 18'],calisma:['Yol çalışması',14,'M5 20h14M8 20l4-15 4 15M9.5 14h5']};
+ kasis:['Kasis',60,'M3 17h4c2-8 8-8 10 0h4'],bozuk:['Bozuk asfalt',30,'M3 15l3-4 3 5 3-7 3 6 3-4 3 4'],buz:['Buz',.5,'M12 4v16M5 8l14 8M19 8L5 16'],kaza:['Kaza',.125,'M6 6l12 12M18 6L6 18'],calisma:['Yol çalışması',14,'M5 20h14M8 20l4-15 4 15M9.5 14h5']};
 const H={L:new Map(),cell:'',t:0,busy:false,hide:new Set(load('hzHide',[]))};
 const DAY=864e5,week=t=>Math.floor(t/DAY/7),cellOf=(p,t)=>week(t)+'/'+tx(p[0],10)+'/'+ty(p[1],10);
 const live=h=>Date.now()-h.t<HZ[h.k][1]*DAY&&!H.hide.has(h.i);

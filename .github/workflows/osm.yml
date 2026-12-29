@@ -1,7 +1,7 @@
 name: OSM verisi
 on:
   push:
-    paths: ['test/osm-live.js', '.github/workflows/osm.yml']
+    paths: ["src/yol.js", "test/osm-live.js", ".github/workflows/osm.yml"]
   workflow_dispatch:
 permissions:
   contents: read

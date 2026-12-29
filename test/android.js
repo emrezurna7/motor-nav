@@ -17,7 +17,7 @@ const svc=()=>sh('dumpsys activity services com.estnavi.app');
  assert.equal(await ev('typeof EstNative'),'object');assert.equal(await ev('isSecureContext'),true);
  const g=setInterval(()=>{try{geo(40.9903,29.0253)}catch{}},1500);await until('!!S.pos',40,'ilk konum');clearInterval(g);console.log('konum',await ev('S.pos'));
  await until('map.loaded()',40,'harita').catch(e=>console.log('uyarı',e.message));await sleep(3000);shot('1-ana');console.log('hava:',await ev("$('wx').textContent"));
- await ev("setDest([29.0253,41.0003],'Test');0");await until("!$('go').disabled",60,'rota');console.log('rotalar',await ev("$('cards').textContent"));await sleep(2500);shot('2-rota');
+ await ev("setDest([29.0253,41.0003],'Test');0");await until("!$('go').disabled",60,'rota');console.log('rotalar',await ev("$('cards').textContent"));await sleep(2500);shot('2-rota');await until('!!S.routes[S.mode].yol',70,'yol analizi');console.log('yol:',await ev("$('yolP').textContent+' | '+$('yolN').textContent"));
  await ev("$('go').click()");await sleep(3000);shot('3-surus');let d=svc();assert(/isForeground=true/.test(d),'ön plan servisi yok');console.log('servis:',(d.match(/isForeground=.*/)||[''])[0]);
  // yatış: gerçek jiroskop sensöründen, 54 km/sa hızda sola dönüş (sin a = v*w/g)
  {const mv0=()=>adb('emu','geo','fix','29.0253','40.9903','10','8','29');for(let i=0;i<3;i++){mv0();await sleep(900)}adb('emu','sensor','set','gyroscope','0:0.35:0');for(let i=0;i<4;i++){mv0();await sleep(900)}

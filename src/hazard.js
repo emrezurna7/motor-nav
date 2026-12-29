@@ -2,7 +2,7 @@
 // Tehlike bildirme. Kayıt önce telefona, sonra gruba, FB doluysa herkese açık veritabanına gider.
 const FB={project:'',key:'',db:'https://firestore.googleapis.com',auth:'https://identitytoolkit.googleapis.com'}; // Firebase web bilgisi; gizli değildir, koruma firestore.rules içinde
 const HZ={cukur:['Çukur',14,'M3 13h4c1 7 9 7 10 0h4'],micir:['Mıcır',7,'M6 17h.1M10 13h.1M12 18h.1M15 14h.1M18 18h.1M12 9h.1'],yag:['Yağ',1,'M12 5c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z'],
- buz:['Buz',.5,'M12 4v16M5 8l14 8M19 8L5 16'],kaza:['Kaza',.125,'M6 6l12 12M18 6L6 18'],calisma:['Yol çalışması',14,'M5 20h14M8 20l4-15 4 15M9.5 14h5']};
+ kasis:['Kasis',60,'M3 17h4c2-8 8-8 10 0h4'],bozuk:['Bozuk asfalt',30,'M3 15l3-4 3 5 3-7 3 6 3-4 3 4'],buz:['Buz',.5,'M12 4v16M5 8l14 8M19 8L5 16'],kaza:['Kaza',.125,'M6 6l12 12M18 6L6 18'],calisma:['Yol çalışması',14,'M5 20h14M8 20l4-15 4 15M9.5 14h5']};
 const H={L:new Map(),cell:'',t:0,busy:false,hide:new Set(load('hzHide',[]))};
 const DAY=864e5,week=t=>Math.floor(t/DAY/7),cellOf=(p,t)=>week(t)+'/'+tx(p[0],10)+'/'+ty(p[1],10);
 const live=h=>Date.now()-h.t<HZ[h.k][1]*DAY&&!H.hide.has(h.i);

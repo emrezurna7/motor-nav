@@ -7,7 +7,7 @@ service cloud.firestore {
       function valid(d) {
         return d.keys().hasOnly(['i','k','x','y','c','t','no']) && d.keys().hasAll(['i','k','x','y','c','t','no'])
           && d.i is string && d.i.matches('[a-z0-9]{8,16}')
-          && d.k in ['cukur','micir','yag','buz','kaza','calisma']
+          && d.k in ['cukur','kasis','bozuk','micir','yag','buz','kaza','calisma']
           && d.x is number && d.x >= -180 && d.x <= 180 && d.y is number && d.y >= -85 && d.y <= 85
           && d.c is string && d.c.matches('[0-9]{1,5}/[0-9]{1,4}/[0-9]{1,4}')
           && d.t == request.time && d.no == [];
