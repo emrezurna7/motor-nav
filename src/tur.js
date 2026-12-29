@@ -1,0 +1,58 @@
+'use strict';
+// Tur önerileri: başladığın yere dönen virajlı, deniz manzaralı ve doğa manzaralı rotalar. Deniz, göl ve orman harita karolarından okunur.
+const TOUR={use_highways:.3,use_trails:0,use_ferry:0,exclude_unpaved:true},HEAD={K:0,D:90,G:180,B:270};
+const TT_={mix:'Karışık',viraj:'Virajlı',deniz:'Deniz',doga:'Doğa'},TTAD={viraj:'Virajlı',deniz:'Deniz manzaralı',doga:'Doğa manzaralı'};
+const TS=512,TZ=9; // karo başına nokta; bir nokta yaklaşık 115 m
+async function landMap(o,reach,on){const n=2**TZ,P=([x,y])=>{const s=Math.sin(y*rad);return[(x+180)/360*n,(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n]},dy=reach/111195,dx=dy/Math.cos(o[1]*rad),[x0,y0]=P([o[0]-dx,o[1]+dy]).map(Math.floor),[x1,y1]=P([o[0]+dx,o[1]-dy]).map(Math.floor),w=x1-x0+1,h=y1-y0+1,W=w*TS,H=h*TS,D=new Uint8Array(W*H),cv=document.createElement('canvas'),g=cv.getContext('2d',{willReadFrequently:true}),J=[];cv.width=cv.height=TS;let ok=0;
+ for(let j=0;j<h;j++)for(let i=0;i<w;i++)J.push([i,j]);
+ const one=async()=>{for(let q;q=J.shift();){const[i,j]=q;let t;try{t=mvt(await(await offLoad(tileUrl(TZ,x0+i,y0+j))).arrayBuffer(),true)}catch{continue}
+   g.globalCompositeOperation='source-over';g.fillStyle='#000';g.fillRect(0,0,TS,TS);g.globalCompositeOperation='lighter';
+   for(const[k,c]of[['sea','#f00'],['lake','#0f0'],['wood','#00f']]){g.fillStyle=c;g.beginPath();for(const L of t[k]){g.moveTo(L[0]/4096*TS,L[1]/4096*TS);for(let a=2;a<L.length;a+=2)g.lineTo(L[a]/4096*TS,L[a+1]/4096*TS);g.closePath()}g.fill()}
+   const d=g.getImageData(0,0,TS,TS).data;for(let y=0;y<TS;y++)for(let x=0;x<TS;x++){const a=(y*TS+x)*4;D[(j*TS+y)*W+i*TS+x]=(d[a]>127?1:0)|(d[a+1]>127?2:0)|(d[a+2]>127?4:0)}ok++}};
+ await Promise.all([one(),one(),one()]);if(ok<w*h*.7)throw new Error('harita alınamadı');
+ const px=p=>{const q=P(p);return[Math.floor((q[0]-x0)*TS),Math.floor((q[1]-y0)*TS)]};
+ // yarıçap içindeki noktaların deniz, göl ve orman oranı
+ const look=(p,r)=>{const[x,y]=px(p);let n=0,s=0,l=0,o=0;for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r*r)continue;const a=x+i,b=y+j;if(a<0||b<0||a>=W||b>=H)continue;const v=D[b*W+a];n++;if(v&1)s++;else if(v&2)l++;else if(v&4)o++}return n?{s:s/n,l:l/n,w:o/n}:{s:0,l:0,w:0}};
+ return{look,at:p=>{const[x,y]=px(p);return x<0||y<0||x>=W||y>=H?0:D[y*W+x]}}}
+const off=(p,b,d)=>[p[0]+d*Math.sin(b*rad)/(111195*Math.cos(p[1]*rad)),p[1]+d*Math.cos(b*rad)/111195];
+// Kıyıda kara tarafı, doğada ormanlık yer çekicidir; denizin ortası hiçbir tur için uygun değildir
+const pull=(M,k,p)=>{if(M.at(p)&3)return-1;const v=M.look(p,8);return k==='deniz'?(v.s>.08?1:0):k==='doga'?v.w+(v.l>.05?.3:0):v.w*.4-(v.s>.5?.5:0)};
+// sg 0: kıyı turu. Sahil boyunca T yönüne gider, denizden uzak taraftan döner.
+function turKiyi(M,o,T,D){const near=q=>{for(const f of[0,.12,.24,.36,.48])for(let a=0;a<(f?360:1);a+=24){const p=off(q,T+a,D*f);if(pull(M,'deniz',p)>0)return p}return null},a=near(off(o,T,D*.45)),b=near(off(o,T,D*.9));if(!a||!b||dist(a,b)<D*.2||dist(o,b)<D*.4)return null;const m=off(o,bearing(o,b),dist(o,b)*.5),I=[90,-90].map(d=>off(m,bearing(o,b)+d,D*.32)).filter(p=>!(M.at(p)&3)).sort((p,q)=>M.look(p,20).s-M.look(q,20).s);return[a,b,...I.slice(0,1)]}
+function turV(M,k,o,T,sg,ro){if(!sg)return turKiyi(M,o,T,ro*4.2);const c=off(o,T,ro);return[270,0,90].map(d=>{const v=off(c,T+d*sg,ro);if(!M)return v;let b=v,bs=-9;for(const f of[0,.18,.36,.54])for(let a=0;a<(f?360:1);a+=30){const q=off(v,a,ro*f),s=pull(M,k,q)-f*.9;if(s>bs){bs=s;b=q}}return b})}
+function turGuess(M,k,o,V){if(!M)return Math.random();let s=0,n=0;const P=[o,...V,o];for(let i=1;i<P.length;i++)for(let t=.1;t<1;t+=.2){s+=Math.max(-.5,pull(M,k,[P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t]));n++}return s/n*.5+V.reduce((t,v)=>t+pull(M,k,v),0)/3}
+// Engebeli yerde yol virajlıdır: adayların geçtiği yerlerin yükseklik farkına bak (tek istek)
+async function turHills(C,o){try{const N=6,X=C.map(c=>{const P=[o,...c.V,o],L=[];for(let i=1;i<P.length;i++)for(let t=0;t<N;t++)L.push([P[i-1][0]+(P[i][0]-P[i-1][0])*t/N,P[i-1][1]+(P[i][1]-P[i-1][1])*t/N]);return L}),j=await POST('height',{shape:X.flat().map(p=>({lon:+p[0].toFixed(4),lat:+p[1].toFixed(4)}))},12000),H=j.height;if(H?.length!==X.flat().length)return;let q=0;
+ C.forEach((c,n)=>{const L=X[n];let u=0,d=0;for(let i=1;i<L.length;i++){u+=Math.abs((H[q+i]||0)-(H[q+i-1]||0));d+=dist(L[i-1],L[i])}q+=L.length;c.g=c.g*.4+Math.min(1.2,u/d/.07)})}catch{}}
+function turRate(r,M,want){const q=curviness(r);r.curvy=q.deg;r.back=q.back;r.sea=r.lake=r.wood=0;if(M){const g=walker(r),P=7;for(let s=0;s<r.len;s+=200){const v=M.look(g(s),P),d=Math.min(200,r.len-s);if(v.s>.02)r.sea+=d;if(v.l>.02)r.lake+=d;if(v.w>.35)r.wood+=d}}
+ r.fit=Math.abs(Math.log(r.len/want));return r}
+const turSc=(r,k)=>(k==='deniz'?Math.min(1.2,r.sea/r.len*2.4):k==='doga'?Math.min(1.2,(r.wood+r.lake)/r.len*1.5)+Math.min(.3,r.curvy/1000):Math.min(1.4,r.curvy/300))-r.fit*1.5-(r.toll&&$('toll').checked?.5:0)-Math.max(0,r.back-.03)*6;
+const turOk=(r,k,soft)=>r.fit<.5&&r.back<(k==='deniz'?.3:.22)&&(k==='deniz'?r.sea>=Math.max(2500,r.len*(soft?.05:.08)):k==='doga'?r.wood+r.lake>=r.len*(soft||r.curvy>=150?.08:.2):r.curvy>=(soft?45:110));
+const curvT=d=>d>=250?'çok virajlı':d>=110?'virajlı':'az virajlı';
+const turDesc=r=>[r.sea>=1000?fD(r.sea)+' denize yakın':'',r.lake>=1000?fD(r.lake)+' göle yakın':'',r.wood>=r.len*.1?'%'+Math.round(r.wood/r.len*100)+' orman içi':'',curvT(r.curvy),r.toll?'ücretli geçiş var':''].filter(Boolean).join(', ');
+async function turlar(km,dir,kind){if(RT.busy)return;const o=S.pos;if(!o){msg('Tur için konumun gerekiyor.');return}RT.busy=true;const id=S.req,want=km*1000,ks=kind==='mix'?['deniz','doga','viraj']:[kind],per=kind==='mix'?5:10,key=[km,dir,kind].join();let M=null,F=[],n=0,fail=0,last=0;
+ if(RT.key!==key){RT.key=key;RT.used=[]}RT.sug=[];RT.note='';turUI();
+ try{msg('Çevrendeki deniz ve ormanlara bakılıyor…',0);try{M=await landMap(o,want/2.4+4000)}catch{}if(id!==S.req)return;
+  for(const k of ks){if(!M&&k!=='viraj')continue;let ro=want/(2*Math.PI*1.7),C=[];
+   for(const T of dir?[-40,-25,-10,10,25,40].map(d=>HEAD[dir]+d):[...Array(16)].map((_,i)=>RT.seed+i*22.5))for(const sg of k==='deniz'?[0,1,-1]:[1,-1]){const V=turV(M,k,o,T,sg,ro);if(!V)continue;C.push({k,T,sg,V,g:turGuess(M,k,o,V)-(RT.used.some(u=>u.k===k&&Math.abs(turnBy(u.T,T))<20)?.6:0)})}
+   if(k==='viraj')await turHills(C,o);if(id!==S.req)return;
+   C.sort((a,b)=>b.g-a.g);const Q=[];for(const gap of[dir?14:44,0])for(const c of C)if(Q.length<per&&!Q.includes(c)&&Q.every(q=>Math.abs(turnBy(q.T,c.T))>=gap||!q.sg!==!c.sg))Q.push(c); // önce birbirinden uzak yönler
+   let t=0;for(const c of Q){if(kind==='mix'&&++t>2&&F.some(r=>turOk(r,k)&&turSc(r,k)>.25))break;if(kind!=='mix'&&F.filter(r=>turOk(r,kind)).length>=4&&turPick(F,[kind]).length>=3)break;msg('Rotalar deneniyor, '+(++n)+'. yol',0);const w=last+1000-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));last=Date.now(); // ücretsiz sunucuyu yormamak için
+    try{const V=turV(M,k,o,c.T,c.sg,ro)||c.V,go=x=>leg([o,...V,o],{opt:k==='viraj'?{...TOUR,use_highways:0}:TOUR,...x}),r=await go(k==='deniz'?{near:900}:{rad:1500}).catch(async e=>{const no=/400/.test(e.message);await new Promise(r=>setTimeout(r,no?1000:2500));last=Date.now();if(id!==S.req)throw 0;return go(no?{near:2500}:{rad:1500})}); /* 400: ara noktanın yakınında ana yol yok */ if(id!==S.req)return;RT.used.push(c);ro*=Math.max(.6,Math.min(1.6,want/r.len));if(!r.ferry)F.push(turRate(r,M,want))}catch{if(id!==S.req)return;if(++fail>=4&&!F.length)throw 0}}}
+  const L=turPick(F,ks),no=ks.filter(k=>!L.some(x=>x.kind===k));
+  RT.note=!M?'Deniz ve orman bilgisi alınamadı, yalnızca virajlı rotalar arandı.':no.length&&L.length?'Bu uzaklıkta '+no.map(k=>TTAD[k].toLocaleLowerCase('tr')).join(' veya ')+' tur bulunamadı.':'';if(L.some(r=>r.weak))RT.note=(RT.note+' Çevrende bu türe tam uyan yol az, bazı öneriler bulunanların en iyisi.').trim();
+  if(!L.length){msg('Bu seçimle uygun tur bulunamadı. '+(kind==='deniz'?'Deniz uzak olabilir, daha uzun tur dene.':'Başka yön veya uzunluk dene.'),9000);return}
+  msg('Rotalara ad veriliyor…',0);const ad={};for(const r of L){const g=walker(r);let b=null,bd=0;for(let s=0;s<r.len;s+=500){const p=g(s),d=dist(p,o);if(d>bd){bd=d;b=p}}let t=await placeName(b);if(id!==S.req)return;if(t==='Bölge')t=['Kuzey','Doğu','Güney','Batı'][Math.round(((bearing(o,b)+360)%360)/90)%4];ad[t]=(ad[t]||0)+1;r.name=t+' turu'+(ad[t]>1?' '+ad[t]:'')}
+  RT.sug=L;turUI();msg($('rotalar').hidden?L.length+' tur önerisi hazır. Rotalar sekmesinde.':'',7000);$('turGo')?.scrollIntoView({block:'start',behavior:'smooth'})
+ }catch{if(id===S.req)msg('Rotalar alınamadı. İnternetini kontrol edip tekrar dene.',9000)}finally{RT.busy=false;RT.seed=(RT.seed+9)%360;turUI();if(/(deneniyor, .*|bakılıyor…|veriliyor…)$/.test($('msg').textContent))msg('')}}
+// Her türden en iyiler; birbirine çok benzeyen iki tur birlikte önerilmez
+function turPick(F,ks){const L=[],add=(k,soft)=>{if(L.length>=3)return;const r=F.filter(r=>!L.includes(r)&&turOk(r,k,soft)&&L.every(x=>overlap(x,r)<.55)).sort((a,b)=>turSc(b,k)-turSc(a,k))[0];if(r){r.kind=k;r.weak=soft&&!turOk(r,k);L.push(r)}};
+ for(const soft of[false,true])for(const k of ks)if(!L.some(x=>x.kind===k))add(k,soft);for(const soft of[false,true])for(let i=0;i<2;i++)for(const k of ks)add(k,soft);return L} // önce her türden bir tane
+function turPic(r){const L=slim(r.line,30),X=L.map(p=>p[0]),Y=L.map(p=>p[1]),x0=Math.min(...X),y1=Math.max(...Y),c=Math.cos(y1*rad),w=(Math.max(...X)-x0)*c,h=y1-Math.min(...Y),k=56/Math.max(w,h,1e-6),dx=(64-w*k)/2,dy=(64-h*k)/2,f=p=>(dx+(p[0]-x0)*c*k).toFixed(1)+' '+(dy+(y1-p[1])*k).toFixed(1);const d=el('div','tpic');d.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M'+L.map(f).join('L')+'"/><circle r="4.5"/></svg>';const[a,b]=f(L[0]).split(' ');const q=d.querySelector('circle');q.setAttribute('cx',a);q.setAttribute('cy',b);return d}
+function turUI(){const z=$('tSug'),b=$('turGo');if(!z)return;b.disabled=RT.busy;b.textContent=RT.busy?'Aranıyor…':RT.sug?.length?'Başka rotalar öner':'Rota öner';z.replaceChildren();
+ for(const r of RT.sug||[]){const w=el('div','ride'),d=el('div',0,r.name);d.append(el('small',0,TTAD[r.kind]+', '+fD(r.len)+', '+fT(r.time)),el('small',0,turDesc(r)));w.append(turPic(r),d,btn('Aç',()=>{show('rotalar',false);openFixed({...r,yol:null},r.name).then(()=>{if(S.fixed?.name===r.name)msg(TTAD[r.kind]+': '+turDesc(r)+'.',8000)})},'main'));z.append(w)}
+ if(RT.note)z.append(el('p',0,RT.note));if(RT.sug?.length)z.append(el('p',0,'Haritadaki deniz, göl ve ormanlara göre seçildi. Bina veya ağaç manzarayı kapatabilir.'))}
+function turBox(){const B=el('div'),k=el('select'),d=el('select'),r=el('div','row'),s=el('div','seg');let kind=store.get('turTip');if(!TT_[kind])kind='mix';
+ for(const x of[30,60,100,150,200])k.append(new Option(x+' km',x));k.value=store.get('turKm')||'60';if(!k.value)k.value='60';for(const[a,b]of[['','Her yön'],['K','Kuzey'],['D','Doğu'],['G','Güney'],['B','Batı']])d.append(new Option(b,a));k.setAttribute('aria-label','Tur uzunluğu');d.setAttribute('aria-label','Yön');r.append(k,d);
+ s.setAttribute('role','group');s.setAttribute('aria-label','Tur türü');for(const x in TT_){const b=btn(TT_[x],()=>{kind=x;store.set('turTip',x);for(const q of s.children)q.setAttribute('aria-pressed',q===b)});b.setAttribute('aria-pressed',x===kind);s.append(b)}
+ const g=btn('Rota öner',()=>{store.set('turKm',k.value);turlar(+k.value,d.value,kind)},'main'),z=el('div');g.id='turGo';z.id='tSug';B.className='tbox';B.append(el('p',0,'Bulunduğun yerden çıkar, başka yollardan geçip aynı yere döner. Sana üç farklı rota önerir.'),s,r,g,z);return B}

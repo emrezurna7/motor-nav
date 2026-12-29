@@ -53,6 +53,9 @@ Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık 
 
 Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
 
+## 1.6: Tur önerileri
+`src/tur.js`: Rotalar sayfasında karışık, virajlı, deniz veya doğa manzaralı turlar. Deniz, göl ve ormanlar OpenFreeMap karolarından (z9) okunur, virajlı tur adayları yükseklik farkına göre sıralanır; denenen yollar gerçekten ölçülüp birbirine benzemeyen en iyi üçü önerilir.
+
 ## 1.6: Motor ekranı (CFMOTO MotoPlay)
 Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorda henüz denenmedi**, sahte ekranla (`test/gosterge.js`) sınandı.
 - `DashQr` QR'ı okur, `DashWifi` ağa katılır, `DashLink` motorla konuşur, `DashPaint` resmi çizer, `DashVideo` H.264'e çevirir, `Dash` hepsini yönetir. Sayfa tarafı `src/ekran.js`.

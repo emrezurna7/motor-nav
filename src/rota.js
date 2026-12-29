@@ -8,7 +8,7 @@ const ends=m=>m.type>=4&&m.type<=6,starts=m=>m.type>=1&&m.type<=3;
 function fromTrip(t){const line=[],man=[];let cum=[];for(const leg of t.legs){const o=Math.max(0,line.length-1),P=decode(leg.shape);line.push(...(line.length?P.slice(1):P));cum=cumOf(line);for(const m of leg.maneuvers)man.push({...m,at:cum[Math.min(cum.length-1,m.begin_shape_index+o)]})}
  return{line,cum,len:cum[cum.length-1],time:t.summary.time,toll:t.summary.has_toll,ferry:t.summary.has_ferry,man:man.filter((m,i)=>!(i>0&&starts(m))&&!(i<man.length-1&&ends(m)))}}
 const POST=(p,b,ms)=>getJSON(API.trace.replace('trace_attributes',p),{method:'POST',body:JSON.stringify(b)},ms||20000);
-async function leg(P,o={}){const j=await POST('route',{locations:P.map((p,i)=>({lon:p[0],lat:p[1],type:i&&i<P.length-1?'through':'break',...(i&&i<P.length-1?{radius:o.near||2000,...(o.near?{}:{search_filter:{min_road_class:'tertiary'}})}:{}),...(!i&&o.heading!=null?{heading:Math.round(o.heading)%360,heading_tolerance:60}:{})})),costing:'motorcycle',costing_options:{motorcycle:{...(o.opt||CURVY.opt),use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers',...(o.excl?{exclude_locations:o.excl.map(p=>({lon:p[0],lat:p[1]}))}:{})});return fromTrip(j.trip)}
+async function leg(P,o={}){const j=await POST('route',{locations:P.map((p,i)=>({lon:p[0],lat:p[1],type:i&&i<P.length-1?'through':'break',...(i&&i<P.length-1?{radius:o.near||o.rad||2000,...(o.near?{}:{search_filter:{min_road_class:'tertiary'}})}:{}),...(!i&&o.heading!=null?{heading:Math.round(o.heading)%360,heading_tolerance:60}:{})})),costing:'motorcycle',costing_options:{motorcycle:{...(o.opt||CURVY.opt),use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers',...(o.excl?{exclude_locations:o.excl.map(p=>({lon:p[0],lat:p[1]}))}:{})});return fromTrip(j.trip)}
 function splice(a,b,from,turn){ // a'nın sonuna b'nin "from" metresinden sonrasını ekle
  const g=walker(b)(from),k=b.cum.findIndex(c=>c>from+1),line=[...a.line,g,...(k<0?[]:b.line.slice(k))],sh=dist(a.line[a.line.length-1],g)+a.len-from;
  const man=[...a.man.filter((m,i)=>i===0||!ends(m)),...(turn?[{type:8,instruction:turn,at:a.len}]:[]),...b.man.filter(m=>m.at>=from&&!starts(m)).map(m=>({...m,at:m.at+sh}))];
@@ -20,15 +20,6 @@ async function rejoin(r,n,p,heading){ // rotadan çıkınca çizginin ilerisine 
 async function openFixed(r,name){goHome();const id=S.req;if(S.pos&&dist(S.pos,r.line[0])>200&&project(S.pos,r,0,Infinity).d>60){msg('Rotanın başlangıcına yol çiziliyor…',0);try{const a=await leg([S.pos,r.line[0]],{opt:MODES[1].opt});if(id!==S.req)return;r=splice(a,r,0,name+' başlıyor')}catch{if(id!==S.req)return;msg('Başlangıca yol çizilemedi. Rotanın başına kendin git.',9000)}}
  r.name=name;r.fixed=true;S.fixed=r;S.manual=null;S.dest=r.line[r.line.length-1];S.destName=name;S.userMode=null;$('q').value='';$('destName').textContent=name;flag.setLngLat(S.dest).addTo(map);S.mode='ozel';showFixed();if(!/kendin git/.test($('msg').textContent))msg('');fit()}
 function showFixed(){S.routes={ozel:S.fixed};S.mode='ozel';view('plan');$('fromText').textContent='Kayıtlı çizgiyi izler';cards();draw()}
-// ---- tur: başladığın yere dönen halka
-const TOUR={use_highways:.3,use_trails:0,use_ferry:0,exclude_unpaved:true};
-const HEAD={K:0,D:90,G:180,B:270};
-async function tour(km,dir){if(RT.busy)return;const o=S.pos;if(!o){msg('Tur için konumun gerekiyor.');return}RT.busy=true;const id=S.req,want=km*1000;let ro=want/(2*Math.PI*1.7),best=null;RT.seed=(RT.seed+97)%360;
- const T=dir?[0,-30,30,15,-15,0].map(d=>HEAD[dir]+d):[0,90,180,270,45,225].map(d=>RT.seed+d),off=(p,b,d)=>[p[0]+d*Math.sin(b*rad)/(111195*Math.cos(p[1]*rad)),p[1]+d*Math.cos(b*rad)/111195];
- try{for(let i=0;i<T.length;i++){msg('Tur hazırlanıyor, '+(i+1)+' / '+T.length,0);const c=off(o,T[i],ro),sg=i%2?-1:1,V=[270,0,90].map(d=>off(c,T[i]+d*sg,ro));
-   try{const r=await leg([o,...V,o],{opt:TOUR});if(id!==S.req)return;if(r.ferry)continue;const q=curviness(r);r.curvy=q.deg;r.back=q.back;const f=r.len/want;r.sc=Math.abs(Math.log(f))*4+q.back*5-Math.min(1,q.deg/400);if(!best||r.sc<best.sc)best=r;ro*=Math.max(.5,Math.min(1.8,1/f));if(i>1&&Math.abs(best.len/want-1)<.15&&best.back<.05)break}catch{}}
-  if(id!==S.req)return;if(!best||best.len>want*1.8||best.len<want*.4){msg('Bu yönde uygun tur bulunamadı. Başka yön veya uzunluk dene.');return}
-  show('rotalar',false);best.back0=best.back;await openFixed(best,fD(best.len)+' tur')}finally{RT.busy=false;if(/^Tur hazırlanıyor/.test($('msg').textContent))msg('')}}
 // ---- gidiş dönüş: dönüşte gidilen yolu kapat
 const overlap=(a,b)=>{const g=walker(b);let n=0,k=0;for(let s=0;s<b.len;s+=100){n++;if(project(g(s),a,0,Infinity).d<25)k++}return k/n};
 async function roundTrip(){const r=S.routes[S.mode],id=S.req,name=S.destName;if(!r||RT.busy)return;RT.busy=true;msg('Farklı bir dönüş yolu aranıyor…',0);show('detay',false);
@@ -71,12 +62,12 @@ async function gpxOpen(file){if(!file)return;if(file.size>15e6){msg('Dosya çok 
  try{r=G.sparse&&G.L.length<=20&&len/G.L.length>500?await leg(G.L):await snap(G.L,(i,n)=>{if(n>1)msg('GPX yola oturtuluyor, '+i+' / '+n,0)})}catch{raw=true;const l=slim(G.L,3);r=fixR(l,[],len/13,name);r.man=[{type:1,instruction:'Haritadaki çizgiyi izle',at:0},{type:4,instruction:'Rotanın sonu',at:r.len}]}
  if(id!==S.req)return;show('rotalar',false);await openFixed({...r,fixed:true},name);if(raw)msg('Çizgi yollarla eşleşmedi. Dönüşler söylenmez, haritadaki çizgiyi izle.',10000)}
 // ---- Rotalarım ekranı
-function rotalar(){const B=$('rotalarBody'),F=load('favs',[]),k=el('select'),d=el('select');for(const x of[30,60,100,150,200])k.append(new Option(x+' km',x));k.value=store.get('turKm')||'60';for(const[a,b]of[['','Yön fark etmez'],['K','Kuzey'],['D','Doğu'],['G','Güney'],['B','Batı']])d.append(new Option(b,a));k.setAttribute('aria-label','Tur uzunluğu');d.setAttribute('aria-label','Yön');
- const r=el('div','row'),f=el('input');r.append(k,d);f.type='file';f.id='gpxFile';f.hidden=true;f.onchange=()=>{gpxOpen(f.files[0]);f.value=''};
- B.replaceChildren(el('h3',0,'Tur oluştur'),el('p',0,'Bulunduğun yerden çıkar, virajlı yollardan geçip aynı yere döner.'),r,btn('Tur öner',()=>{store.set('turKm',k.value);tour(+k.value,d.value)},'main'),el('h3',0,'Favorilerim'));
+function rotalar(){const B=$('rotalarBody'),F=load('favs',[]);
+ const f=el('input');f.type='file';f.id='gpxFile';f.hidden=true;f.onchange=()=>{gpxOpen(f.files[0]);f.value=''};
+ B.replaceChildren(el('h3',0,'Tur öner'),turBox(),el('h3',0,'Favorilerim'));
  if(!F.length)B.append(el('p',0,'Bir rota açıp Rota ayrıntıları ekranından favorilere ekleyebilirsin.'));
  for(const x of F.slice().reverse()){const w=el('div','ride'),o=el('div',0,x.n);o.append(el('small',0,fD(x.l)+', '+fT(x.tm)));w.append(o,btn('Aç',()=>{show('rotalar',false);openFixed(favRoute(x),x.n)},'main'),btn('Sil',()=>{if(confirm('"'+x.n+'" favorilerden silinsin mi?')){save('favs',load('favs',[]).filter(y=>y.id!==x.id));rotalar()}}));B.append(w)}
- B.append(el('h3',0,'Dosyadan rota (GPX)'),el('p',0,'Başka uygulamalardan aldığın GPX rotasını aç. Açtığın rotayı favorilere ekleyebilirsin.'),btn('GPX dosyası aç',()=>f.click()),f);grp(B)}
+ B.append(el('h3',0,'Dosyadan rota (GPX)'),el('p',0,'Başka uygulamalardan aldığın GPX rotasını aç. Açtığın rotayı favorilere ekleyebilirsin.'),btn('GPX dosyası aç',()=>f.click()),f);grp(B);turUI()}
 $('rotaBtn').onclick=()=>{rotalar();show('rotalar',true);$('rotalar').scrollTop=0};$('rotalarX').onclick=()=>show('rotalar',false);
 // ---- zorluk
 function hard(r){const y=r.yol;if(!y)return null;const km=Math.max(1,(y.to-y.from)/1000),V=y.ev.filter(e=>e.k==='viraj').reduce((t,e)=>t+(e.R<40?2:e.R<70?1:.4),0)/km,st=y.ev.filter(e=>e.k==='inis'||e.k==='cikis').reduce((t,e)=>t+e.to-e.at,0)/1000/km,bad=y.st.bad/1000/km,dar=y.st.dar/1000/km,jm=(r.jams||[]).reduce((t,j)=>t+j.to-j.from,0)/r.len;

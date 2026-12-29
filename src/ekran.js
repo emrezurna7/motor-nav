@@ -26,14 +26,14 @@ async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjec
   q?ekGo(q):ekUI('Fotoğrafta QR bulunamadı. Daha yakından ve net çek.')}catch{ekUI('Fotoğraf açılamadı.')}finally{if(u)URL.revokeObjectURL(u)}}
 // ---- yolları vektör karosundan çıkar: ekranı kapalı telefonda harita çizilmez, bu yüzden veri doğrudan gider
 const ROADS={motorway:5,trunk:4,primary:3,secondary:2,tertiary:1,minor:0,service:0,track:0,raceway:0};
-function mvt(buf){const b=new Uint8Array(buf),dec=new TextDecoder(),out={r:[[],[],[],[],[],[]],w:[],g:[]};let p=0;
+function mvt(buf,kinds){const b=new Uint8Array(buf),dec=new TextDecoder(),out=kinds?{sea:[],lake:[],wood:[]}:{r:[[],[],[],[],[],[]],w:[],g:[]};let p=0;
  const v=()=>{let r=0,s=1,c;do{c=b[p++];r+=(c&127)*s;s*=128}while(c>127);return r},skip=t=>{if(t===0)v();else if(t===1)p+=8;else if(t===2){const n=v();p+=n}else p+=4};
  const each=(end,fn)=>{while(p<end){const k=v(),f=k>>>3,t=k&7;if(t===2){const n=v(),e=p+n;fn(f,e);p=e}else fn(f,-1,t)}};
  each(b.length,(f,e)=>{if(f!==3)return;let name='',ext=4096;const keys=[],vals=[],fs=[];
   each(e,(f,e,t)=>{if(e<0){if(f===5)ext=v();else skip(t)}else if(f===1)name=dec.decode(b.subarray(p,e));else if(f===2)fs.push([p,e]);else if(f===3)keys.push(dec.decode(b.subarray(p,e)));else if(f===4){let s=null;each(e,(f,e,t)=>{if(e<0)skip(t);else if(f===1)s=dec.decode(b.subarray(p,e))});vals.push(s)}});
-  const road=name==='transportation',water=name==='water',green=name==='landcover'||name==='park';if(!road&&!water&&!green)return;const ck=keys.indexOf('class');
+  const road=name==='transportation',water=name==='water',green=name==='landcover'||name==='park';if(!road&&!water&&!green||kinds&&(road||name==='park'))return;const ck=keys.indexOf('class');
   for(const[a,z]of fs){p=a;let type=0,cls='',ga=0,gz=0;each(z,(f,e,t)=>{if(e<0){if(f===3)type=v();else skip(t)}else if(f===2){while(p<e){const k=v(),q=v();if(k===ck)cls=vals[q]}}else if(f===4){ga=p;gz=e}});
-   let dst;if(road){if(type!==2||ROADS[cls]==null)continue;dst=out.r[ROADS[cls]]}else{if(type!==3||green&&!/wood|grass|park|reserve/.test(cls||'park'))continue;dst=water?out.w:out.g}
+   let dst;if(kinds){if(type!==3)continue;dst=water?cls==='ocean'?out.sea:cls==='river'?null:out.lake:cls==='wood'?out.wood:null;if(!dst)continue}else if(road){if(type!==2||ROADS[cls]==null)continue;dst=out.r[ROADS[cls]]}else{if(type!==3||green&&!/wood|grass|park|reserve/.test(cls||'park'))continue;dst=water?out.w:out.g}
    p=ga;let x=0,y=0,L=null;const zz=()=>{const n=v();return n%2?-(n+1)/2:n/2},m=4096/ext;
    while(p<gz){const c=v(),op=c&7,n=c>>>3;if(op===7)continue;for(let i=0;i<n;i++){x+=zz();y+=zz();if(op===1){L=[];dst.push(L)}L.push(Math.round(x*m),Math.round(y*m))}}}});
  return out}

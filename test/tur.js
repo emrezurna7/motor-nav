@@ -1,0 +1,21 @@
+// Tur önerileri: gerçek harita karosu ve gerçek rota sunucusuyla; ayrıca deniz yok, karo yok, sunucu yok durumları.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert'),O=process.env.OUT,h={'access-control-allow-origin':'*'};
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[];
+const c=await b.newContext({viewport:{width:390,height:844},permissions:['geolocation'],geolocation:{longitude:29.61,latitude:41.17}}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));
+await p.route('**openfreemap.org/styles/**',r=>r.fulfill({headers:h,json:{version:8,sources:{},layers:[]}}));await p.route('**open-meteo.com/**',r=>r.abort());await p.route('**overpass-api.de/**',r=>r.fulfill({headers:h,json:{elements:[]}}));
+await p.route('**nominatim**',r=>r.fulfill({headers:h,json:{address:{town:'Ağva <b>'}}}));
+await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction(()=>S.pos);const shot=n=>O&&p.screenshot({path:O+'/t'+n+'.png'}),done=()=>p.waitForFunction(()=>!RT.busy&&!$('turGo').disabled,null,{timeout:90000}),sug=()=>p.evaluate(()=>RT.sug.map(r=>({ad:r.name,k:r.kind,km:r.len/1000,sea:r.sea/1000,wood:r.wood/r.len,v:r.curvy,back:r.back,kap:dist(r.line[0],r.line[r.line.length-1]),bas:dist(r.line[0],S.pos)})));
+// harita okuma: Karadeniz açığı deniz, Belgrad Ormanı orman, Kadıköy kara, Sapanca gölü göl
+const L=await p.evaluate(async()=>{const M=await landMap([29.6,41.0],80000);const q=(x,y)=>M.at([x,y]);return[q(29.6,41.3),q(28.96,41.18),q(29.06,40.98),q(30.27,40.717),q(28.95,40.93),M.look([29.61,41.178],8).s>0]});console.log('zemin',L);assert.deepEqual(L,[1,4,0,2,1,true]);
+await p.click('#rotaBtn');await p.click('.tbox .seg >> text="Karışık"');await shot(1);await p.click('#turGo');assert(await p.isDisabled('#turGo'));await done();let s=await sug();console.log(s,await p.evaluate(()=>RT.note));assert(s.length===3);assert(s.some(r=>r.k==='deniz'&&r.sea>=2.4)&&s.some(r=>r.k==='doga'&&r.wood>=.2));for(const r of s)assert(r.km>36&&r.km<100&&r.kap<150&&r.bas<300&&r.back<.3);assert(await p.evaluate(()=>RT.sug.every((a,i)=>RT.sug.every((b,j)=>j<=i||overlap(a,b)<.55))));
+assert.equal(await p.locator('#tSug .ride').count(),3);assert.equal(await p.locator('#tSug .ride b').count(),0,'yer adı HTML olarak basılmamalı');assert(await p.isHidden('#msg'));await shot(2);
+// aç, geri dön: öneriler durur
+await p.locator('#tSug .ride >> text="Aç"').first().click();await p.waitForFunction(()=>S.fixed&&!$('go').disabled);assert.match(await p.textContent('#msg'),/manzaralı|Virajlı/);await p.waitForTimeout(500);await shot(3);assert.equal(await p.evaluate(()=>S.fixed.name),s[0].ad);await p.evaluate(()=>{goHome();$('rotaBtn').click()});assert.equal(await p.locator('#tSug .ride').count(),3);
+// tek tür; seçim hatırlanır; aynı yön ikinci kez önce denenmez
+await p.click('.tbox .seg >> text="Virajlı"');await p.click('#turGo');await done();s=await sug();console.log(s.map(r=>[r.k,Math.round(r.km),Math.round(r.v)]));assert(s.length&&s.every(r=>r.k==='viraj'));await p.evaluate(()=>{closePages();$('rotaBtn').click()});assert.equal(await p.getAttribute('.tbox .seg >> text="Virajlı"','aria-pressed'),'true');
+// denizi olmayan yer; karo gelmezse; sunucu yoksa
+await p.evaluate(()=>{S.pos=[32.85,39.92]});await p.evaluate(()=>turlar(30,'','deniz'));assert.equal((await sug()).length,0);assert.match(await p.textContent('#msg'),/Deniz uzak/);
+await p.evaluate(()=>{S.pos=[29.61,41.17];const l=leg;window._l=l;landMap=async()=>{throw 0};leg=async()=>{throw new Error('x')}});await p.evaluate(()=>turlar(60,'','mix'));assert.match(await p.textContent('#msg'),/alınamadı/);assert.equal(await p.evaluate(()=>RT.busy),false);
+await p.evaluate(()=>{leg=window._l});await p.evaluate(()=>turlar(60,'','mix'));console.log(await p.evaluate(()=>[RT.sug.length,RT.note]));assert.match(await p.evaluate(()=>RT.note+$('msg').textContent),/yalnızca virajlı|bulunamadı/);
+for(const w of[360,390]){await p.setViewportSize({width:w,height:780});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}
+assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});
