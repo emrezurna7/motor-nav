@@ -10,7 +10,8 @@ const QR='http://www.carbit.com.cn/down/?modelid=66660736&action=8&ssid=DIRECT-g
 (async()=>{const api=+sh('getprop ro.build.version.sdk');console.log('Android API',api,'motor ekranı');
  for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','CAMERA',...(api>=33?['POST_NOTIFICATIONS','NEARBY_WIFI_DEVICES']:[])])sh('pm grant com.estnavi.app android.permission.'+p);
  if(process.env.CI)sh('pm disable-user --user 0 com.google.android.gms');
- adb('emu','geo','fix','29.0253','40.9903');sh('am start -W -n com.estnavi.app/.MainActivity');await connect();await until("document.readyState==='complete'&&typeof EK!=='undefined'");
+ adb('emu','geo','fix','29.0253','40.9903');sh('am start -W -n com.estnavi.app/.MainActivity');{let ok=false;for(let i=0;i<4&&!ok;i++)try{await connect();await until("document.readyState==='complete'&&typeof EK!=='undefined'");ok=true}catch(e){console.log('açılış beklemesi:',e.message)}assert(ok,'sayfa açılmadı')} // yeni açılmış emülatörde ilk bağlantı boşa düşebiliyor
+ 
  assert.equal(await ev("qrLoad().then(()=>typeof jsQR)"),'function','QR okuyucu APK içinde yok');
  // gerçek Wi-Fi Direct yolu: motor yokken çökmeden anlaşılır biçimde bitmeli (durdurarak kısa kes)
  await ev("ekOpen();ekGo("+JSON.stringify(QR)+");0");await sleep(6000);console.log('motor yokken:',await ev("EK.st+' | '+$('ekState').textContent"));await ev("ekStop();0");await sleep(1500);console.log(await ev("N.dashLog()"));assert(!(await ev("N.dashLog()")).includes('Ab12Cd34'),'şifre kayıtta');
