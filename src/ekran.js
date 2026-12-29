@@ -1,0 +1,55 @@
+'use strict';
+// Motorun ekranı (CFMOTO MotoPlay): QR okut, bağlan, dönüş ve harita bilgisini Android'e ver. Resmi Android çizer (DashPaint).
+const EK={on:false,st:'',sent:new Set(),route:null,cam:null,loop:0};
+const ekOk=()=>!!(N&&N.dash);
+__est.ekran=(s,t)=>{const was=EK.st;EK.st=s;EK.on=s!=='hata';if(!EK.on)EK.sent.clear();ekUI(t);if(EK.on)ekPush();if(s==='yayin'&&was!==s)msg('Navigasyon motorunun ekranında.');else if(s==='hata'&&$('ekran').hidden)msg('Motor ekranı: '+t,9000)};
+function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
+function ekOpen(){show('ekran',true);const a=ekOk();show('ekApp',a);show('ekWeb',!a);$('ekMar').value=store.get('ekMar')||'0';ekUI()}
+function ekGo(raw){ // yalnızca bağlantı bilgisi olan QR
+ if(!/[?&]ssid=./i.test(raw)){ekUI('Bu QR bağlantı QR’ı değil. Motorda MotoPlay sayfasındaki QR’ı okut.');return false}
+ store.set('ekQr',raw);EK.sent.clear();EK.route=null;EK.last='';EK.on=true;EK.st='wifi';ekUI('Motorun ağına bağlanılıyor…');N.dashDraw('bosluk','',+(store.get('ekMar')||0),0);N.dash(raw);return true}
+function ekStop(){N.dashStop();EK.on=false;EK.st='';EK.sent.clear();ekUI('Bağlantı kesildi.')}
+// ---- QR okuma
+let qrLib;const qrLoad=()=>qrLib||(qrLib=new Promise((r,x)=>{const s=document.createElement('script');s.src='jsqr.js';s.onload=r;s.onerror=()=>{qrLib=null;x(new Error('jsqr'))};document.head.append(s)}));
+function qrRead(src,w,h,max){const k=Math.min(1,max/Math.max(w,h)),c=EK.cv||(EK.cv=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
+ return window.jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'})?.data||''}
+function camStop(){clearTimeout(EK.loop);EK.cam?.getTracks().forEach(t=>t.stop());EK.cam=null;$('ekVid').srcObject=null;show('tara',false)}
+async function ekScan(){show('tara',true);$('taraP').textContent='Kamera açılıyor…';
+ try{await qrLoad();const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+  if($('tara').hidden){m.getTracks().forEach(t=>t.stop());return}
+  EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();$('taraP').textContent='Motorun ekranındaki QR’ı kareye getir.';
+  const step=()=>{if(EK.cam!==m)return;const q=v.videoWidth?qrRead(v,v.videoWidth,v.videoHeight,1000):'';
+   if(q){if(/[?&]ssid=./i.test(q)){camStop();ekGo(q);return}$('taraP').textContent='Bu, bağlantı QR’ı değil. MotoPlay sayfasındaki QR’ı göster.'}
+   EK.loop=setTimeout(step,180)};step()}
+ catch(e){camStop();ekUI(e.name==='NotAllowedError'?'Kamera izni yok. Telefon ayarlarından kamera iznini aç veya QR’ın fotoğrafını seç.':'Kamera açılamadı. QR’ın fotoğrafını çekip “Fotoğraftan oku” düğmesini kullan.')}}
+async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjectURL(f);const i=new Image();i.src=u;await i.decode();let q='';for(const m of[1000,1800,600])if(!q)q=qrRead(i,i.naturalWidth,i.naturalHeight,m);
+  q?ekGo(q):ekUI('Fotoğrafta QR bulunamadı. Daha yakından ve net çek.')}catch{ekUI('Fotoğraf açılamadı.')}finally{if(u)URL.revokeObjectURL(u)}}
+// ---- yolları vektör karosundan çıkar: ekranı kapalı telefonda harita çizilmez, bu yüzden veri doğrudan gider
+const ROADS={motorway:5,trunk:4,primary:3,secondary:2,tertiary:1,minor:0,service:0,track:0,raceway:0};
+function mvt(buf){const b=new Uint8Array(buf),dec=new TextDecoder(),out={r:[[],[],[],[],[],[]],w:[],g:[]};let p=0;
+ const v=()=>{let r=0,s=1,c;do{c=b[p++];r+=(c&127)*s;s*=128}while(c>127);return r},skip=t=>{if(t===0)v();else if(t===1)p+=8;else if(t===2){const n=v();p+=n}else p+=4};
+ const each=(end,fn)=>{while(p<end){const k=v(),f=k>>>3,t=k&7;if(t===2){const n=v(),e=p+n;fn(f,e);p=e}else fn(f,-1,t)}};
+ each(b.length,(f,e)=>{if(f!==3)return;let name='',ext=4096;const keys=[],vals=[],fs=[];
+  each(e,(f,e,t)=>{if(e<0){if(f===5)ext=v();else skip(t)}else if(f===1)name=dec.decode(b.subarray(p,e));else if(f===2)fs.push([p,e]);else if(f===3)keys.push(dec.decode(b.subarray(p,e)));else if(f===4){let s=null;each(e,(f,e,t)=>{if(e<0)skip(t);else if(f===1)s=dec.decode(b.subarray(p,e))});vals.push(s)}});
+  const road=name==='transportation',water=name==='water',green=name==='landcover'||name==='park';if(!road&&!water&&!green)return;const ck=keys.indexOf('class');
+  for(const[a,z]of fs){p=a;let type=0,cls='',ga=0,gz=0;each(z,(f,e,t)=>{if(e<0){if(f===3)type=v();else skip(t)}else if(f===2){while(p<e){const k=v(),q=v();if(k===ck)cls=vals[q]}}else if(f===4){ga=p;gz=e}});
+   let dst;if(road){if(type!==2||ROADS[cls]==null)continue;dst=out.r[ROADS[cls]]}else{if(type!==3||green&&!/wood|grass|park|reserve/.test(cls||'park'))continue;dst=water?out.w:out.g}
+   p=ga;let x=0,y=0,L=null;const zz=()=>{const n=v();return n%2?-(n+1)/2:n/2},m=4096/ext;
+   while(p<gz){const c=v(),op=c&7,n=c>>>3;if(op===7)continue;for(let i=0;i<n;i++){x+=zz();y+=zz();if(op===1){L=[];dst.push(L)}L.push(Math.round(x*m),Math.round(y*m))}}}});
+ return out}
+async function ekTiles(c){const n=16384,x=(c[0]+180)/360*n,s=Math.sin(c[1]*rad),y=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n;
+ for(const dx of[0,-.45,.45])for(const dy of[0,-.45,.45]){const a=Math.floor(x+dx),b=Math.floor(y+dy),k=a+'/'+b;if(EK.sent.has(k))continue;EK.sent.add(k);if(EK.sent.size>30)EK.sent=new Set([...EK.sent].slice(-12));
+  offLoad(tileUrl(14,a,b)).then(r=>r.arrayBuffer()).then(q=>{if(EK.on)N.dashDraw('karo',JSON.stringify(mvt(q)),a,b)}).catch(()=>setTimeout(()=>EK.sent.delete(k),10000))}}
+// ---- sürüş bilgisi: telefonda ne yazıyorsa motorda da o yazar
+function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme==='dark'?1:0,s:n?$('speed').firstChild.textContent:String(Math.round((S.spd||0)*3.6)),w:$('msg').hidden?'':$('msg').textContent};
+ const q=n?p&&[p.lng,p.lat]:S.pos;if(q){o.x=+q[0].toFixed(6);o.y=+q[1].toFixed(6)}o.h=Math.round((n?n.hd:S.hd)||0);
+ if(n){o.nav=1;const m=n.r.man,k=m.findIndex((m,i)=>i>0&&m.at>n.at+3),a=m[k]||m[m.length-1];o.t=a.type;o.d=$('dist').textContent;o.r=$('road').textContent;if(!$('then').hidden&&m[k+1]){o.nt=m[k+1].type;o.n=fD(m[k+1].at-a.at)+' sonra'}
+  if(!$('limit').hidden)o.l=$('limit').textContent.trim();if($('speed').classList.contains('over'))o.o=1;const e=$('eta');o.e=e.firstChild?.textContent||'';o.k=e.querySelector('small')?.textContent||''}
+ else o.e=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ return o}
+function ekPush(){if(!EK.on)return;const r=S.nav?.r||null;if(r!==EK.route){EK.route=r;N.dashDraw('rota',JSON.stringify(r?{l:r.line.flatMap(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),j:(r.jams||[]).filter(s=>s.car-s.moto>1).map(s=>[s.i,s.j])}:{l:[]}),0,0)}
+ const o=ekState(),t=JSON.stringify(o);if(t!==EK.last){EK.last=t;N.dashDraw('durum',t,0,0)}if(o.x)ekTiles([o.x,o.y])}
+setInterval(ekPush,1000);new MutationObserver(ekPush).observe($('msg'),{attributes:true,childList:true});
+$('ekX').onclick=()=>show('ekran',false);$('ekScan').onclick=ekScan;$('ekStop').onclick=ekStop;$('ekAgain').onclick=()=>ekGo(store.get('ekQr'));$('taraX').onclick=camStop;$('ekPick').onclick=()=>$('ekFile').click();$('ekFile').onchange=e=>{ekFile(e.target.files[0]);e.target.value=''};
+$('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&EK.cam)camStop()});

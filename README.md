@@ -47,3 +47,11 @@ Yol uyarıları (`src/yol.js`): keskin viraj ve eğim (Valhalla yükseklik), hı
 Rotalar (`src/rota.js`): tur, farklı yoldan gidiş dönüş, manzaralı yol, favoriler, GPX açma ve kaydetme, rakım grafiği, masraf, zorluk; virajlı yollar haritası.
 Menü (`src/menu.js`): alt sekmeler ve menü araması. Yeni özellik eklerken `MN` listesine bir satır ekle, aramada çıksın.
 Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık hedef, rozetler, gezilen şehirler, grup yarışması, yıl özeti resmi, hedefsiz sürüş kaydı. Şehir adı için sürüşte 8 km’de bir, 1 km’ye yuvarlanmış nokta Nominatim’e sorulur.
+
+## 1.6: Motor ekranı (CFMOTO MotoPlay)
+Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorda henüz denenmedi**, sahte ekranla (`test/gosterge.js`) sınandı.
+- `DashQr` QR'ı okur, `DashWifi` ağa katılır, `DashLink` motorla konuşur, `DashPaint` resmi çizer, `DashVideo` H.264'e çevirir, `Dash` hepsini yönetir. Sayfa tarafı `src/ekran.js`.
+- Emülatör testi: `node test/android-ekran.js` (ffmpeg gerekir).
+
+## Lisans
+AGPL-3.0-or-later (`LICENSE`). Motor ekranı kısmı OpenCfMoto'dan uyarlandı, ayrıntı `NOTICE` dosyasında.

@@ -102,7 +102,7 @@ body:not([data-view=home]) #tabs{display:none}
 [data-view=home] #home{padding-bottom:calc(var(--tabs) + 12px)}
 /* tam sayfalar */
 .page{z-index:7;top:0;border-radius:0;background:var(--page);box-shadow:none;padding-top:calc(14px + env(safe-area-inset-top))}[data-view=home] .page{padding-bottom:calc(var(--tabs) + 20px)}
-[data-view=home] .tabp>.head .ic{display:none}.page>.head{min-height:52px}.page>.head h2{font-size:28px}#set>.head,#rapor>.head{justify-content:flex-start}#set>.head h2,#rapor>.head h2{font-size:24px}.page>.head .ic{background:var(--bg)}
+[data-view=home] .tabp>.head .ic{display:none}.page>.head{min-height:52px}.page>.head h2{font-size:28px}#set>.head,#rapor>.head,#ekran>.head{justify-content:flex-start}#set>.head h2,#rapor>.head h2,#ekran>.head h2{font-size:24px}.page>.head .ic{background:var(--bg)}
 .page h3{margin:24px 4px 8px}.box,.sec{background:var(--bg);border-radius:18px;padding:14px 16px;margin-top:12px}h3+.box{margin-top:0}.sec h3{margin:0 0 8px}.sec h4{font-size:17px;margin:14px 0 8px}
 .box>:first-child{margin-top:0!important}.box>:last-child{margin-bottom:0!important}.box>.ride:first-child{border-top:0;padding-top:2px}.box>.ride:last-child{padding-bottom:2px}.page .seg button:not([aria-pressed=true]),.page .rz>div,.page .tiles button{background:var(--bg)}.box>button:not(.ride){width:100%}#raporBody .box p{margin:8px 0}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}.tiles button{flex-direction:column;gap:4px;min-height:104px;padding:12px 4px 8px;border-radius:18px;font-size:16px;line-height:1.2}.tiles .i{width:28px;height:28px;color:var(--acc);margin-bottom:2px}.tiles small{color:var(--dim);font-weight:500;font-size:14px}.tiles [aria-pressed=true]{background:var(--acc);color:var(--on)}.tiles [aria-pressed=true] .i{color:var(--on)}
@@ -117,6 +117,11 @@ body:not([data-view=home]) #tabs{display:none}
 #plan .links{gap:8px}#plan .links button{min-height:46px;padding:2px 14px 0;background:var(--soft);border-radius:23px;color:var(--fg)}
 #rideBack{background:var(--bg)}
 .box .row+.main{margin-top:10px}#from{margin-top:6px}
+/* motor ekranı */
+#ekState{margin:12px 0 0;padding:14px 16px;border-radius:18px;background:var(--bg);font-weight:700;font-size:19px}#ekState[data-s=yayin]{background:#0b7a3b;color:#fff}#ekState[data-s=hata]{background:#b3160d;color:#fff}
+#ekApp>button{width:100%;min-height:56px;margin-top:12px}#ekApp>button:not(.main){background:var(--bg)}#ekScan .i{margin-right:10px;vertical-align:-5px}#ekran ol{padding-left:38px}#ekran li{margin:8px 0;font-size:17px;line-height:1.4}#ekran .box p{color:var(--dim)}#ekran .box>button{width:100%}
+#tara{position:absolute;z-index:19;top:0;right:0;bottom:0;left:0;background:#000;color:#fff}#tara video{position:absolute;width:100%;height:100%;object-fit:cover}.qrBox{position:absolute;left:50%;top:44%;width:min(74vw,46vh);height:min(74vw,46vh);transform:translate(-50%,-50%);border:4px solid #fff;border-radius:24px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
+#taraP{position:absolute;left:24px;right:24px;bottom:112px;text-align:center;font-size:20px;font-weight:700;margin:0}#taraX{position:absolute;left:24px;right:24px;bottom:28px;min-height:64px;background:#fff;color:#14181c;font-size:20px;border-radius:18px}
 </style></head>
 <body data-view="home">
 <svg hidden><defs>
@@ -161,6 +166,8 @@ body:not([data-view=home]) #tabs{display:none}
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600l1.5 1.500M16.9 16.900l1.5 1.500M5.6 18.400l1.500-1.500M16.9 7.100l1.500-1.500"/></symbol>
 <symbol id="i-traffic" viewBox="0 0 24 24"><rect x="7.500" y="3" width="9" height="18" rx="3"/><circle cx="12" cy="7.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="16.5" r="1"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4M12 13V8M9.5 10.500L12 8l2.5 2.500"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM20 14v2.500M17.500 20H20v-1.500M14 20h.5"/></symbol>
 </defs></svg>
 <div id="map"></div>
 <form id="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Nereye gidiyorsun?" aria-label="Varış yeri" autocomplete="off" enterkeyhint="search"><button class="sr">Ara</button></form>
@@ -251,6 +258,14 @@ body:not([data-view=home]) #tabs{display:none}
 <section id="detay" class="panel" aria-label="Rota ayrıntıları" hidden><header class="head"><h2>Rota ayrıntıları</h2><button id="detayX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="detayBody"></div></section>
 <section id="rapor" class="panel page" aria-label="Sürüş raporu" hidden><header class="head"><button id="raporX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="raporH">Sürüş raporu</h2></header><div id="raporBody"></div></section>
 <section id="bike" class="panel page tabp" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
+<section id="ekran" class="panel page" aria-label="Motor ekranı" hidden><header class="head"><button id="ekX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Motor ekranı</h2></header>
+ <p id="ekState" role="status" hidden></p>
+ <div id="ekApp"><button id="ekScan" class="main"><svg class="i"><use href="#i-qr"/></svg>Motorun QR’ını okut</button><button id="ekAgain">Son motora yeniden bağlan</button><button id="ekStop" class="main">Bağlantıyı kes</button><button id="ekPick">Fotoğraftan oku</button><input type="file" id="ekFile" accept="image/*" hidden>
+ <h3>Nasıl bağlanır</h3><ol class="box"><li>CFMOTO uygulaması açıksa tamamen kapat.</li><li>Motorda MotoPlay sayfasını aç, QR ekranda kalsın.</li><li>QR’ı buradan okut ve telefonun sorduğu izinleri ver.</li><li>Ekran gelince haritada yol tarifini başlat.</li></ol>
+ <h3>Ayar</h3><div class="box"><label>Kenar boşluğu<select id="ekMar"><option value="0">Yok</option><option value="4">Az</option><option value="8">Orta</option><option value="14">Çok, yuvarlak ekran</option></select></label><p>Yazıların kenarı motorda kesiliyorsa artır.</p></div>
+ <h3>Çalışmazsa</h3><div class="box"><p>Kayıt, bağlantının nerede takıldığını gösterir. İçinde ağ şifresi yoktur.</p><button id="ekLog">Bağlantı kaydını gönder</button></div></div>
+ <p id="ekWeb" hidden>Motorun ekranına yalnızca Android uygulaması bağlanabilir. iPhone’da ve tarayıcıda çalışmaz.</p></section>
+<section id="tara" aria-label="QR okut" hidden><video id="ekVid" playsinline muted></video><div class="qrBox"></div><p id="taraP" role="status"></p><button id="taraX">Vazgeç</button></section>
 <section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
 <section id="hzNew" class="panel" aria-label="Tehlike bildir" hidden><header class="head"><h2>Yolda ne var?</h2><button id="hzNewX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hzGrid"></div></section>
@@ -591,7 +606,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
 
 // ---- konum
 function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);if(first){setTimeout(hzSync,1500);resume()}if(S.nav&&!S.sim)store.set('navOn',Date.now());
- if(S.nav||S.free){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
+ if(S.nav||S.free){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);ekPush();if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:S.d3?16:15,pitch:tilt()})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
 function startWatch(){if(N){N.startLocation();return}
@@ -617,7 +632,7 @@ function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
    const a=r.line[i],b=r.line[i+1],t=(at-r.cum[i])/((r.cum[i+1]-r.cum[i])||1);
-   onFix([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],v,bearing(a,b),5)},1000)}
+   onFix([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],v,bearing(a,b),5);ekPush()},1000)}
  else onFix(S.pos,0,null,5)}
 $('go').onclick=()=>begin(false);
 const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses açık');muteUI();
@@ -1085,7 +1100,7 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 'use strict';
 // Yol analizi: keskin viraj ve eğim (rota şekli + yükseklik), hız kamerası, kasis, bozuk/dar yol, aydınlatma (OpenStreetMap)
 const Y={q:Promise.resolve(),at:0,cache:[],said:[],last:0,M:[],on:'',box:null,T:0};
@@ -1425,19 +1440,75 @@ function shareCard(c,y){const name='EST-Navi-'+y+'.png';if(N?.shareImage){N.shar
 $('raporX').onclick=()=>show('rapor',false);const raporOpen=t=>{rapor(t);show('rapor',true);$('rapor').scrollTop=0};
 statInit();if(RP.first&&Object.keys(load('gun',{})).length)badges();freeUI();setTimeout(()=>{gezSync();const n=new Date(),y=String(n.getMonth()===11&&n.getDate()>=28?n.getFullYear():n.getMonth()===0&&n.getDate()<=15?n.getFullYear()-1:'');if(y&&store.get('ozet')!==y&&!S.nav&&!S.dest&&sumR(load('gun',{}),y+'-01-01',y+'-12-31').n){store.set('ozet',y);RP.yil=y;msg(y+' sürüş özetin hazır. Sürüşlerim, Yıl özeti bölümünden bak.',12000)}},6000);
 'use strict';
+// Motorun ekranı (CFMOTO MotoPlay): QR okut, bağlan, dönüş ve harita bilgisini Android'e ver. Resmi Android çizer (DashPaint).
+const EK={on:false,st:'',sent:new Set(),route:null,cam:null,loop:0};
+const ekOk=()=>!!(N&&N.dash);
+__est.ekran=(s,t)=>{const was=EK.st;EK.st=s;EK.on=s!=='hata';if(!EK.on)EK.sent.clear();ekUI(t);if(EK.on)ekPush();if(s==='yayin'&&was!==s)msg('Navigasyon motorunun ekranında.');else if(s==='hata'&&$('ekran').hidden)msg('Motor ekranı: '+t,9000)};
+function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
+function ekOpen(){show('ekran',true);const a=ekOk();show('ekApp',a);show('ekWeb',!a);$('ekMar').value=store.get('ekMar')||'0';ekUI()}
+function ekGo(raw){ // yalnızca bağlantı bilgisi olan QR
+ if(!/[?&]ssid=./i.test(raw)){ekUI('Bu QR bağlantı QR’ı değil. Motorda MotoPlay sayfasındaki QR’ı okut.');return false}
+ store.set('ekQr',raw);EK.sent.clear();EK.route=null;EK.last='';EK.on=true;EK.st='wifi';ekUI('Motorun ağına bağlanılıyor…');N.dashDraw('bosluk','',+(store.get('ekMar')||0),0);N.dash(raw);return true}
+function ekStop(){N.dashStop();EK.on=false;EK.st='';EK.sent.clear();ekUI('Bağlantı kesildi.')}
+// ---- QR okuma
+let qrLib;const qrLoad=()=>qrLib||(qrLib=new Promise((r,x)=>{const s=document.createElement('script');s.src='jsqr.js';s.onload=r;s.onerror=()=>{qrLib=null;x(new Error('jsqr'))};document.head.append(s)}));
+function qrRead(src,w,h,max){const k=Math.min(1,max/Math.max(w,h)),c=EK.cv||(EK.cv=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
+ return window.jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'})?.data||''}
+function camStop(){clearTimeout(EK.loop);EK.cam?.getTracks().forEach(t=>t.stop());EK.cam=null;$('ekVid').srcObject=null;show('tara',false)}
+async function ekScan(){show('tara',true);$('taraP').textContent='Kamera açılıyor…';
+ try{await qrLoad();const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+  if($('tara').hidden){m.getTracks().forEach(t=>t.stop());return}
+  EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();$('taraP').textContent='Motorun ekranındaki QR’ı kareye getir.';
+  const step=()=>{if(EK.cam!==m)return;const q=v.videoWidth?qrRead(v,v.videoWidth,v.videoHeight,1000):'';
+   if(q){if(/[?&]ssid=./i.test(q)){camStop();ekGo(q);return}$('taraP').textContent='Bu, bağlantı QR’ı değil. MotoPlay sayfasındaki QR’ı göster.'}
+   EK.loop=setTimeout(step,180)};step()}
+ catch(e){camStop();ekUI(e.name==='NotAllowedError'?'Kamera izni yok. Telefon ayarlarından kamera iznini aç veya QR’ın fotoğrafını seç.':'Kamera açılamadı. QR’ın fotoğrafını çekip “Fotoğraftan oku” düğmesini kullan.')}}
+async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjectURL(f);const i=new Image();i.src=u;await i.decode();let q='';for(const m of[1000,1800,600])if(!q)q=qrRead(i,i.naturalWidth,i.naturalHeight,m);
+  q?ekGo(q):ekUI('Fotoğrafta QR bulunamadı. Daha yakından ve net çek.')}catch{ekUI('Fotoğraf açılamadı.')}finally{if(u)URL.revokeObjectURL(u)}}
+// ---- yolları vektör karosundan çıkar: ekranı kapalı telefonda harita çizilmez, bu yüzden veri doğrudan gider
+const ROADS={motorway:5,trunk:4,primary:3,secondary:2,tertiary:1,minor:0,service:0,track:0,raceway:0};
+function mvt(buf){const b=new Uint8Array(buf),dec=new TextDecoder(),out={r:[[],[],[],[],[],[]],w:[],g:[]};let p=0;
+ const v=()=>{let r=0,s=1,c;do{c=b[p++];r+=(c&127)*s;s*=128}while(c>127);return r},skip=t=>{if(t===0)v();else if(t===1)p+=8;else if(t===2){const n=v();p+=n}else p+=4};
+ const each=(end,fn)=>{while(p<end){const k=v(),f=k>>>3,t=k&7;if(t===2){const n=v(),e=p+n;fn(f,e);p=e}else fn(f,-1,t)}};
+ each(b.length,(f,e)=>{if(f!==3)return;let name='',ext=4096;const keys=[],vals=[],fs=[];
+  each(e,(f,e,t)=>{if(e<0){if(f===5)ext=v();else skip(t)}else if(f===1)name=dec.decode(b.subarray(p,e));else if(f===2)fs.push([p,e]);else if(f===3)keys.push(dec.decode(b.subarray(p,e)));else if(f===4){let s=null;each(e,(f,e,t)=>{if(e<0)skip(t);else if(f===1)s=dec.decode(b.subarray(p,e))});vals.push(s)}});
+  const road=name==='transportation',water=name==='water',green=name==='landcover'||name==='park';if(!road&&!water&&!green)return;const ck=keys.indexOf('class');
+  for(const[a,z]of fs){p=a;let type=0,cls='',ga=0,gz=0;each(z,(f,e,t)=>{if(e<0){if(f===3)type=v();else skip(t)}else if(f===2){while(p<e){const k=v(),q=v();if(k===ck)cls=vals[q]}}else if(f===4){ga=p;gz=e}});
+   let dst;if(road){if(type!==2||ROADS[cls]==null)continue;dst=out.r[ROADS[cls]]}else{if(type!==3||green&&!/wood|grass|park|reserve/.test(cls||'park'))continue;dst=water?out.w:out.g}
+   p=ga;let x=0,y=0,L=null;const zz=()=>{const n=v();return n%2?-(n+1)/2:n/2},m=4096/ext;
+   while(p<gz){const c=v(),op=c&7,n=c>>>3;if(op===7)continue;for(let i=0;i<n;i++){x+=zz();y+=zz();if(op===1){L=[];dst.push(L)}L.push(Math.round(x*m),Math.round(y*m))}}}});
+ return out}
+async function ekTiles(c){const n=16384,x=(c[0]+180)/360*n,s=Math.sin(c[1]*rad),y=(.5-Math.log((1+s)/(1-s))/(4*Math.PI))*n;
+ for(const dx of[0,-.45,.45])for(const dy of[0,-.45,.45]){const a=Math.floor(x+dx),b=Math.floor(y+dy),k=a+'/'+b;if(EK.sent.has(k))continue;EK.sent.add(k);if(EK.sent.size>30)EK.sent=new Set([...EK.sent].slice(-12));
+  offLoad(tileUrl(14,a,b)).then(r=>r.arrayBuffer()).then(q=>{if(EK.on)N.dashDraw('karo',JSON.stringify(mvt(q)),a,b)}).catch(()=>setTimeout(()=>EK.sent.delete(k),10000))}}
+// ---- sürüş bilgisi: telefonda ne yazıyorsa motorda da o yazar
+function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme==='dark'?1:0,s:n?$('speed').firstChild.textContent:String(Math.round((S.spd||0)*3.6)),w:$('msg').hidden?'':$('msg').textContent};
+ const q=n?p&&[p.lng,p.lat]:S.pos;if(q){o.x=+q[0].toFixed(6);o.y=+q[1].toFixed(6)}o.h=Math.round((n?n.hd:S.hd)||0);
+ if(n){o.nav=1;const m=n.r.man,k=m.findIndex((m,i)=>i>0&&m.at>n.at+3),a=m[k]||m[m.length-1];o.t=a.type;o.d=$('dist').textContent;o.r=$('road').textContent;if(!$('then').hidden&&m[k+1]){o.nt=m[k+1].type;o.n=fD(m[k+1].at-a.at)+' sonra'}
+  if(!$('limit').hidden)o.l=$('limit').textContent.trim();if($('speed').classList.contains('over'))o.o=1;const e=$('eta');o.e=e.firstChild?.textContent||'';o.k=e.querySelector('small')?.textContent||''}
+ else o.e=new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+ return o}
+function ekPush(){if(!EK.on)return;const r=S.nav?.r||null;if(r!==EK.route){EK.route=r;N.dashDraw('rota',JSON.stringify(r?{l:r.line.flatMap(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),j:(r.jams||[]).filter(s=>s.car-s.moto>1).map(s=>[s.i,s.j])}:{l:[]}),0,0)}
+ const o=ekState(),t=JSON.stringify(o);if(t!==EK.last){EK.last=t;N.dashDraw('durum',t,0,0)}if(o.x)ekTiles([o.x,o.y])}
+setInterval(ekPush,1000);new MutationObserver(ekPush).observe($('msg'),{attributes:true,childList:true});
+$('ekX').onclick=()=>show('ekran',false);$('ekScan').onclick=ekScan;$('ekStop').onclick=ekStop;$('ekAgain').onclick=()=>ekGo(store.get('ekQr'));$('taraX').onclick=camStop;$('ekPick').onclick=()=>$('ekFile').click();$('ekFile').onchange=e=>{ekFile(e.target.files[0]);e.target.value=''};
+$('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&EK.cam)camStop()});
+'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli
-const PAGES=['rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
+const PAGES=['ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
-const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
+const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
 const tabUI=()=>{const n=tabNow();for(const b of $('tabs').children)b.id===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
-{const o=new MutationObserver(tabUI);for(const k of['menu','rotalar','rides','rapor','bike','set'])o.observe($(k),{attributes:true,attributeFilter:['hidden']})}tabUI();
+{const o=new MutationObserver(tabUI);for(const k of['menu','rotalar','rides','rapor','bike','set','ekran'])o.observe($(k),{attributes:true,attributeFilter:['hidden']})}tabUI();
 $('katBtn').onclick=()=>show('katman',true);$('katmanX').onclick=()=>show('katman',false);
 // ---- menü: [bölüm, simge, ad, alt yazı, arama sözcükleri, iş]. Bölümü boş olanlar yalnızca aramada çıkar.
 const goBike=id=>()=>{$('bikeBtn').click();const h=[...$('bikeBody').querySelectorAll('h3')].find(h=>h.textContent===id);h?.scrollIntoView()},goLay=id=>()=>{$('tabMap').click();$(id).getAttribute('aria-pressed')==='true'||$(id).click()},goSet=k=>()=>openSet(k),goMap=f=>()=>{$('tabMap').click();f()};
 const MN=[
  ['Birlikte','group','Grup ve sesli sohbet',()=>T.on?'Gruba bağlısın':'Arkadaşlarınla konuş, haritada görün','interkom telsiz arkadas mikrofon konum paylas bluetooth',()=>$('talkBtn').click()],
  ['Birlikte','cup','Kilometre yarışması',()=>raceOn()?'Katılıyorsun':'Kapalı','arkadas yaris siralama',()=>raporOpen('yaris')],
+ ['Motorun','dash','Motor ekranı',()=>EK.st==='yayin'?'Bağlı':EK.on?'Bağlanıyor':'QR okut, harita motorun ekranına gelsin','qr yansit ayna motoplay cfmoto mirror gosterge ekran bagla easyconnect',()=>ekOpen()],
  ['Güvenlik','sos','Acil durum',()=>crashOn()?'Kaza algılama açık':'Kaza algılama kapalı','sos kaza sms yakin telefon 112',goSet('acil')],
  ['Güvenlik','warn','Yol uyarıları','Viraj, eğim, kasis ve hız kamerası','radar kamera cevirme bozuk dar ses',goSet('uyari')],
  ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk',goSet('gorunum')],
@@ -1454,7 +1525,7 @@ function menuUI(){const q=plain($('mq').value.trim()),B=$('menuBody');B.replaceC
  for(const g of new Set(MN.map(m=>m[0]).filter(Boolean))){const d=el('div','box');d.append(...MN.filter(m=>m[0]===g).map(menuRow));B.append(el('h3',0,g),d)}
  B.append(el('p','credit','Harita: OpenFreeMap, OpenStreetMap. Rota: Valhalla, TomTom. Arama: Photon, Nominatim. Hava: Open-Meteo.'))}
 $('mq').oninput=menuUI;$('menuForm').onsubmit=e=>{e.preventDefault();$('mq').blur()};$('menuBtn').onclick=()=>{$('mq').value='';menuUI();show('menu',true);$('menu').scrollTop=0};
-new MutationObserver(()=>{if(!$('menu').hidden&&$('set').hidden)menuUI()}).observe($('set'),{attributes:true,attributeFilter:['hidden']}); // ayar değişince alt yazılar yenilensin
+new MutationObserver(()=>{if(!$('menu').hidden&&$('set').hidden)menuUI()}).observe($('set'),{attributes:true,attributeFilter:['hidden']});new MutationObserver(()=>{if(!$('menu').hidden&&$('ekran').hidden)menuUI()}).observe($('ekran'),{attributes:true,attributeFilter:['hidden']}); // ayar değişince alt yazılar yenilensin
 
 talkUI();quick();recents();tip();rideBtn();theme();offInit();
 'use strict';

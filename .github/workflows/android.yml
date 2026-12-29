@@ -2,14 +2,14 @@ name: Android testi
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'src/**', 'index.html', 'test/android.js', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/**', 'index.html', 'test/android.js', 'test/android-ekran.js', 'test/gosterge.js', 'jsqr.js', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -30,6 +30,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg >/dev/null
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -39,6 +40,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
             adb install -r android/app/build/outputs/apk/release/app-release.apk
+            node test/android-ekran.js
             node test/android.js
       - if: always()
         uses: actions/upload-artifact@v4

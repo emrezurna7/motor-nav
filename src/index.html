@@ -47,6 +47,8 @@
 <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600l1.5 1.500M16.9 16.900l1.5 1.500M5.6 18.400l1.500-1.500M16.9 7.100l1.500-1.500"/></symbol>
 <symbol id="i-traffic" viewBox="0 0 24 24"><rect x="7.500" y="3" width="9" height="18" rx="3"/><circle cx="12" cy="7.5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="16.5" r="1"/></symbol>
 <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-dash" viewBox="0 0 24 24"><path d="M4 5h16v11H4zM9 20h6M12 16v4M12 13V8M9.5 10.500L12 8l2.5 2.500"/></symbol>
+<symbol id="i-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM20 14v2.500M17.500 20H20v-1.500M14 20h.5"/></symbol>
 </defs></svg>
 <div id="map"></div>
 <form id="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Nereye gidiyorsun?" aria-label="Varış yeri" autocomplete="off" enterkeyhint="search"><button class="sr">Ara</button></form>
@@ -137,6 +139,14 @@
 <section id="detay" class="panel" aria-label="Rota ayrıntıları" hidden><header class="head"><h2>Rota ayrıntıları</h2><button id="detayX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="detayBody"></div></section>
 <section id="rapor" class="panel page" aria-label="Sürüş raporu" hidden><header class="head"><button id="raporX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="raporH">Sürüş raporu</h2></header><div id="raporBody"></div></section>
 <section id="bike" class="panel page tabp" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
+<section id="ekran" class="panel page" aria-label="Motor ekranı" hidden><header class="head"><button id="ekX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Motor ekranı</h2></header>
+ <p id="ekState" role="status" hidden></p>
+ <div id="ekApp"><button id="ekScan" class="main"><svg class="i"><use href="#i-qr"/></svg>Motorun QR’ını okut</button><button id="ekAgain">Son motora yeniden bağlan</button><button id="ekStop" class="main">Bağlantıyı kes</button><button id="ekPick">Fotoğraftan oku</button><input type="file" id="ekFile" accept="image/*" hidden>
+ <h3>Nasıl bağlanır</h3><ol class="box"><li>CFMOTO uygulaması açıksa tamamen kapat.</li><li>Motorda MotoPlay sayfasını aç, QR ekranda kalsın.</li><li>QR’ı buradan okut ve telefonun sorduğu izinleri ver.</li><li>Ekran gelince haritada yol tarifini başlat.</li></ol>
+ <h3>Ayar</h3><div class="box"><label>Kenar boşluğu<select id="ekMar"><option value="0">Yok</option><option value="4">Az</option><option value="8">Orta</option><option value="14">Çok, yuvarlak ekran</option></select></label><p>Yazıların kenarı motorda kesiliyorsa artır.</p></div>
+ <h3>Çalışmazsa</h3><div class="box"><p>Kayıt, bağlantının nerede takıldığını gösterir. İçinde ağ şifresi yoktur.</p><button id="ekLog">Bağlantı kaydını gönder</button></div></div>
+ <p id="ekWeb" hidden>Motorun ekranına yalnızca Android uygulaması bağlanabilir. iPhone’da ve tarayıcıda çalışmaz.</p></section>
+<section id="tara" aria-label="QR okut" hidden><video id="ekVid" playsinline muted></video><div class="qrBox"></div><p id="taraP" role="status"></p><button id="taraX">Vazgeç</button></section>
 <section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
 <section id="hzNew" class="panel" aria-label="Tehlike bildir" hidden><header class="head"><h2>Yolda ne var?</h2><button id="hzNewX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hzGrid"></div></section>

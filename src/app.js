@@ -143,7 +143,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
 
 // ---- konum
 function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);if(first){setTimeout(hzSync,1500);resume()}if(S.nav&&!S.sim)store.set('navOn',Date.now());
- if(S.nav||S.free){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
+ if(S.nav||S.free){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);ekPush();if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:S.d3?16:15,pitch:tilt()})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
 function startWatch(){if(N){N.startLocation();return}
@@ -169,7 +169,7 @@ function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
    const a=r.line[i],b=r.line[i+1],t=(at-r.cum[i])/((r.cum[i+1]-r.cum[i])||1);
-   onFix([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],v,bearing(a,b),5)},1000)}
+   onFix([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],v,bearing(a,b),5);ekPush()},1000)}
  else onFix(S.pos,0,null,5)}
 $('go').onclick=()=>begin(false);
 const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses açık');muteUI();

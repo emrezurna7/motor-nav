@@ -17,13 +17,13 @@ import java.util.*;
 public class MainActivity extends Activity implements LocationListener {
     // Sayfa APK'nın içinden okunur; adres web sürümüyle aynı olduğu için davet bağlantısı da doğru çıkar.
     static final String HOST = "emrezurna7.github.io", BASE = "/motor-nav/", HOME = "https://" + HOST + BASE;
-    private static final int LOC = 1, MIC = 2;
+    private static final int LOC = 1, MIC = 2, CAM = 5, NEAR = 6;
     private WebView web;
     private TextToSpeech tts;
     private boolean ttsOk, nav, talk, visible, locOn, wantLoc;
     private AudioManager audio;
     private AudioFocusRequest focus;
-    private PermissionRequest micReq;
+    private PermissionRequest micReq, camReq;
     private LocationManager lm;
     private long lastGps;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -93,7 +93,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (f.isEmpty()) f = "index.html";
         try {
             if (f.contains("/") || f.contains("?")) throw new FileNotFoundException();
-            String m = f.endsWith(".html") ? "text/html" : f.endsWith(".png") ? "image/png" : "application/manifest+json";
+            String m = f.endsWith(".js") ? "text/javascript" : f.endsWith(".html") ? "text/html" : f.endsWith(".png") ? "image/png" : "application/manifest+json";
             return new WebResourceResponse(m, f.endsWith(".png") ? null : "utf-8", getAssets().open(f));
         } catch (IOException e) {
             return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
@@ -105,8 +105,14 @@ public class MainActivity extends Activity implements LocationListener {
 
     // ---- izinler
     private void askMic(PermissionRequest r) {
-        boolean ours = HOST.equals(r.getOrigin().getHost()) && r.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0]);
-        if (!ours) { r.deny(); return; }
+        boolean ours = HOST.equals(r.getOrigin().getHost()) && r.getResources().length == 1;
+        boolean cam = ours && PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r.getResources()[0]); // QR okutmak için
+        if (!ours || !cam && !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0])) { r.deny(); return; }
+        if (cam) {
+            if (has(Manifest.permission.CAMERA)) { r.grant(r.getResources()); return; }
+            if (camReq != null) camReq.deny();
+            camReq = r; requestPermissions(new String[]{Manifest.permission.CAMERA}, CAM); return;
+        }
         if (has(Manifest.permission.RECORD_AUDIO)) { r.grant(r.getResources()); return; }
         if (micReq != null) micReq.deny();
         micReq = r;
@@ -153,8 +159,33 @@ public class MainActivity extends Activity implements LocationListener {
             if (has(Manifest.permission.RECORD_AUDIO)) micReq.grant(micReq.getResources()); else micReq.deny();
             micReq = null;
         }
+        if (code == CAM && camReq != null) { if (has(Manifest.permission.CAMERA)) camReq.grant(camReq.getResources()); else camReq.deny(); camReq = null; }
+        if (code == NEAR) { if (has(nearPerm())) dashGo(); else dashState("hata", Build.VERSION.SDK_INT >= 33 ? "Motoru bulmak için “Yakındaki cihazlar” iznini ver." : "Motoru bulmak için konum iznini ver."); }
         if (code == LOC) { if (canLocate()) startLoc(); else js("err(1)"); }
     }
+
+    // ---- motorun ekranı
+    private Dash dash;
+    private String dashRaw;
+    private static String nearPerm() { return Build.VERSION.SDK_INT >= 33 ? "android.permission.NEARBY_WIFI_DEVICES" : Manifest.permission.ACCESS_FINE_LOCATION; }
+    private void dashState(String s, String t) { js("ekran('" + s + "'," + org.json.JSONObject.quote(t) + ")"); if (s.equals("hata")) { dash = null; syncService(); } }
+    private void dashGo() {
+        dashStop();
+        DashQr q = DashQr.parse(dashRaw);
+        if (Build.VERSION.SDK_INT < 29) { dashState("hata", "Motor ekranı için Android 10 veya üstü gerekiyor."); return; }
+        if (q == null) { dashState("hata", "Bu QR bağlantı QR’ı değil. Motorda MotoPlay sayfasındaki QR’ı okut."); return; }
+        if (!has(nearPerm())) { requestPermissions(new String[]{nearPerm()}, NEAR); return; }
+        if (!getSystemService(android.net.wifi.WifiManager.class).isWifiEnabled()) {
+            dashState("hata", "Telefonun Wi-Fi’ı kapalı. Aç, sonra tekrar dene.");
+            try { startActivity(new Intent(android.provider.Settings.Panel.ACTION_WIFI)); } catch (ActivityNotFoundException ignored) {}
+            return;
+        }
+        if (Build.VERSION.SDK_INT < 33 && !lm.isLocationEnabled()) { dashState("hata", "Telefonun konumu kapalı. Aç, sonra tekrar dene."); return; }
+        Dash[] d = new Dash[1];
+        d[0] = dash = new Dash(this, q, (s, t) -> ui.post(() -> { if (dash == d[0]) dashState(s, t); }));
+        syncService(); dash.start();
+    }
+    private void dashStop() { if (dash != null) { dash.stop(); dash = null; } }
 
     // ---- konum
     private boolean canLocate() { return has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION); }
@@ -352,23 +383,23 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     private void syncService() {
-        boolean n = nav && canLocate(), t = talk && has(Manifest.permission.RECORD_AUDIO);
-        if (!n && !t) { stopService(new Intent(this, RideService.class)); return; }
+        boolean n = nav && canLocate(), t = talk && has(Manifest.permission.RECORD_AUDIO), d = dash != null;
+        if (!n && !t && !d) { stopService(new Intent(this, RideService.class)); return; }
         // Android arka plandayken mikrofon/konum türünü değiştirmeye izin vermez; onStart'ta eşitlenir.
         if (!visible) return;
-        if (RideService.running != null) { RideService.running.apply(n, t); return; }
-        try { startForegroundService(new Intent(this, RideService.class).putExtra("nav", n).putExtra("talk", t)); }
+        if (RideService.running != null) { RideService.running.apply(n, t, d); return; }
+        try { startForegroundService(new Intent(this, RideService.class).putExtra("nav", n).putExtra("talk", t).putExtra("dash", d)); }
         catch (RuntimeException e) { android.util.Log.w("EST", "servis", e); }
     }
 
-    @Override protected void onStart() { super.onStart(); visible = true; if (nav || talk) syncService(); if (wantLoc) startLoc(); }
+    @Override protected void onStart() { super.onStart(); visible = true; if (nav || talk || dash != null) syncService(); if (wantLoc) startLoc(); }
     @Override protected void onStop() { visible = false; if (!nav) stopLoc(); super.onStop(); }
     @SuppressWarnings("deprecation") @Override public void onBackPressed() {
         if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("!!(window.__est&&__est.back&&__est.back())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
-        stopLoc(); feel(false); ui.removeCallbacks(sosStep); quiet(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
+        dashStop(); stopLoc(); feel(false); ui.removeCallbacks(sosStep); quiet(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
         stopService(new Intent(this, RideService.class));
         tts.shutdown(); tts = null; WebView w = web; web = null; if (w != null) w.destroy(); super.onDestroy();
     }
@@ -387,6 +418,14 @@ public class MainActivity extends Activity implements LocationListener {
         }); }
         @JavascriptInterface public void sos(int sec, String phone, String text) { ui.post(() -> sosStart(sec, phone, text)); }
         @JavascriptInterface public void sosCancel() { ui.post(() -> MainActivity.this.sosCancel()); }
+        @JavascriptInterface public void dash(String qr) { ui.post(() -> { dashRaw = qr; dashGo(); }); }
+        @JavascriptInterface public void dashStop() { ui.post(() -> { MainActivity.this.dashStop(); syncService(); }); }
+        @JavascriptInterface public void dashDraw(String kind, String a, int x, int y) {
+            try { if (kind.equals("durum")) Dash.paint.state(a); else if (kind.equals("rota")) Dash.paint.route(a); else if (kind.equals("karo")) Dash.paint.tile(x, y, a); else Dash.paint.margin = Math.max(0, Math.min(25, x)); }
+            catch (org.json.JSONException e) { android.util.Log.w("EST", "ekran verisi", e); }
+        }
+        @JavascriptInterface public String dashLog() { return Dash.logs(); }
+        @JavascriptInterface public void shareLog() { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Dash.logs()), "Kaydı gönder"))); }
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
         @JavascriptInterface public void remind(String id, double at, String title, String text) { ui.post(() -> RemindReceiver.set(MainActivity.this, id, (long) at, title, text)); }

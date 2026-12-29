@@ -1,0 +1,27 @@
+EST Navi
+Copyright (C) 2026 EST Navi
+
+Bu program özgür yazılımdır: GNU Affero Genel Kamu Lisansı (AGPL) sürüm 3 veya
+sonrası altında dağıtılabilir ve değiştirilebilir. Tam metin LICENSE dosyasındadır.
+Hiçbir garanti verilmez. Uygulamayı dağıtan, kaynak kodunu da açık tutmalıdır:
+https://github.com/emrezurna7/motor-nav
+
+Uyarlanan kod
+-------------
+OpenCfMoto (AGPL-3.0-or-later), https://github.com/zanderp/open-cfmoto
+  Copyright (C) 2026 Alexandru <https://alexandru.rocks> ve OpenCfMoto katkıcıları.
+  Motorun ekranına bağlanma protokolü ve video ayarları bu projeden Java'ya
+  aktarıldı ve Aralık 2026'da değiştirildi: DashLink.java, DashWifi.java,
+  DashQr.java, DashVideo.java. Önceki katkıcılar: coletz/dcoletto, richardbizik,
+  BojanJ, ionutradu252, eugen0309.
+
+Belge olarak yararlanılan
+-------------------------
+MOTO-HUB (AGPL-3.0), https://github.com/vincenzobpt/moto-hub (akış sözleşmesi belgesi)
+
+Kütüphaneler
+------------
+MapLibre GL JS (BSD-3-Clause), PeerJS (MIT), jsQR (Apache-2.0), Overpass yazı tipi (OFL-1.1)
+
+CFMOTO, MotoPlay, EasyConn ve Carbit kendi sahiplerinin markalarıdır. EST Navi
+bağımsızdır; bu firmalarla ilgisi yoktur ve onlar tarafından onaylanmamıştır.
