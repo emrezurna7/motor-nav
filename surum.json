@@ -1,14 +1,11 @@
 {
- "kod": 11,
- "ad": "1.8",
- "sha": "46f031932121bfc39450adde17c9464cf7c91dc1b2de7677b6f2ae6828ecd50d",
+ "kod": 12,
+ "ad": "1.9",
+ "sha": "af0b4b7a5bbbabd95b6e9fc66ab49e9d3767cfb6908a8de864f57989e711bc25",
  "mb": 0.6,
  "yeni": [
-  "Uygulama yeni sürümü kendisi haber verir ve kurar",
-  "Kalıcı odalar, oda yöneticisi ve herkeste aynı rota",
-  "Virajlı, deniz ve doğa manzaralı tur önerileri",
-  "Yazım hatasını düzelten arama",
-  "Hava durumu ICON-EU modelinden",
-  "Köprü ve otoyol ücretleri kendiliğinden yenilenir"
+  "Şehir dışına giderken varacağın yerde gezilecek yerler ve nedeni",
+  "Ücretli yolun ne kadar kısalttığı rota ekranında yazıyor, tek dokunuşla açılıyor",
+  "Ücretli yol seçimin hatırlanıyor"
  ]
 }
