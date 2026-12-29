@@ -52,6 +52,11 @@ const front=async()=>{for(let i=0;i<12;i++){if(onTop()){await sleep(700);if(onTo
  await ev("show('talk',true)");await sleep(800);shot('4-grup');await ev("show('talk',false);leaveGroup()");
  await ev("$('stop').click()");await sleep(1500);assert(!/isForeground=true/.test(svc()),'servis kapanmadı');assert.equal(await ev('document.body.dataset.view'),'plan');
  sh('input keyevent BACK');await sleep(1200);assert.equal(await ev('document.body.dataset.view'),'home');
+ { // arkadaştan gelen rota: açıkken ve kapalıyken; bozuk adres yok sayılır
+  const kod=Buffer.from(JSON.stringify({n:'Kadıköy',d:[[29.03,40.985,'Mola'],[29.05,40.98,'Kadıköy']]})).toString('base64url'),ac=d=>sh("am start -W -a android.intent.action.VIEW -c android.intent.category.BROWSABLE -d 'estnavi://rota?d="+d+"'");
+  ac(kod);await until("S.destName==='Kadıköy'&&S.stops.length===1",10,'bağlantı açılmadı');await ev('goHome()');ac('x%27);alert(1)//');await sleep(1200);assert.equal(await ev('S.dest'),null);
+  await ev("$('pilBtn').click()");assert.equal(await ev('pilVar()'),true);await ev("$('pilBtn').click();N.level(.06);0");await sleep(600);await ev('N.level(-1);0');console.log('pil bilgisi',await ev("typeof navigator.getBattery"));
+  sh('am force-stop com.estnavi.app');await sleep(1000);ac(kod);await connect();await until("window.S0||typeof S!=='undefined'&&S.destName==='Kadıköy'",30,'kapalıyken bağlantı açılmadı');await ev('goHome()')}
  await ev("store.set('theme','dark');theme()");await sleep(4000);shot('5-gece');
  const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|W EST |E AndroidRuntime/.test(l));console.log('kayıt:',crash.slice(0,20).join('\n')||'temiz');assert(!crash.some(l=>/FATAL/.test(l)));
  console.log('sayfa hataları',errs);assert.equal(errs.length,0);console.log('ANDROID OK');process.exit()})().catch(e=>{try{shot('hata')}catch{}console.error(e);try{console.log(adb('logcat','-d').split('\n').filter(l=>/estnavi|EST |AndroidRuntime|chromium/.test(l)).slice(-40).join('\n'))}catch{}process.exit(1)});

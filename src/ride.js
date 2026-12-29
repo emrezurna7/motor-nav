@@ -1,7 +1,7 @@
 'use strict';
 // Molalar, rotayı gruba gönderme, yakıt menzili, yol boyunca hava
 const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,60);
-function stopsUI(){$('stops').replaceChildren(...S.stops.map((s,i)=>{const r=el('div','ride'),b=el('button','ic');b.innerHTML='<svg class="i"><use href="#i-x"/></svg>';b.setAttribute('aria-label',s.n+' molasını sil');b.onclick=()=>{S.stops.splice(i,1);plan()};r.append(el('div',0,'Mola: '+s.n),...(S.fixed?[]:[b]));return r}));
+function stopsUI(){$('stops').replaceChildren(...S.stops.map((s,i)=>{const r=el('div','ride'),b=el('button','ic');b.innerHTML='<svg class="i"><use href="#i-x"/></svg>';b.setAttribute('aria-label',s.n+' molasını sil');b.onclick=()=>{S.stops.splice(i,1);plan()};const u=el('button','ic yuk');u.innerHTML='<svg class="i"><use href="#i-back"/></svg>';u.setAttribute('aria-label',s.n+' molasını bir öne al');u.onclick=()=>{S.stops.splice(i-1,2,s,S.stops[i-1]);plan()};r.append(el('div',0,(S.stops.length>1?(i+1)+'. mola: ':'Mola: ')+s.n),...(S.fixed?[]:i?[u,b]:[b]));return r}));
  S.stopM?.forEach(m=>m.remove());S.stopM=S.stops.map(s=>new maplibregl.Marker({color:'#0f766e',scale:.8}).setLngLat(s.c).addTo(map));
  show('sendRide',odaYon());sheet()}
 $('addStop').onclick=async()=>{if(S.stops.length>=5){msg('En çok 5 mola eklenebilir.');return}S.adding=true;msg('Mola yerini yukarıdan ara veya haritada dokun.',0);$('q').value='';

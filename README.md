@@ -61,6 +61,9 @@ Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi)
 - Sürüş (`src/surus.js`, test: `node test/surus.js`): gruba hazır mesaj (`hm` iletisi, yalnızca bilinen anahtarlar okunur), 20 km/sa üstünde Menü, Bitir ve harita görünümü kilidi (10 altında açılır, 1 saniye basılı tutunca 15 saniye açık), gün batımı uyarısı (telefonda hesaplanır), yakındaki servis, lastikçi ve motosiklet parkı (Nominatim), yol servisiyle denenmiş 23 hazır motor rotası.
 - Yol boyu havada yan rüzgâr: hamlenin yola dik bileşeni 40 km/sa ve üstüyse tarafıyla söylenir (`src/ride.js`, `yanRuz`).
 - "Otoyoldan kaçın": Valhalla'da `use_highways` 0,2 (0 değeri ana yollardan da kaçıp süreyi ikiye katlıyor), TomTom'da `avoid=motorways`. Az miktarda otoyol kalabilir.
+- Ekler (`src/ek.js`, test: `node test/ek.js`): sürüş izi ve GPX (son 25 sürüş, yer yetmezse önce eski izler silinir), bağlantıyla rota (`#r=`, uygulamada `estnavi://rota?d=`; kendi konumun eklenmez), mola sırası, viraj miktarı, hava katmanı (ICON), pil tasarrufu.
+- "Şehir içinden kaçın": il ve ilçe merkezinin 500 m yakınından geçmeyen yol aranır; süre %25 + 10 dakikadan fazla uzarsa önerilmez. TomTom'da `avoidAreas`, anahtarsızda Valhalla `exclude_polygons` (en çok 3 merkez).
+- Kapalı yol: yalnızca TomTom anahtarı olan telefonda, `incidentDetails` kapanışları rotayla eşleştirilir; tarifli rotada `exclude_locations` ile etrafından dolaşılır, tur ve GPX'te yalnızca uyarılır.
 - Güneş modu: gündüz siyah yazı ve koyu renkler, uygulamada sürerken ekran en parlak; gece kendiliğinden koyu tema.
 
 ## 1.8: Uygulama içi güncelleme

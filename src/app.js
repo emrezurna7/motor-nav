@@ -28,7 +28,7 @@ function d3Look(){if(!map.getLayer('b3'))return;const nav=!!S.nav,k=nav?.35:1; /
  map.setLayoutProperty('b3','visibility',S.d3?'visible':'none');map.setPaintProperty('b3','fill-extrusion-opacity',nav?.45:.85);
  const h=p=>['interpolate',['linear'],['zoom'],14,0,15,['*',k,['coalesce',['get',p],0]]];map.setPaintProperty('b3','fill-extrusion-height',h('render_height'));map.setPaintProperty('b3','fill-extrusion-base',h('render_min_height'))}
 function d3UI(){const b=$('d3Btn');b.setAttribute('aria-pressed',!!S.d3)}
-function d3Set(on){S.d3=on;store.set('d3',on?'1':'0');d3UI();d3Look();if(S.nav){S.nav.follow=true;map.easeTo({pitch:S.d3?55:0,duration:600});return}
+function d3Set(on){if(on&&pilVar())pilSet(false);S.d3=on;store.set('d3',on?'1':'0');d3UI();d3Look();if(S.nav){S.nav.follow=true;map.easeTo({pitch:S.d3?55:0,duration:600});return}
  const z=map.getZoom();map.easeTo({pitch:tilt(),zoom:on&&document.body.dataset.view==='home'?Math.max(z,16):z,duration:600})}
 map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
  map.addSource('r',{type:'geojson',data:EMPTY});const dk=S.theme==='dark';
@@ -70,10 +70,10 @@ const fT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' dk':Math.floor
 // ---- servisler
 async function getJSON(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
-async function fetchRoute(m,from,to,heading,via,noToll=$('toll').checked){
+async function fetchRoute(m,from,to,heading,via,noToll=$('toll').checked,ek){
  const pt={lon:from[0],lat:from[1]},st=S.stops.slice();if(st.length)via=null;
 if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
- const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500,search_filter:{min_road_class:'tertiary'}}]:[]),...st.map(s=>({lon:s.c[0],lat:s.c[1],type:'break'})),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,...($('otoyol').checked&&m.opt.use_highways>.2?{use_highways:.2}:{}),use_tolls:noToll||$('otoyol').checked?0:.5}},language:'tr-TR',units:'kilometers'};
+ const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500,search_filter:{min_road_class:'tertiary'}}]:[]),...st.map(s=>({lon:s.c[0],lat:s.c[1],type:'break'})),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,...(m.id==='viraj'&&!virS()?{use_highways:.3}:{}),...($('otoyol').checked&&m.opt.use_highways>.2?{use_highways:.2}:{}),use_tolls:noToll||$('otoyol').checked?0:.5}},language:'tr-TR',units:'kilometers',...(S.kapali?.length?{exclude_locations:S.kapali.map(p=>({lon:p[0],lat:p[1]}))}:{}),...ek};
  const j=await getJSON(API.route+'?json='+encodeURIComponent(JSON.stringify(body)));
  const line=[],cum=[],man=[],stops=[];j.trip.legs.forEach((leg,k)=>{const o=line.length;for(const p of decode(leg.shape)){cum.push(line.length?cum[cum.length-1]+dist(line[line.length-1],p):0);line.push(p)}
   for(const x of leg.maneuvers){const m={...x,begin_shape_index:x.begin_shape_index+o,at:cum[x.begin_shape_index+o]};if(k<st.length&&x.type>=4&&x.type<=6){m.instruction='Mola: '+st[k].n;m.verbal_pre_transition_instruction=m.verbal_transition_alert_instruction='Mola yeri, '+st[k].n}man.push(m)}
@@ -98,7 +98,7 @@ $('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if
 const origin=()=>S.manual||S.pos;
 function setDest(c,name,o){if(!S.adding)S.fixed=null;if(S.adding){addStop(c,name);return}const k=S.saving;S.stops=o?.stops||[];S.via=o?.via||null;
  if(k){S.saving=null;const P=load('places',{});P[k]={c,n:k==='home'?'Ev':'İş'};save('places',P);name=P[k].n;msg(name+' kaydedildi.')}
- S.dest=c;S.destName=name||'Seçilen nokta';S.userMode=o?.mode||null;$('q').value=name||'';$('destName').textContent=S.destName;flag.setLngLat(c).addTo(map);if(!k)remember(c,name);plan()}
+ S.kapali=null;S.dest=c;S.destName=name||'Seçilen nokta';S.userMode=o?.mode||null;$('q').value=name||'';$('destName').textContent=S.destName;flag.setLngLat(c).addTo(map);if(!k)remember(c,name);plan()}
 function goHome(){S.req++;S.fixed=null;S.stops=[];S.adding=false;S.via=null;stopsUI();S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;yolPlan();yolPins();$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:S.d3?16:15,bearing:0,pitch:tilt()})}
 map.on('click',e=>{if(S.nav)return;const c=e.lngLat.toArray();show('results',false);
  if(S.picking){S.picking=false;S.manual=c;startFlag.setLngLat(c).addTo(map);msg('');if(S.dest)plan();return}
@@ -116,7 +116,7 @@ async function plan(){
  if(CFG.key){try{const L=await trafficRoutes(from,S.dest,ttOpt());if(id!==S.req)return;
    L.slice(0,3).forEach((r,i)=>{r.name=i?(i+1)+'. seçenek':'Motora en iyi';S.routes['t'+i]=r});S.mode='t0';cards();draw();fit();
    try{const v=await fetchRoute(CURVY,from,S.dest,null,S.via);v.via=S.stops.length?null:S.via;v.curvy=curviness(v).deg;const m=await curvyLive(v,from,S.dest);if(id!==S.req)return;S.routes.viraj=m;if(S.userMode==='viraj')S.mode='viraj'}catch{}
-   if(id!==S.req)return;cards();draw();fit();msg('');tollTip(from);return}
+   if(id!==S.req)return;cards();draw();fit();msg('');tollTip(from);planEk(from);return}
   catch(e){if(id!==S.req)return;err=0;S.noLive=CFG.key!=='ortak'&&/HTTP 40[13]/.test(e.message)?'TomTom anahtarı kabul edilmedi. Süreler trafiksiz.':'Canlı trafik alınamadı. Süreler trafiksiz.'}}
  else S.noLive='';
  if(!MODES.some(m=>m.id===S.mode))S.mode='ara';
@@ -126,15 +126,15 @@ async function plan(){
  if(!Object.keys(S.routes).length){const r=await savedRoute(from,S.dest);if(id!==S.req)return;if(r){S.routes.kayit=r;S.mode='kayit';cards();draw();fit();msg('İnternet yok. Telefonda kayıtlı rotan açıldı.');return}}
  const ids=Object.keys(S.routes).sort((a,b)=>S.routes[a].time-S.routes[b].time);
  if(ids.length)S.mode=S.routes[S.userMode]?S.userMode:ids[0];
- cards();draw();fit();msg(err===MODES.length?'Rota bulunamadı. Noktayı bir yola yaklaştır veya biraz sonra dene.':S.noLive);if(ids.length)tollTip(from)}
+ cards();draw();fit();msg(err===MODES.length?'Rota bulunamadı. Noktayı bir yola yaklaştır veya biraz sonra dene.':S.noLive);if(ids.length){tollTip(from);planEk(from)}}
 const ttOpt=()=>({stops:S.stops.slice(),key:CFG.key,style:CFG.style,noToll:$('toll').checked,noOto:$('otoyol').checked});
 function cards(loading){if(loading)show('tollN',false);const live=Object.keys(S.routes).some(k=>k[0]==='t');
  $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Canlı trafiği aç';
- const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.ozel?[{id:'ozel',name:'Rota'}]:S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:S.routes.manzara?[...MODES,{id:'manzara',name:'Manzaralı'}]:MODES;$('cards').classList.toggle('two',list.length%2===0);$('cards').classList.toggle('one',list.length===1);
+ const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.ozel?[{id:'ozel',name:'Rota'}]:S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:[...MODES,...['manzara','cevre'].filter(k=>S.routes[k]).map(k=>({id:k,name:S.routes[k].name}))];$('cards').classList.toggle('two',list.length%2===0);$('cards').classList.toggle('one',list.length===1);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
   const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+ucTag(r)+(r.noLive?', trafiksiz süre':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
-  b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw();if(m.id==='viraj'&&!loading)curvyMore()};return b}));
- const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;show('addStop',!S.fixed);show('setT',!S.fixed);show('tollL',!S.fixed);show('otoL',!S.fixed);if(ok)gunTip();else show('gunP',false);show('pickStart',!S.fixed);show('detayBtn',ok);if(ok)wayUI();else show('way',false);yolPlan(ok);gezTip();if(ok)ucCards();stopsUI()}
+  b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw();if(m.id==='viraj'&&!loading)curvyMore();if(!loading&&m.id!=='viraj')kapaliPlan(origin())};return b}));
+ const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;show('addStop',!S.fixed);show('setT',!S.fixed);show('tollL',!S.fixed);show('otoL',!S.fixed);show('sehirL',!S.fixed);virUI();kapUI();if(ok)gunTip();else show('gunP',false);show('pickStart',!S.fixed);show('detayBtn',ok);if(ok)wayUI();else show('way',false);yolPlan(ok);gezTip();if(ok)ucCards();stopsUI()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
  const f=S.nav?[ft(S.nav.r,true)]:Object.entries(S.routes).map(([k,r])=>ft(r,k===S.mode)),a=S.nav?S.nav.r:S.routes[S.mode];
  for(const s of a?.jams||[])if(s.car-s.moto>1)f.push(ft({line:a.line.slice(s.i,s.j+1)},'jam'));
@@ -177,7 +177,7 @@ $('go').onclick=()=>begin(false);
 const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses açık');muteUI();
 $('stop').onclick=()=>{const t=end();if(t)msg(t)};
 $('mute').onclick=()=>{S.mute=!S.mute;muteUI();if(S.mute)hush()};
-function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;S.limV=null;$('lean').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
+function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;S.limV=null;$('lean').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');isik();
  view('plan');theme();msg('');d3Look();const sum=endLog();
  if(S.manual)startFlag.setLngLat(S.manual).addTo(map);
  if(S.pos)me.setLngLat(S.pos).addTo(map);else me.remove();sheet();draw();fit();return sum}
@@ -190,13 +190,13 @@ function onFix(p,speed,heading,acc){
  if(q.d>limit){me.setLngLat(p);if(++n.off>=3)reroute(p,moving?heading:null)}
  else{n.off=0;n.i=q.i;n.at=q.at;me.setLngLat(q.q)}
  n.hd=moving?heading:n.hd??bearing(r.line[n.i],r.line[n.i+1]);me.setRotation(n.hd);
- if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:S.d3?55:0,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:900,easing:t=>t});
+ if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:S.d3?55:0,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:pilVar()?0:900,easing:t=>t});
  speedLimit(n,speed*3.6);
- n.p=p;hzWarn(p,n,speed);yolNav(n);stopCheck(p,n);fuelCheck(n);wayRide(n);gunNav(n);
+ n.p=p;hzWarn(p,n,speed);yolNav(n);stopCheck(p,n);fuelCheck(n);wayRide(n);gunNav(n);kapaliNav(n);
  const left=r.len-n.at;
  if(left<25&&q.d<=limit){const sim=!!S.sim,t=end();say('Hedefine ulaştın.');if(!sim)goHome();msg('Hedefine ulaştın. '+t,9000);return}
  const k=r.man.findIndex((m,i)=>i>0&&m.at>n.at+3),m=r.man[k]||r.man[r.man.length-1],d=Math.max(0,m.at-n.at);
- $('dist').textContent=fD(d);$('road').textContent=m.instruction;$('arrow').innerHTML=arrow(m.type);
+ isik(d);$('dist').textContent=fD(d);$('road').textContent=m.instruction;$('arrow').innerHTML=arrow(m.type);
  const nx=r.man[k+1],soon=k>0&&nx&&nx.at-m.at<400;show('then',soon);if(soon&&n.thenK!==k){n.thenK=k;$('then').innerHTML='<svg viewBox="0 0 48 48">'+arrow(nx.type)+'</svg><span></span>';$('then').lastChild.textContent='Ardından '+fD(nx.at-m.at)+' sonra';sheet()}
  const far=Math.max(200,speed*15),near=Math.max(40,speed*4),sd=n.said[k];
  if(d<=near&&sd!=='near'){n.said[k]='near';say(m.verbal_pre_transition_instruction||m.instruction)}

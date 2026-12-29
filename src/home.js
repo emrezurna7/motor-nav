@@ -40,14 +40,14 @@ async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=
   const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
  catch{wxT.t=Date.now()-8e5}}
 // ---- tema
-function theme(){const f=store.get('theme'),h=new Date().getHours(),day=S.isDay??(h>=7&&h<19),t=f==='gunes'?(day?f:'dark'):f||(day?'light':'dark');$('gunBtn').setAttribute('aria-pressed',f==='gunes');N?.bright?.(t==='gunes'&&!!S.nav);if(document.documentElement.dataset.theme===t&&S.theme===t)return;
+function theme(){const f=store.get('theme'),h=new Date().getHours(),day=S.isDay??(h>=7&&h<19),t=f==='gunes'?(day?f:'dark'):f||(day?'light':'dark');$('gunBtn').setAttribute('aria-pressed',f==='gunes');S.isik?.();if(document.documentElement.dataset.theme===t&&S.theme===t)return;
  document.documentElement.dataset.theme=t;if(S.theme!==t){S.theme=t;map.setStyle(API[t==='dark'?'dark':'style'],{diff:false})}}
 $('gunBtn').onclick=()=>{const on=store.get('theme')!=='gunes';store.set('theme',on?'gunes':'');theme();msg(on?S.theme==='gunes'?'Güneş modu açık. Yazılar koyu ve kalın, sürerken ekran en parlak.':'Güneş modu gündüz açılacak.':'Güneş modu kapandı.',4000)};theme();
 setInterval(()=>{if(document.hidden)return;theme();if(!S.nav){weather();gezSync()}},6e4);
 // ---- sürüş kaydı
-function logFix(p,speed){const n=S.log;if(!n)return;if(n.p){const d=dist(n.p,p);if(d>300)n.p=p;else if(d>8){n.m+=d;n.p=p}}else n.p=p;if(speed*3.6<250)n.max=Math.max(n.max,speed*3.6);streak(n,speed)}
-function endLog(){const n=S.log;S.log=null;if(!n||n.m<300)return'';const r={t:n.t,m:Math.round(n.m),s:Math.round((Date.now()-n.t)/1000),max:Math.round(n.max),n:n.name,mv:Math.round((n.mv||0)/1000),str:Math.round((n.str||0)/1000),...ridePack(n)};
- const L=load('rides',[]);L.unshift(r);save('rides',L.slice(0,100).map((x,i)=>{if(i>24)delete x.T;return x}));store.set('odo',(+store.get('odo')||0)+r.m);rideBtn();remindSync();return fD(r.m)+' yol, '+fT(r.s)+'. '+statRide(r).trim()}
+function logFix(p,speed){const n=S.log;if(!n)return;if(n.p){const d=dist(n.p,p);if(d>300){n.p=p;trkAdd(n,p,true)}else if(d>8){if(!n.tk)trkAdd(n,n.p);n.m+=d;n.p=p;trkAdd(n,p)}}else n.p=p;if(speed*3.6<250)n.max=Math.max(n.max,speed*3.6);streak(n,speed)}
+function endLog(){const n=S.log;S.log=null;if(!n||n.m<300)return'';const r={t:n.t,m:Math.round(n.m),s:Math.round((Date.now()-n.t)/1000),max:Math.round(n.max),n:n.name,mv:Math.round((n.mv||0)/1000),str:Math.round((n.str||0)/1000),...ridePack(n),...trkPack(n)};
+ const L=load('rides',[]);L.unshift(r);ridesSave(L);store.set('odo',(+store.get('odo')||0)+r.m);rideBtn();remindSync();return fD(r.m)+' yol, '+fT(r.s)+'. '+statRide(r).trim()}
 function rideBtn(){const u=bikeUrgent(true);show('bikeNote',!!u);ico($('bikeNote'),'moto',u);$('bikeBtn').classList.toggle('dot',!!u);$('bikeBtn').setAttribute('aria-label',u?'Motorum, '+u:'Motorum');sheet()}
 $('ridesBtn').onclick=()=>{const L=load('rides',[]),B=$('ridesBody'),o=+store.get('odo')||0,T=el('div','tot');
  for(const[a,b]of[[fD(o),'toplam'],[L.length,'sürüş'],[Math.max(0,...L.map(r=>r.max)),'en yüksek km/sa']]){const d=el('div');d.append(el('b',0,a),el('span',0,b));T.append(d)}

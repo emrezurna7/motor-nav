@@ -70,11 +70,15 @@
  </div>
 </section>
 <section id="plan" class="sheet" hidden>
+ <button id="uygAc" hidden>EST Navi uygulamasında aç</button>
  <header class="head"><h2 id="destName"></h2><button id="planX" class="ic" aria-label="Rotayı kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
  <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
  <div id="cards" role="group" aria-label="Rota tipi"></div>
  <label id="tollL" class="sw"><span>Ücretli yoldan kaçın</span><input type="checkbox" id="toll" checked></label>
  <label id="otoL" class="sw"><span>Otoyoldan kaçın</span><input type="checkbox" id="otoyol"></label>
+ <label id="sehirL" class="sw"><span>Şehir içinden kaçın</span><input type="checkbox" id="sehir"></label>
+ <label id="virajL" hidden><span>Viraj miktarı: <b id="virajT"></b></span><input type="range" id="virajS" min="0" max="2" step="1" aria-label="Viraj miktarı"></label>
+ <p id="kapP" class="bad" role="status" hidden></p>
  <p id="gunP" class="bad" hidden></p>
  <div id="tollN" role="status" hidden></div>
  <button id="gezN" hidden></button>
@@ -91,7 +95,7 @@
 </section>
 <nav id="tabs" aria-label="Bölümler"><button id="tabMap"><svg class="i"><use href="#i-map"/></svg><span>Harita</span></button><button id="rotaBtn"><svg class="i"><use href="#i-route"/></svg><span>Rotalar</span></button><button id="ridesBtn"><svg class="i"><use href="#i-chart"/></svg><span>Sürüşler</span></button><button id="bikeBtn"><svg class="i"><use href="#i-moto"/></svg><span>Motorum</span></button><button id="menuBtn"><svg class="i"><use href="#i-more"/></svg><span>Menü</span></button></nav>
 <section id="menu" class="panel page" aria-label="Menü" hidden><header class="head"><h2>Menü</h2></header><form id="menuForm"><svg class="i"><use href="#i-search"/></svg><input id="mq" type="search" placeholder="Ne arıyorsun? Örneğin yakıt" aria-label="Menüde ara" autocomplete="off" enterkeyhint="search"></form><div id="menuBody"></div></section>
-<section id="katman" class="panel" aria-label="Harita görünümü" hidden><header class="head"><h2>Harita görünümü</h2><button id="katmanX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div class="tiles"><button id="d3Btn"><svg class="i"><use href="#i-cube"/></svg><span>3 boyutlu</span></button><button id="vkBtn"><svg class="i"><use href="#i-curve"/></svg><span>Virajlı yollar</span></button><button id="ykBtn"><svg class="i"><use href="#i-bump"/></svg><span>Yol kalitesi</span></button><button id="gunBtn"><svg class="i"><use href="#i-sun"/></svg><span>Güneş modu</span></button></div></section>
+<section id="katman" class="panel" aria-label="Harita görünümü" hidden><header class="head"><h2>Harita görünümü</h2><button id="katmanX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div class="tiles"><button id="d3Btn"><svg class="i"><use href="#i-cube"/></svg><span>3 boyutlu</span></button><button id="vkBtn"><svg class="i"><use href="#i-curve"/></svg><span>Virajlı yollar</span></button><button id="ykBtn"><svg class="i"><use href="#i-bump"/></svg><span>Yol kalitesi</span></button><button id="gunBtn"><svg class="i"><use href="#i-sun"/></svg><span>Güneş modu</span></button><button id="havaBtn"><svg class="i"><use href="#i-loc"/></svg><span>Hava</span></button><button id="pilBtn"><svg class="i"><use href="#i-dash"/></svg><span>Pil tasarrufu</span></button></div></section>
 <section id="talk" class="panel" aria-label="Grup sohbeti" hidden>
  <header class="head"><h2 id="talkH">Grup sohbeti</h2><button id="talkX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
  <div id="talkState" role="status"></div>
@@ -129,6 +133,7 @@
  <p>Bilgiler gönüllülerin tuttuğu OpenStreetMap haritasından gelir, eksik olabilir. İl ve ilçe konumları: GeoNames (CC BY 4.0). Hava: DWD ICON modeli, Open-Meteo üzerinden (CC BY 4.0). Uyarı gelmemesi yolun güvenli olduğunu göstermez.</p>
  </div>
  <div class="sec" data-s="gorunum"><h3>Görünüm</h3>
+ <label class="sw"><span>Pil tasarrufu</span><input type="checkbox" id="pilOn"></label>
  <label class="sw"><span>Sürerken yatış açısını göster</span><input type="checkbox" id="leanOn"></label>
  <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option><option value="gunes">Güneş modu (gündüz en yüksek karşıtlık)</option></select></label>
  </div>

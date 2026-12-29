@@ -73,8 +73,18 @@ public class MainActivity extends Activity implements LocationListener {
                 return true;
             }
         });
-        web.loadUrl(HOME);
+        String r = b == null ? link(getIntent()) : null;
+        web.loadUrl(r == null ? HOME : HOME + "#r=" + r);
     }
+
+    // estnavi://rota?d=... : arkadaştan gelen rota. İçerik sayfada denetlenir, burada yalnızca düz harfler geçer.
+    private static String link(Intent i) {
+        Uri u = i == null || !Intent.ACTION_VIEW.equals(i.getAction()) ? null : i.getData();
+        if (u == null || !"estnavi".equals(u.getScheme()) || !u.isHierarchical()) return null;
+        String d = u.getQueryParameter("d");
+        return d != null && d.matches("[A-Za-z0-9_-]{4,6000}") ? d : null;
+    }
+    @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); String d = link(i); if (d != null) js("link('" + d + "')"); }
 
     private static int crashes; private static long lastCrash;
     private void failed() {
@@ -430,7 +440,7 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public void update(int code, String sha) { ui.post(() -> updater.start(code, sha)); }
         @JavascriptInterface public String dashLog() { return Dash.logs(); }
         @JavascriptInterface public void shareLog() { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Dash.logs()), "Kaydı gönder"))); }
-        @JavascriptInterface public void bright(boolean on) { ui.post(() -> { android.view.WindowManager.LayoutParams p = getWindow().getAttributes(); float b = on ? 1f : -1f; if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); } }); }
+        @JavascriptInterface public void level(double v) { ui.post(() -> { android.view.WindowManager.LayoutParams p = getWindow().getAttributes(); float b = v < 0 ? -1f : (float) Math.max(.05, Math.min(1, v)); if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); } }); }
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
         @JavascriptInterface public void remind(String id, double at, String title, String text) { ui.post(() -> RemindReceiver.set(MainActivity.this, id, (long) at, title, text)); }

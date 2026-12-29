@@ -43,6 +43,7 @@
         android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|uiMode|density|fontScale|locale|layoutDirection"
         android:windowSoftInputMode="adjustResize">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+      <intent-filter><action android:name="android.intent.action.VIEW"/><category android:name="android.intent.category.DEFAULT"/><category android:name="android.intent.category.BROWSABLE"/><data android:scheme="estnavi" android:host="rota"/></intent-filter>
     </activity>
     <service android:name=".RideService" android:exported="false" android:foregroundServiceType="location|microphone|connectedDevice"/>
     <receiver android:name=".SosReceiver" android:exported="false"/>

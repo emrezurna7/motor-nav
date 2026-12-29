@@ -16,7 +16,7 @@ async function ttFetch(from,to,o){
  if(o.noOto)q.append('avoid','motorways');
  if(o.alts)q.set('maxAlternatives',o.alts);
  if(o.heading!=null)q.set('vehicleHeading',Math.round(o.heading)%360);
- const opt=o.points?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:o.points.map(p=>({latitude:p[1],longitude:p[0]}))})}:{};
+ const B={...(o.points?{supportingPoints:o.points.map(p=>({latitude:p[1],longitude:p[0]}))}:{}),...(o.areas?{avoidAreas:{rectangles:o.areas.map(a=>({southWestCorner:{latitude:a[1],longitude:a[0]},northEastCorner:{latitude:a[3],longitude:a[2]}}))}}:{})},opt=Object.keys(B).length?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(B)}:{};
  const j=await getJSON((o.key==='ortak'?ORTAK:TT)+[from,...(o.stops||[]).map(s=>s.c),to].map(p=>p[1]+','+p[0]).join(':')+'/json?'+q,opt);
  return j.routes.map(x=>{const r=ttRoute(x,o.style);let k=0;r.stops=(o.stops||[]).map((s,i)=>{k+=x.legs[i].points.length;return{...s,at:r.cum[Math.min(k,r.cum.length)-1]}});return r})}
 function ttRoute(x,style){
