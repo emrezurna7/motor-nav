@@ -140,7 +140,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
 
 // ---- konum
 function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);if(first){setTimeout(hzSync,1500);resume()}if(S.nav&&!S.sim)store.set('navOn',Date.now());
- if(S.nav)logFix(S.pos,c.speed||0);onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
+ if(S.nav){logFix(S.pos,c.speed||0);rideFix(c.speed||0,c.heading,c.accuracy)}onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:S.d3?16:15,pitch:tilt()})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
 function startWatch(){if(N){N.startLocation();return}
@@ -171,7 +171,7 @@ $('go').onclick=()=>begin(false);
 const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses açık');muteUI();
 $('stop').onclick=()=>{const t=end();if(t)msg(t)};
 $('mute').onclick=()=>{S.mute=!S.mute;muteUI();if(S.mute)hush()};
-function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
+function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;S.limV=null;$('lean').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
  view('plan');msg('');d3Look();const sum=endLog();
  if(S.manual)startFlag.setLngLat(S.manual).addTo(map);
  if(S.pos)me.setLngLat(S.pos).addTo(map);else me.remove();sheet();draw();fit();return sum}

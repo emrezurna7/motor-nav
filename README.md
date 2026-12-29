@@ -40,3 +40,6 @@ Sade sürüş ekranı ve ayarlar, mola noktası, rotayı gruba gönderme, yakıt
 
 ## 1.4
 Canlı trafik gerçek TomTom anahtarıyla denendi: vapurlu ve çok dolanan rotalar elenir, Virajlı süresi de canlı trafikle ölçülür. Deneme: `TTKEY=... node test/traffic-live.js`
+
+## 1.5 (hazırlanıyor)
+Yatış açısı ve viraj analizi, sert fren, sürüş puanı (`src/analiz.js`); tüketim, menzil, lastik basıncı ve bakım takvimi (`src/motorum.js`).

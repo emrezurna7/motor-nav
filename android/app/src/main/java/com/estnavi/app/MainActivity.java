@@ -227,12 +227,44 @@ public class MainActivity extends Activity implements LocationListener {
         }
         @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
     };
+    // Yatış: telefonun duruşu ivmeden (yavaş ortalama), dönüş hızı jiroskoptan
+    private final double[] up = new double[3];
+    private boolean upOk;
+    private double yaw;
+    private int yawN;
+    private long yawT;
+    private final android.hardware.SensorEventListener turn = new android.hardware.SensorEventListener() {
+        @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+            if (e.sensor.getType() == android.hardware.Sensor.TYPE_ACCELEROMETER) {
+                double k = upOk ? .01 : 1; // saniyede 50 ölçümde yaklaşık 2 sn
+                for (int i = 0; i < 3; i++) up[i] += (e.values[i] - up[i]) * k;
+                upOk = true;
+                return;
+            }
+            double n = Math.sqrt(up[0] * up[0] + up[1] * up[1] + up[2] * up[2]);
+            if (!upOk || n < 3) return;
+            yaw += (e.values[0] * up[0] + e.values[1] * up[1] + e.values[2] * up[2]) / n;
+            yawN++;
+            long t = SystemClock.elapsedRealtime();
+            if (t - yawT < 200) return;
+            js(String.format(Locale.US, "imu(%.4f)", yaw / yawN));
+            yawT = t; yaw = 0; yawN = 0;
+        }
+        @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
+    };
     private void feel(boolean on) {
         if (on == feeling) return;
         android.hardware.SensorManager sm = getSystemService(android.hardware.SensorManager.class);
         android.hardware.Sensor s = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
         if (s == null) return;
         if (on) sm.registerListener(shock, s, android.hardware.SensorManager.SENSOR_DELAY_GAME, ui); else sm.unregisterListener(shock);
+        android.hardware.Sensor g = sm.getDefaultSensor(android.hardware.Sensor.TYPE_GYROSCOPE);
+        if (!on) sm.unregisterListener(turn);
+        else if (g != null) {
+            upOk = false; yaw = 0; yawN = 0;
+            sm.registerListener(turn, s, android.hardware.SensorManager.SENSOR_DELAY_GAME, ui);
+            sm.registerListener(turn, g, android.hardware.SensorManager.SENSOR_DELAY_GAME, ui);
+        }
         feeling = on;
     }
     private int sosLeft; private String sosPhone = "", sosText = ""; private ToneGenerator tone;
@@ -318,6 +350,9 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public void sosCancel() { ui.post(() -> MainActivity.this.sosCancel()); }
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
+        @JavascriptInterface public void remind(String id, double at, String title, String text) { ui.post(() -> RemindReceiver.set(MainActivity.this, id, (long) at, title, text)); }
+        @JavascriptInterface public void unremind(String id) { ui.post(() -> RemindReceiver.cancel(MainActivity.this, id)); }
+        @JavascriptInterface public void askNotify() { ui.post(() -> { if (Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS)) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 4); }); }
         @JavascriptInterface public void share(String t) { ui.post(() ->
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Davet gönder"))); }
     }

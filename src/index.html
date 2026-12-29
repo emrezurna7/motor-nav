@@ -29,7 +29,7 @@
 <div id="netOff" hidden>İnternet yok</div>
 <section id="turn" hidden><div class="now"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></div><div id="then" hidden></div></section>
 <div id="msg" role="status" hidden></div>
-<div id="fabs"><button id="talkBtn"></button><button id="hzBtn"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="d3Btn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
+<div id="fabs"><div id="lean" hidden><svg id="leanI" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M8 7h8M12 16a2.5 2.5 0 1 0 .01 0"/></svg><b id="leanN"></b><span id="leanD"></span></div><button id="talkBtn"></button><button id="hzBtn"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="d3Btn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
 <section id="home" class="sheet">
  <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true"></button>
  <div id="quick"></div>
@@ -37,7 +37,8 @@
   <div id="wx" hidden></div>
   <article id="tip"><header><span id="tipCat"></span><button id="tipNext">Başka bilgi</button></header><h2 id="tipT"></h2><p id="tipP"></p></article>
   <div id="recent" hidden></div>
-  <button id="ridesBtn" hidden></button>
+  <button id="bikeBtn" class="wide"></button>
+  <button id="ridesBtn" class="wide" hidden></button>
  </div>
 </section>
 <section id="plan" class="sheet" hidden>
@@ -75,14 +76,11 @@
  <label>Yakınının telefonu<input id="sosPhone" type="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label>
  <p>Navigasyon açıkken sert darbeden sonra durup kalırsan 30 saniye sayar. İptal etmezsen yakınına SMS, gruba uyarı gider. Her kazayı yakalayamaz, 112’yi kendisi aramaz.</p>
  <button id="sosTest">Alarmı dene</button>
- <h3>Yakıt ve bakım</h3>
- <label>Dolu depoyla gittiğin yol (km)<input id="range" type="number" inputmode="numeric" placeholder="Kapalı"></label>
- <p>Yakıt azalınca rotadaki ilk benzinliği söyler. Depoyu doldurunca Sürüşlerim ekranından bildir.</p>
- <label>Zincir yağlama aralığı (km)<input id="chain" type="number" inputmode="numeric" placeholder="Kapalı"></label>
  <h3>İnternetsiz harita</h3>
  <p>Gittiğin rotanın çevresi kendiliğinden saklanır. İstersen bulunduğun çevreyi de önceden indir. İnternetsizken adres arama ve yeni rota çalışmaz.</p>
  <button id="offGo"></button><p id="offState" role="status"></p><div id="offList"></div>
  <h3>Görünüm</h3>
+ <label class="sw"><span>Sürerken yatış açısını göster</span><input type="checkbox" id="leanOn"></label>
  <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
  <h3>Kayıtlar</h3>
  <p>Yalnızca bu telefonda durur.</p>
@@ -98,6 +96,7 @@
  <p class="credit">Harita: OpenFreeMap, OpenStreetMap. Rota: Valhalla, TomTom. Arama: Photon, Nominatim. Hava: Open-Meteo.</p>
 </section>
 <section id="rides" class="panel" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
+<section id="bike" class="panel" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
 <section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
 <section id="hzNew" class="panel" aria-label="Tehlike bildir" hidden><header class="head"><h2>Yolda ne var?</h2><button id="hzNewX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hzGrid"></div></section>

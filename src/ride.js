@@ -25,8 +25,6 @@ async function fuelOnRoute(r,a,b){const L=[],seen=new Set();for(let s=a;s<b&&L.l
   const X=P.map(p=>p[0]),Y=P.map(p=>p[1]),j=await nomiFuel('https://nominatim.openstreetmap.org/search?format=geojson&limit=50&bounded=1&accept-language=tr&q=%5Bfuel%5D&viewbox='+[Math.min(...X)-.004,Math.max(...Y)+.004,Math.max(...X)+.004,Math.min(...Y)-.004].map(x=>x.toFixed(4)));
   for(const f of j.features){const c=f.geometry.coordinates,q=project(c,r,0,Infinity),k=c.join();if(q.d<250&&q.at>=a&&q.at<=b&&!seen.has(k)){seen.add(k);L.push({c,n:f.properties.name||'Benzinlik',at:q.at})}}}
  return L.sort((x,y)=>x.at-y.at)}
-const fuelLeft=()=>{const k=+store.get('range');return k>0?k*1000-((+store.get('odo')||0)+(S.log?.m||0)-(+store.get('tankAt')||0)):null};
-const filled=()=>{store.set('tankAt',(+store.get('odo')||0)+Math.round(S.log?.m||0));S.fuelSaid=0;rideBtn();msg('Depo dolu olarak kaydedildi.')};
 async function fuelCheck(n){const l=fuelLeft();if(l==null||S.sim)return;const step=l<2e4?2:l<5e4?1:0;if(step<=(S.fuelSaid||0))return;S.fuelSaid=step;
  let t=l>1000?'Deponda yaklaşık '+fD(l)+' yol kaldı.':'Depon bitmek üzere olabilir.';
  try{const L=(await fuelOnRoute(n.r,n.at,Math.min(n.r.len,n.at+Math.max(l,2e4)))).filter(x=>x.at>n.at+200);t+=L.length?' '+fD(L[0].at-n.at)+' sonra '+L[0].n+' var.':' Rotada yakın benzinlik görünmüyor.'}catch{}

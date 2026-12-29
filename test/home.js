@@ -10,14 +10,14 @@ await p.route('**valhalla1**',r=>{if(r.request().url().includes('trace_'))return
 await p.goto('http://localhost:'+srv.address().port);await p.waitForSelector('#wx b');assert.match(await p.textContent('#wx'),/12°Yan rüzgâra dikkat/);
 const t1=await p.textContent('#tipT');assert(t1);await p.click('#tipNext');assert.notEqual(await p.textContent('#tipT'),t1);
 assert(await p.evaluate(()=>TIPS.length>=60&&TIPS.every(t=>t.length===3&&t.every(Boolean))));
-await p.evaluate(()=>{store.set('chain','1')}); // 1 km
+await p.evaluate(()=>{save('bakim',{zincir:{km:1,ay:0,lk:kmNow(),lt:today()}})}); // 1 km
 await p.click('#q-home');await p.mouse.click(180,200);await p.waitForSelector('#go:enabled');assert.equal(await p.textContent('#destName'),'Ev');assert.equal(await p.evaluate(()=>load('places',{}).home.n),'Ev');
 const n=()=>p.evaluate(async()=>(await map.getSource('r').getData()).features.length);assert.equal(await n(),3);
 await p.evaluate(()=>{store.set('theme','dark');theme()});await p.waitForTimeout(900);assert.equal(await n(),3,'tema sonrası rota');assert.equal(await p.getAttribute('html','data-theme'),'dark');
 await p.click('#go');for(let i=1;i<=10;i++){await c.setGeolocation({longitude:29,latitude:41+i*.001});await p.waitForTimeout(250)}
 await p.waitForSelector('#msg:has-text("ulaştın")');assert.equal(await p.getAttribute('body','data-view'),'home');
-const R=await p.evaluate(()=>load('rides',[]));console.log(R);assert.equal(R.length,1);assert(Math.abs(R[0].m-1112)<120);assert.match(await p.textContent('#ridesBtn'),/Zinciri yağla/);
-await p.click('#ridesBtn');await p.click('text=Yağladım');assert.match(await p.textContent('#ridesBody'),/Zincir yağına/);
+const R=await p.evaluate(()=>load('rides',[]));console.log(R);assert.equal(R.length,1);assert(Math.abs(R[0].m-1112)<120);assert.match(await p.textContent('#bikeBtn'),/Zincir yağlama zamanı/);
+await p.click('#bikeBtn');await p.click('.ride.late >> text=Yapıldı');assert.equal(await p.locator('.ride.late').count(),0);await p.click('#bikeX');await p.click('#ridesBtn');await p.click('button.ride');assert.match(await p.textContent('#ridesBody'),/en az 2 km/);
 assert.equal(await p.evaluate(()=>__est.back()),true);assert(await p.isHidden('#rides'));assert.equal(await p.evaluate(()=>__est.back()),false);
 await p.click('#q-home');await p.waitForSelector('#go:enabled');assert.equal(await p.evaluate(()=>__est.back()),true);assert.equal(await p.getAttribute('body','data-view'),'home');
 await p.click('#grip');assert(await p.isHidden('#more'));await p.click('#gear');await p.click('#clrHist');assert.equal(await p.evaluate(()=>load('rides',[]).length),0);

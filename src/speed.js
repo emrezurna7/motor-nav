@@ -22,7 +22,7 @@ function speedLimit(n,kmh){const r=n.r;
  if(!n.limBusy&&Date.now()-(n.limT||0)>20000&&(!r.lim||(r.limTo<r.len-1&&n.at>r.limTo-4000))){n.limBusy=true;n.limT=Date.now();
   loadLimits(r,n.i).catch(()=>{}).finally(()=>{n.limBusy=false})}
  const s=(r.lim||[]).find(x=>n.at>=x.from&&n.at<x.to),v=n.off?null:s?.v??null,el=$('limit');
- el.hidden=!v;el.textContent=v||'';
+ el.hidden=!v;S.limV=v;el.textContent=v||'';
  const over=!!v&&kmh>v+(+store.get('tol')||5);$('speed').classList.toggle('over',over);
  if(!over){n.over=0;if(v&&kmh<=v)n.warned=null;return}
  n.over=(n.over||0)+1; // tek hatalı GPS ölçümünde uyarma
