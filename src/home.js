@@ -51,11 +51,11 @@ $('ridesBtn').onclick=()=>{const L=load('rides',[]),B=$('ridesBody'),o=+store.ge
  if(!L.length)B.append(el('p',0,'Navigasyonla yaptığın sürüşler burada görünecek.'));show('rides',true)};
 $('ridesX').onclick=()=>show('rides',false);
 // ---- ayarlar
-function openSet(){$('key').value=CFG.key;$('style').value=CFG.style;$('theme').value=store.get('theme');$('chain').value=store.get('chain');$('range').value=store.get('range');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
+function openSet(){$('key').value=store.get('ttkey');$('style').value=CFG.style;$('theme').value=store.get('theme');$('chain').value=store.get('chain');$('range').value=store.get('range');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
 $('gear').onclick=()=>{openSet();$('adv').open=false};$('setT').onclick=()=>{openSet();$('adv').open=true;$('adv').scrollIntoView()};$('setX').onclick=()=>show('set',false);
 $('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('crash').checked&&ph.length<4&&!confirm('Yakının numarası boş. Kaza algılanırsa yalnızca gruba haber gider. Böyle kaydedilsin mi?'))return;
  store.set('sosPhone',ph.length>=4?ph:'');store.set('crash',$('crash').checked?'1':'0');if(N&&ph.length>=4)N.askSms();
- CFG.key=$('key').value.trim();CFG.style=$('style').value;store.set('ttkey',CFG.key);store.set('style',CFG.style);store.set('theme',$('theme').value);
+ {const k=$('key').value.trim();store.set('ttkey',k);CFG.key=k||(ORTAK&&'ortak')}CFG.style=$('style').value;store.set('style',CFG.style);store.set('theme',$('theme').value);
  const ch=+$('chain').value;if(ch>0&&!(+store.get('chain')>0))store.set('chainAt',+store.get('odo')||0);store.set('chain',ch>0?ch:'');const rg=+$('range').value;if(rg>0&&!(+store.get('range')>0))store.set('tankAt',+store.get('odo')||0);store.set('range',rg>0?rg:'');S.fuelSaid=0;
  for(const k in CAPS)store.set('cap_'+k,$('cap_'+k).value);show('set',false);theme();rideBtn();if(S.dest&&!S.nav)plan();else msg('Kaydedildi.',2500)};
 $('clrPlaces').onclick=()=>{store.set('places','');msg('Ev ve iş adresi silindi.')};

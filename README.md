@@ -31,3 +31,6 @@ Test: `FIRESTORE_JAR=/yol/cloud-firestore-emulator.jar node test/hazard.js`
 
 ## 1.2
 Sade sürüş ekranı ve ayarlar, mola noktası, rotayı gruba gönderme, yakıt menzili, yol boyunca hava uyarısı. "Otoyolsuz" ve "Virajlı" tek seçenekte birleşti.
+
+## Ortak canlı trafik (isteğe bağlı)
+`sunucu/worker.js` bir Cloudflare Worker'dır; TomTom anahtarı orada `TOMTOM_KEY` adlı gizli değişkende durur, uygulamada ve depoda bulunmaz. Worker adresi `src/traffic.js` içindeki `ORTAK` değerine sonunda `/r/` ile yazılır. Boşsa her kullanıcı kendi anahtarını girer. Test: `node test/worker.mjs`

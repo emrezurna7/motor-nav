@@ -6,16 +6,16 @@ function motoTime(len,carSec,cat,style){ // metre, saniye
  if(cat==='ROAD_WORK'||cat==='ROAD_CLOSURE'||!(len>0)||!(carSec>0))return carSec;
  const s=STYLE[style]||STYLE.normal,v=len/carSec*3.6;
  return v>=s.cap?carSec:Math.min(carSec,len/(Math.min(s.cap,v+s.extra)/3.6))}
-const TT='https://api.tomtom.com/routing/1/calculateRoute/';
+const TT='https://api.tomtom.com/routing/1/calculateRoute/',ORTAK=''; // ORTAK: sunucu/worker.js adresi, örn. https://est-trafik.ornek.workers.dev/r/ ; boşsa herkes kendi anahtarını girer
 const TTYPE={TURN_RIGHT:10,SHARP_RIGHT:11,BEAR_RIGHT:9,KEEP_RIGHT:23,TURN_LEFT:15,SHARP_LEFT:14,BEAR_LEFT:16,KEEP_LEFT:24,MAKE_UTURN:13,TRY_MAKE_UTURN:13,TAKE_EXIT:20,MOTORWAY_EXIT_RIGHT:20,MOTORWAY_EXIT_LEFT:21,ARRIVE:4,ARRIVE_LEFT:6,ARRIVE_RIGHT:5};
 async function ttFetch(from,to,o){
- const q=new URLSearchParams({key:o.key,traffic:o.traffic,travelMode:'car',routeType:'fastest',instructionsType:'text',language:'tr-TR',computeTravelTimeFor:'all'});
+ const q=new URLSearchParams({...(o.key==='ortak'?{}:{key:o.key}),traffic:o.traffic,travelMode:'car',routeType:'fastest',instructionsType:'text',language:'tr-TR',computeTravelTimeFor:'all'});
  q.append('sectionType','traffic');
  if(o.noToll)q.append('avoid','tollRoads');
  if(o.alts)q.set('maxAlternatives',o.alts);
  if(o.heading!=null)q.set('vehicleHeading',Math.round(o.heading)%360);
  const opt=o.points?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:o.points.map(p=>({latitude:p[1],longitude:p[0]}))})}:{};
- const j=await getJSON(TT+[from,...(o.stops||[]).map(s=>s.c),to].map(p=>p[1]+','+p[0]).join(':')+'/json?'+q,opt);
+ const j=await getJSON((o.key==='ortak'?ORTAK:TT)+[from,...(o.stops||[]).map(s=>s.c),to].map(p=>p[1]+','+p[0]).join(':')+'/json?'+q,opt);
  return j.routes.map(x=>{const r=ttRoute(x,o.style);let k=0;r.stops=(o.stops||[]).map((s,i)=>{k+=x.legs[i].points.length;return{...s,at:r.cum[Math.min(k,r.cum.length)-1]}});return r})}
 function ttRoute(x,style){
  const line=x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),cum=[0];

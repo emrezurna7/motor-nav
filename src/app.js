@@ -6,7 +6,7 @@ const MODES=[
  {id:'hizli',name:'En hızlı',costing:'motorcycle',opt:{use_highways:1,use_trails:0,use_ferry:.1}},
  {id:'viraj',name:'Virajlı',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
-const CFG={key:store.get('ttkey'),style:store.get('style')||'normal'};
+const CFG={key:store.get('ttkey')||(ORTAK&&'ortak'),style:store.get('style')||'normal'};
 if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...n){while(this.firstChild)this.firstChild.remove();this.append(...n)}; // eski WebView
 // Android uygulamasının köprüsü; tarayıcıda yoktur.
@@ -103,7 +103,7 @@ async function plan(){
    L.slice(0,3).forEach((r,i)=>{r.name=i?(i+1)+'. seçenek':'Motora en iyi';S.routes['t'+i]=r});S.mode='t0';cards();draw();fit();
    try{const v=await fetchRoute(CURVY,from,S.dest,null,S.via);v.name='Virajlı';v.via=S.stops.length?null:S.via;v.curvy=curviness(v).deg;if(id!==S.req)return;S.routes.viraj=v;if(S.userMode==='viraj')S.mode='viraj'}catch{}
    if(id!==S.req)return;cards();draw();fit();msg('');return}
-  catch(e){if(id!==S.req)return;err=0;S.noLive=/HTTP 40[13]/.test(e.message)?'TomTom anahtarı kabul edilmedi. Süreler trafiksiz.':'Canlı trafik alınamadı. Süreler trafiksiz.'}}
+  catch(e){if(id!==S.req)return;err=0;S.noLive=CFG.key!=='ortak'&&/HTTP 40[13]/.test(e.message)?'TomTom anahtarı kabul edilmedi. Süreler trafiksiz.':'Canlı trafik alınamadı. Süreler trafiksiz.'}}
  else S.noLive='';
  if(!MODES.some(m=>m.id===S.mode))S.mode='ara';
  for(const m of MODES){ // ücretsiz sunucuyu yormamak için sırayla
@@ -186,7 +186,7 @@ function onFix(p,speed,heading,acc){
  else if(d<=far&&d>near&&!sd){n.said[k]='far';say(fD(d).replace(' km',' kilometre').replace(' m',' metre')+' sonra. '+(m.verbal_transition_alert_instruction||m.instruction))}
  const jam=(r.jams||[]).find(s=>s.from>n.at&&s.from-n.at<Math.max(300,speed*15)&&s.to-s.from>100&&!s.said);
  if(jam&&d>near+80){jam.said=true;const t=fD(jam.from-n.at)+' sonra trafik sıkışık, yavaşla.';msg(t);if(!speaking())say(t)}
- if(CFG.key&&!S.stops.length&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
+ if(CFG.key&&!S.stops.length&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>(CFG.key==='ortak'?3e5:18e4))refresh(p,moving?heading:null);
  const sec=remain(r,n.at),e=$('eta'),s=document.createElement('small');s.textContent=fT(sec)+', '+fD(left);
  e.replaceChildren(new Date(Date.now()+sec*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),s)}
 async function reroute(p,heading,why){const n=S.nav;if(n.busy||Date.now()-n.last<10000)return;n.busy=true;n.last=Date.now();msg(why||(navigator.onLine?'Rotadan çıktın, yenisi hesaplanıyor…':'İnternet yok, yeni rota alınamıyor. Mavi çizgiye dön.'),0);
