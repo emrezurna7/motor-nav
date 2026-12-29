@@ -10,3 +10,7 @@ Motosiklet için web navigasyonu: araç arası geçişe göre süre ve rota, mot
 Süreler tahmindir. Yoldaki tabela ve trafik kuralları esastır.
 
 Servisler: OpenFreeMap, OpenStreetMap, Valhalla, Photon, Nominatim, TomTom, PeerJS.
+
+## Android uygulaması
+
+`android/` aynı sayfayı APK içine koyar; GPS, Türkçe seslendirme, interkom yönlendirmesi ve ekran kapalıyken çalışma telefonun kendi sisteminden gelir. Derleme (Android SDK 34 ve Gradle 8.9+ gerekir): `npm run build && cd android && gradle assembleRelease`. İmza için `EST_KEYSTORE` ve `EST_PASS` ortam değişkenleri verilir; imza anahtarı depoya konmaz.

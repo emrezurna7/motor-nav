@@ -1,0 +1,235 @@
+package com.estnavi.app;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.*;
+import android.content.pm.PackageManager;
+import android.location.*;
+import android.media.*;
+import android.net.Uri;
+import android.os.*;
+import android.speech.tts.*;
+import android.view.WindowManager;
+import android.webkit.*;
+import java.io.*;
+import java.util.*;
+
+public class MainActivity extends Activity implements LocationListener {
+    // Sayfa APK'nın içinden okunur; adres web sürümüyle aynı olduğu için davet bağlantısı da doğru çıkar.
+    static final String HOST = "emrezurna7.github.io", BASE = "/motor-nav/", HOME = "https://" + HOST + BASE;
+    private static final int LOC = 1, MIC = 2;
+    private WebView web;
+    private TextToSpeech tts;
+    private boolean ttsOk, nav, talk, visible, locOn, wantLoc;
+    private AudioManager audio;
+    private AudioFocusRequest focus;
+    private PermissionRequest micReq;
+    private LocationManager lm;
+    private long lastGps;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final AudioDeviceCallback devices = new AudioDeviceCallback() {
+        @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { if (talk) route(); }
+        @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { if (talk) route(); }
+    };
+
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        audio = getSystemService(AudioManager.class);
+        lm = getSystemService(LocationManager.class);
+        audio.registerAudioDeviceCallback(devices, ui);
+        tts = new TextToSpeech(this, st -> ui.post(() -> initTts(st)));
+        web = new WebView(this);
+        web.setBackgroundColor(0xff14171a);
+        setContentView(web);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(100);
+        web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.addJavascriptInterface(new Bridge(), "EstNative");
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest r) { ui.post(() -> askMic(r)); }
+        });
+        web.setWebViewClient(new WebViewClient() {
+            @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return asset(r.getUrl()); }
+            @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost()) && "https".equals(u.getScheme())) return false;
+                if ("https".equals(u.getScheme())) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException ignored) {}
+                return true;
+            }
+            @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { setActive(false, false); recreate(); return true; }
+        });
+        web.loadUrl(HOME);
+    }
+
+    private WebResourceResponse asset(Uri u) {
+        if (!HOST.equals(u.getHost())) return null;
+        String p = u.getPath() == null ? "" : u.getPath();
+        String f = p.startsWith(BASE) ? p.substring(BASE.length()) : "?";
+        if (f.isEmpty()) f = "index.html";
+        try {
+            if (f.contains("/") || f.contains("?")) throw new FileNotFoundException();
+            String m = f.endsWith(".html") ? "text/html" : f.endsWith(".png") ? "image/png" : "application/manifest+json";
+            return new WebResourceResponse(m, f.endsWith(".png") ? null : "utf-8", getAssets().open(f));
+        } catch (IOException e) {
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", null, new ByteArrayInputStream(new byte[0]));
+        }
+    }
+
+    private void js(String code) { if (web != null) web.evaluateJavascript("window.__est&&__est." + code, null); }
+    private boolean has(String p) { return checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+
+    // ---- izinler
+    private void askMic(PermissionRequest r) {
+        boolean ours = HOST.equals(r.getOrigin().getHost()) && r.getResources().length == 1 && PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r.getResources()[0]);
+        if (!ours) { r.deny(); return; }
+        if (has(Manifest.permission.RECORD_AUDIO)) { r.grant(r.getResources()); return; }
+        if (micReq != null) micReq.deny();
+        micReq = r;
+        List<String> p = new ArrayList<>(); p.add(Manifest.permission.RECORD_AUDIO);
+        if (Build.VERSION.SDK_INT >= 31) p.add(Manifest.permission.BLUETOOTH_CONNECT);
+        if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS);
+        requestPermissions(p.toArray(new String[0]), MIC);
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
+        if (code == MIC && micReq != null) {
+            if (has(Manifest.permission.RECORD_AUDIO)) micReq.grant(micReq.getResources()); else micReq.deny();
+            micReq = null;
+        }
+        if (code == LOC) { if (canLocate()) startLoc(); else js("err(1)"); }
+    }
+
+    // ---- konum
+    private boolean canLocate() { return has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION); }
+
+    @SuppressWarnings("MissingPermission")
+    private void startLoc() {
+        if (locOn || !canLocate()) return;
+        boolean any = false;
+        List<String> all = lm.getAllProviders();
+        for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+            if (!all.contains(p)) continue;
+            try {
+                Location l = lm.getLastKnownLocation(p);
+                if (l != null && System.currentTimeMillis() - l.getTime() < 60000) onLocationChanged(l);
+                lm.requestLocationUpdates(p, 1000, 0, this, Looper.getMainLooper());
+                any |= lm.isProviderEnabled(p);
+                locOn = true;
+            } catch (SecurityException ignored) {}
+        }
+        if (!any) js("msg('Telefonun konumu kapalı. Ayarlardan aç.')");
+    }
+
+    private void stopLoc() { lm.removeUpdates(this); locOn = false; }
+
+    @Override public void onLocationChanged(Location l) {
+        boolean gps = LocationManager.GPS_PROVIDER.equals(l.getProvider());
+        if (gps) lastGps = SystemClock.elapsedRealtime();
+        else if (lastGps > 0 && SystemClock.elapsedRealtime() - lastGps < 10000) return; // GPS varken baz istasyonu konumunu kullanma
+        else if (nav && l.getAccuracy() > 60) return;
+        js(String.format(Locale.US, "fix(%f,%f,%f,%s,%f)", l.getLatitude(), l.getLongitude(), l.getSpeed(),
+            l.hasBearing() ? String.format(Locale.US, "%f", l.getBearing()) : "null", l.getAccuracy()));
+    }
+    @Override public void onProviderEnabled(String p) {}
+    @Override public void onProviderDisabled(String p) { if (LocationManager.GPS_PROVIDER.equals(p)) js("msg('Telefonun konumu kapalı. Ayarlardan aç.')"); }
+    @Override public void onStatusChanged(String p, int s, Bundle b) {}
+
+    // ---- ses
+    private void initTts(int st) {
+        if (st != TextToSpeech.SUCCESS || tts == null) return;
+        int r = tts.setLanguage(new Locale("tr", "TR"));
+        ttsOk = r >= TextToSpeech.LANG_AVAILABLE;
+        if (!ttsOk) return;
+        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+            @Override public void onStart(String id) { ui.post(() -> js("tts(true)")); }
+            @Override public void onDone(String id) { ui.post(() -> spoken(id)); }
+            @Override public void onError(String id) { ui.post(() -> spoken(id)); }
+            @Override public void onStop(String id, boolean x) { ui.post(() -> spoken(id)); }
+        });
+    }
+    private int uid;
+    private void spoken(String id) { if (!id.equals("u" + uid)) return; js("tts(false)"); if (focus != null) { audio.abandonAudioFocusRequest(focus); focus = null; } }
+
+    private void speak(String t) {
+        if (!ttsOk) { js("msg('Türkçe ses paketi yok. Ayarlar > Metin okuma bölümünden indir.')"); return; }
+        AudioAttributes a = new AudioAttributes.Builder().setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .setUsage(talk ? AudioAttributes.USAGE_VOICE_COMMUNICATION : AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE).build();
+        tts.setAudioAttributes(a);
+        if (!talk && focus == null) { // müziği kıs
+            focus = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).setAudioAttributes(a).build();
+            audio.requestAudioFocus(focus);
+        }
+        String id = "u" + (++uid);
+        if (tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, id) != TextToSpeech.SUCCESS) spoken(id);
+    }
+
+    /** Konuşurken sesi interkoma ver; yoksa kulaklığa, o da yoksa hoparlöre. */
+    @SuppressWarnings("deprecation")
+    private void route() {
+        audio.setMode(AudioManager.MODE_IN_COMMUNICATION);
+        if (Build.VERSION.SDK_INT >= 31) {
+            int[] want = {AudioDeviceInfo.TYPE_BLE_HEADSET, AudioDeviceInfo.TYPE_BLUETOOTH_SCO, AudioDeviceInfo.TYPE_WIRED_HEADSET, AudioDeviceInfo.TYPE_USB_HEADSET, AudioDeviceInfo.TYPE_WIRED_HEADPHONES, AudioDeviceInfo.TYPE_BUILTIN_SPEAKER};
+            for (int w : want) for (AudioDeviceInfo d : audio.getAvailableCommunicationDevices())
+                if (d.getType() == w) { AudioDeviceInfo c = audio.getCommunicationDevice(); if (c == null || c.getId() != d.getId()) audio.setCommunicationDevice(d); return; }
+        } else {
+            boolean bt = false, wired = false;
+            for (AudioDeviceInfo d : audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                bt |= d.getType() == AudioDeviceInfo.TYPE_BLUETOOTH_SCO;
+                wired |= d.getType() == AudioDeviceInfo.TYPE_WIRED_HEADSET || d.getType() == AudioDeviceInfo.TYPE_WIRED_HEADPHONES;
+            }
+            if (bt) { audio.startBluetoothSco(); audio.setBluetoothScoOn(true); }
+            audio.setSpeakerphoneOn(!bt && !wired);
+        }
+    }
+    @SuppressWarnings("deprecation")
+    private void unroute() {
+        if (Build.VERSION.SDK_INT >= 31) audio.clearCommunicationDevice();
+        else { audio.setBluetoothScoOn(false); audio.stopBluetoothSco(); audio.setSpeakerphoneOn(false); }
+        audio.setMode(AudioManager.MODE_NORMAL);
+    }
+
+    // ---- arka plan
+    private void setActive(boolean n, boolean t) {
+        boolean was = talk; nav = n; talk = t;
+        if (n) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (t && !was) route(); else if (!t && was) unroute();
+        syncService();
+        if (!nav && !visible) stopLoc();
+    }
+
+    private void syncService() {
+        boolean n = nav && canLocate(), t = talk && has(Manifest.permission.RECORD_AUDIO);
+        if (!n && !t) { stopService(new Intent(this, RideService.class)); return; }
+        // Android arka plandayken mikrofon/konum türünü değiştirmeye izin vermez; onStart'ta eşitlenir.
+        if (!visible) return;
+        if (RideService.running != null) { RideService.running.apply(n, t); return; }
+        try { startForegroundService(new Intent(this, RideService.class).putExtra("nav", n).putExtra("talk", t)); }
+        catch (RuntimeException e) { android.util.Log.w("EST", "servis", e); }
+    }
+
+    @Override protected void onStart() { super.onStart(); visible = true; if (nav || talk) syncService(); if (wantLoc) startLoc(); }
+    @Override protected void onStop() { visible = false; if (!nav) stopLoc(); super.onStop(); }
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() { moveTaskToBack(true); }
+    @Override protected void onDestroy() {
+        stopLoc(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
+        stopService(new Intent(this, RideService.class));
+        tts.shutdown(); tts = null; WebView w = web; web = null; w.destroy(); super.onDestroy();
+    }
+
+    /** Yalnızca APK içindeki sayfa yüklendiği için bu köprüye başka site erişemez. */
+    private class Bridge {
+        @JavascriptInterface public void speak(String t) { ui.post(() -> MainActivity.this.speak(t)); }
+        @JavascriptInterface public void stopSpeak() { ui.post(() -> { if (tts != null) tts.stop(); spoken("u" + uid); }); }
+        @JavascriptInterface public void setActive(boolean n, boolean t) { ui.post(() -> MainActivity.this.setActive(n, t)); }
+        @JavascriptInterface public void startLocation() { ui.post(() -> {
+            wantLoc = true;
+            if (canLocate()) { startLoc(); return; }
+            List<String> p = new ArrayList<>(Arrays.asList(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION));
+            if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS);
+            requestPermissions(p.toArray(new String[0]), LOC);
+        }); }
+        @JavascriptInterface public void share(String t) { ui.post(() ->
+            startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Davet gönder"))); }
+    }
+}

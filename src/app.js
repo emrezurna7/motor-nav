@@ -7,6 +7,9 @@ const MODES=[
  {id:'otoyolsuz',name:'Otoyolsuz',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const CFG={key:store.get('ttkey'),style:store.get('style')||'normal'};
+// Android uygulamasının köprüsü; tarayıcıda yoktur.
+const N=window.EstNative||null;
+window.__est={fix:(lat,lon,speed,heading,accuracy)=>onPos({latitude:lat,longitude:lon,speed,heading,accuracy}),err:c=>onPosErr(c),tts:on=>duck(on),msg:t=>msg(t,9000)};
 const $=id=>document.getElementById(id), show=(id,v)=>{$(id).hidden=!v};
 const S={pos:null,manual:null,dest:null,routes:{},mode:'ara',nav:null,picking:false,mute:false,req:0,watch:null,wake:null,sim:null};
 
@@ -112,18 +115,21 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
  map.fitBounds(b,{padding:{top:110,left:40,right:40,bottom:$('plan').offsetHeight+30},bearing:0,pitch:0})}
 
 // ---- konum
-function startWatch(){if(!navigator.geolocation||S.watch!=null)return;
- S.watch=navigator.geolocation.watchPosition(p=>{if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos,c=p.coords;S.pos=[c.longitude,c.latitude];
-   onFix(S.pos,c.speed||0,c.heading,c.accuracy);
-   if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}},
-  e=>{if(e.code===1){navigator.geolocation.clearWatch(S.watch);S.watch=null}
-   msg(e.code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
+function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];
+ onFix(S.pos,c.speed||0,c.heading,c.accuracy);
+ if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}}
+function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
+function startWatch(){if(N){N.startLocation();return}
+ if(!navigator.geolocation||S.watch!=null)return;
+ S.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords),e=>{if(e.code===1){navigator.geolocation.clearWatch(S.watch);S.watch=null}onPosErr(e.code)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 $('locate').onclick=()=>{if(S.nav){S.nav.follow=true;return}if(S.pos){S.manual=null;startFlag.remove();map.flyTo({center:S.pos,zoom:16});if(S.dest)plan()}else startWatch()};
 map.on('dragstart',()=>{if(S.nav)S.nav.follow=false});
 
 // ---- sürüş
-function say(t){if(S.mute||!t||!window.speechSynthesis)return;speechSynthesis.cancel();duck(false);const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.onstart=()=>duck(true);u.onend=u.onerror=()=>duck(false);speechSynthesis.speak(u)}
-async function wake(){try{S.wake=await navigator.wakeLock?.request('screen')}catch{}}
+const speaking=()=>N?!!duck.on:!!window.speechSynthesis?.speaking;
+function hush(){N?N.stopSpeak():window.speechSynthesis?.cancel();duck(false)}
+function say(t){if(S.mute||!t)return;if(N){N.speak(t);return}if(!window.speechSynthesis)return;hush();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.onstart=()=>duck(true);u.onend=u.onerror=()=>duck(false);speechSynthesis.speak(u)}
+async function wake(){if(N){N.setActive(!!S.nav,T.on);return}try{S.wake=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if((S.nav||T.on)&&!document.hidden)wake()});
 const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:false,last:0,hd:null});
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
@@ -138,8 +144,8 @@ function begin(sim){const r=S.routes[S.mode];if(!r)return;
  else onFix(S.pos,0,null,5)}
 $('demo').onclick=()=>begin(true);$('go').onclick=()=>begin(false);
 $('stop').onclick=()=>end();
-$('mute').onclick=()=>{S.mute=!S.mute;$('mute').textContent=S.mute?'Ses kapalı':'Ses açık';if(S.mute){window.speechSynthesis?.cancel();duck(false)}};
-function end(){clearInterval(S.sim);S.sim=null;S.nav=null;if(!T.on){S.wake?.release?.();S.wake=null}$('limit').hidden=true;$('speed').classList.remove('over');window.speechSynthesis?.cancel();document.body.classList.remove('navving');
+$('mute').onclick=()=>{S.mute=!S.mute;$('mute').textContent=S.mute?'Ses kapalı':'Ses açık';if(S.mute)hush()};
+function end(){clearInterval(S.sim);S.sim=null;S.nav=null;if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
  show('turn',false);show('nav',false);show('search',true);show('plan',true);msg('');
  if(S.manual)startFlag.setLngLat(S.manual).addTo(map);
  if(S.pos)me.setLngLat(S.pos).addTo(map);else me.remove();sheet();draw();fit()}
@@ -162,7 +168,7 @@ function onFix(p,speed,heading,acc){
  if(d<=near&&sd!=='near'){n.said[k]='near';say(m.verbal_pre_transition_instruction||m.instruction)}
  else if(d<=far&&d>near&&!sd){n.said[k]='far';say(fD(d).replace(' km',' kilometre').replace(' m',' metre')+' sonra. '+(m.verbal_transition_alert_instruction||m.instruction))}
  const jam=(r.jams||[]).find(s=>s.from>n.at&&s.from-n.at<Math.max(300,speed*15)&&s.to-s.from>100&&!s.said);
- if(jam&&d>near+80){jam.said=true;const t=fD(jam.from-n.at)+' sonra trafik sıkışık, yavaşla.';msg(t);if(!window.speechSynthesis?.speaking)say(t)}
+ if(jam&&d>near+80){jam.said=true;const t=fD(jam.from-n.at)+' sonra trafik sıkışık, yavaşla.';msg(t);if(!speaking())say(t)}
  if(CFG.key&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
  const sec=remain(r,n.at),e=$('eta'),s=document.createElement('small');s.textContent=fT(sec)+', '+fD(left);
  e.replaceChildren(new Date(Date.now()+sec*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),s)}

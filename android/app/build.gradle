@@ -1,0 +1,22 @@
+plugins { id 'com.android.application' version '8.7.3' }
+// Web uygulaması (index.html) APK'nın içine konur
+def web = layout.buildDirectory.dir('web')
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from('../..') { include 'index.html', 'manifest.webmanifest', 'icon-*.png' }
+    into web
+}
+android {
+    namespace 'com.estnavi.app'
+    compileSdk 34
+    defaultConfig { applicationId 'com.estnavi.app'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    sourceSets.main.assets.srcDir web
+    compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+    // İmza anahtarı depoda durmaz: EST_KEYSTORE ve EST_PASS ortam değişkenleri
+    signingConfigs { release {
+        if (System.getenv('EST_KEYSTORE')) {
+            storeFile file(System.getenv('EST_KEYSTORE')); storePassword System.getenv('EST_PASS')
+            keyAlias 'estnavi'; keyPassword System.getenv('EST_PASS')
+        } } }
+    buildTypes { release { minifyEnabled false; if (System.getenv('EST_KEYSTORE')) signingConfig signingConfigs.release } }
+}
+tasks.named('preBuild') { dependsOn copyWeb }

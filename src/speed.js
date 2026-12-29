@@ -26,4 +26,4 @@ function speedLimit(n,kmh){const r=n.r;
  const over=!!v&&kmh>v+(+store.get('tol')||5);$('speed').classList.toggle('over',over);
  if(!over){n.over=0;if(v&&kmh<=v)n.warned=null;return}
  n.over=(n.over||0)+1; // tek hatalı GPS ölçümünde uyarma
- if(n.over>=2&&(n.warned?.v!==v||Date.now()-n.warned.t>30000)&&!window.speechSynthesis?.speaking){n.warned={v,t:Date.now()};navigator.vibrate?.([200,100,200]);say('Hız sınırı '+v+'. Yavaşla.')}}
+ if(n.over>=2&&(n.warned?.v!==v||Date.now()-n.warned.t>30000)&&!speaking()){n.warned={v,t:Date.now()};navigator.vibrate?.([200,100,200]);say('Hız sınırı '+v+'. Yavaşla.')}}
