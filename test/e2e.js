@@ -11,7 +11,7 @@ const O=process.env.OUT||'/tmp',L=[[29,41],[29,41.004],[29.005,41.004],[29.005,4
  await p.route('**valhalla1**',r=>{if(r.request().url().includes('trace_'))return r.fulfill({headers:cors,json:{edges:[{length:.445,speed_limit:30,road_class:'primary',traversability:'both'},{length:.865,speed_limit:120,road_class:'motorway'}]}});const q=JSON.parse(new URL(r.request().url()).searchParams.get('json'));reqs.push(q);const s=q.locations[0],l=[[s.lon,s.lat],...L.slice(1)];
   r.fulfill({headers:cors,json:{trip:{summary:{time:240},legs:[{shape:enc(l),maneuvers:[{type:1,instruction:'Kuzeye git.',begin_shape_index:0},{type:10,instruction:'Moda Caddesi yönüne sağa dön.',begin_shape_index:1},{type:15,instruction:'Sola dön.',begin_shape_index:2},{type:4,instruction:'Hedefine ulaştın.',begin_shape_index:3}]}]}}})});
  await p.goto('http://localhost:'+srv.address().port);
- await p.fill('#q','kadıköy');await p.click('#search button');await p.click('#results button');
+ await p.fill('#q','kadıköy');await p.press('#q','Enter');await p.click('#results button');
  await p.waitForSelector('#go:enabled');assert.equal(reqs.length,3);assert.equal(reqs[0].costing,'motor_scooter');
  await p.waitForTimeout(1500);await p.screenshot({path:O+'/plan.png'});
  await p.click('#go');await p.waitForTimeout(1200);assert.match(await p.textContent('#road'),/sağa/);
@@ -34,7 +34,7 @@ const O=process.env.OUT||'/tmp',L=[[29,41],[29,41.004],[29.005,41.004],[29.005,4
  await p.route('**api.tomtom.com/**',r=>{const q=r.request(),u=new URL(q.url());if(q.method()==='OPTIONS')return r.fulfill({headers:{...cors,'access-control-allow-headers':'*'}});
   if(q.method()==='POST')posts++;const jam=q.method()==='POST'||u.searchParams.get('traffic')==='false';
   r.fulfill({headers:cors,json:{routes:[jam?tt(A,600,[{sectionType:'TRAFFIC',simpleCategory:'JAM',startPointIndex:0,endPointIndex:2,effectiveSpeedInKmh:6,delayInSeconds:400}]):tt(B,480,[])]}})});
- await p.click('#setT');await p.fill('#key','test');await p.click('#save');await p.waitForSelector('#go:enabled');await p.waitForSelector('#cards :text("Motora en iyi")');
+ await p.click('#gear');await p.fill('#key','test');await p.click('#save');await p.waitForSelector('#go:enabled');await p.waitForSelector('#cards :text("Motora en iyi")');
  const card=await p.textContent('#cards button');console.log(card);assert.match(card,/arabayla 10 dk/);assert.equal(posts,2);assert.equal(await p.locator('#cards button').count(),2);
  await p.waitForTimeout(1200);await p.screenshot({path:O+'/traffic.png'});await p.click('#go');await p.waitForTimeout(800);console.log(await p.textContent('#eta'));
  assert.deepEqual(errs,[]);console.log('OK');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

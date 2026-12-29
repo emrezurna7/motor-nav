@@ -6,8 +6,8 @@ const PRE='motornav1-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',myName=()=>($('nick
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>ABC[x%ABC.length]).join('');
 function talkUI(t){const c=T.calls.size;$('talkState').textContent=t||(!T.on?'':c?'Bağlı: '+[...T.calls.values()].map(x=>x.name).join(', '):'Arkadaşların bekleniyor');
  show('talkOff',!T.on);show('talkOn',T.on);$('code').textContent=T.code||'';
- $('talkBtn').textContent=T.on?'Grup '+(c+1):'Grup';$('talkBtn').classList.toggle('live',c>0);
- $('micBtn').textContent=$('micNav').textContent=T.muted?'Mikrofon kapalı':'Mikrofon açık';show('micNav',T.on);sheet()}
+ ico($('talkBtn'),'group',T.on?'Grup '+(c+1):'Grup');$('talkBtn').classList.toggle('live',c>0);
+ for(const b of[$('micBtn'),$('micNav')])ico(b,T.muted?'micoff':'mic',T.muted?'Mikrofon kapalı':'Mikrofon açık');show('micNav',T.on);sheet()}
 const audioOpt=()=>({echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(store.get('mic')?{deviceId:{ideal:store.get('mic')}}:{})});
 async function mics(){const s=$('micSel'),cur=store.get('mic');const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId&&x.deviceId!=='default');
  s.replaceChildren(new Option('Telefonun seçtiği',''),...d.map((x,i)=>new Option(x.label||'Mikrofon '+(i+1),x.deviceId)));s.value=d.some(x=>x.deviceId===cur)?cur:''}

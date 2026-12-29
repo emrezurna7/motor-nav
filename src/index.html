@@ -1,19 +1,55 @@
 <!DOCTYPE html>
-<html lang="tr"><head><meta charset="utf-8">
+<html lang="tr" data-theme="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14171a"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b4da2"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EST Navi"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <title>EST Navi</title><style>/*LIBCSS*/</style><style>/*CSS*/</style></head>
-<body>
+<body data-view="home">
+<svg hidden><defs>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-work" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></symbol>
+<symbol id="i-fuel" viewBox="0 0 24 24"><path d="M5 20V5h9v15M3 20h13M8 9h3M14 11h3v6a1.8 1.8 0 003.600 0V9l-3-3"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></symbol>
+<symbol id="i-micoff" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3M4 4l16 16"/></symbol>
+<symbol id="i-vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9a4 4 0 010 6M19 6.500a8 8 0 010 11"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.500 9.500l5 5M21.500 9.500l-5 5"/></symbol>
+<symbol id="i-group" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20a6.500 6.500 0 0113 0M15.500 4.800a3.500 3.500 0 010 6.400M18 14.200a6.500 6.500 0 013.500 5.800"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 7v5l3.500 2"/></symbol>
+<symbol id="i-loc" viewBox="0 0 24 24"><path d="M12 3l8 18-8-4-8 4z"/></symbol>
+</defs></svg>
 <div id="map"></div>
-<form id="search"><input id="q" type="search" placeholder="Nereye gidiyorsun?" aria-label="Varış yeri" autocomplete="off" enterkeyhint="search"><button>Ara</button></form>
+<form id="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Nereye gidiyorsun?" aria-label="Varış yeri" autocomplete="off" enterkeyhint="search"><button class="sr">Ara</button><button type="button" id="gear" class="ic" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button></form>
 <ul id="results" hidden></ul>
-<section id="turn" hidden><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></section>
+<section id="turn" hidden><div class="now"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></div><div id="then" hidden></div></section>
 <div id="msg" role="status" hidden></div>
-<button id="locate" aria-label="Konumuma git"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z" fill="currentColor"/></svg></button>
-<button id="talkBtn">Grup</button>
-<section id="talk" aria-label="Grup sohbeti" hidden>
- <div class="head"><h2>Grup sohbeti</h2><button id="talkX">Kapat</button></div>
+<div id="fabs"><button id="talkBtn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
+<section id="home" class="sheet">
+ <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true"></button>
+ <div id="quick"></div>
+ <div id="more">
+  <div id="wx" hidden></div>
+  <article id="tip"><header><span id="tipCat"></span><button id="tipNext">Başka bilgi</button></header><h2 id="tipT"></h2><p id="tipP"></p></article>
+  <div id="recent" hidden></div>
+  <button id="ridesBtn" hidden></button>
+ </div>
+</section>
+<section id="plan" class="sheet" hidden>
+ <header class="head"><h2 id="destName"></h2><button id="planX" class="ic" aria-label="Rotayı kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
+ <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
+ <div id="cards" role="group" aria-label="Rota tipi"></div>
+ <label id="tollL" class="sw"><span>Ücretli yoldan kaçın</span><input type="checkbox" id="toll" checked></label>
+ <button id="setT"></button>
+ <div class="row"><button id="demo">Önizle</button><button id="go" class="main">Başla</button></div>
+</section>
+<section id="nav" class="sheet" hidden>
+ <div class="dash"><div id="speed"><b>0</b><span>km/sa</span></div><div id="limit" aria-label="Hız sınırı" hidden></div><div id="eta"></div><button id="stop" class="ic" aria-label="Sürüşü bitir"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="row"><button id="micNav" hidden></button><button id="mute"></button></div>
+</section>
+<section id="talk" class="panel" aria-label="Grup sohbeti" hidden>
+ <header class="head"><h2>Grup sohbeti</h2><button id="talkX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
  <div id="talkState" role="status"></div>
  <div id="talkOff"><label>Adın<input id="nick" maxlength="20" autocomplete="nickname"></label>
   <button id="mk" class="main">Grup kur</button>
@@ -23,17 +59,23 @@
   <label>Mikrofon<select id="micSel"></select></label>
   <div class="row"><button id="micBtn"></button><button id="leave">Gruptan çık</button></div></div>
 </section>
-<section id="plan" hidden>
- <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
- <div id="cards" role="group" aria-label="Rota tipi"></div>
- <label id="tollL"><input type="checkbox" id="toll" checked> Ücretli yoldan kaçın</label>
- <details id="set"><summary id="setT"></summary>
-  <label>TomTom API anahtarı<input id="key" type="password" autocomplete="off" placeholder="developer.tomtom.com"></label>
-  <label>Araç arası geçiş<select id="style"><option value="normal">Normal, en çok 35 km/sa</option><option value="sakin">Sakin, en çok 25 km/sa</option></select></label>
-  <fieldset><legend>Motosiklet hız tavanı (km/sa)</legend><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></fieldset>
-  <button id="save">Kaydet</button></details>
- <div class="row"><button id="demo">Önizle</button><button id="go" class="main">Başla</button></div>
+<section id="set" class="panel" aria-label="Ayarlar" hidden>
+ <header class="head"><h2>Ayarlar</h2><button id="setX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
+ <h3>Araç arası hesabı</h3>
+ <label>TomTom API anahtarı<input id="key" type="password" autocomplete="off" placeholder="developer.tomtom.com"></label>
+ <label>Geçiş hızı<select id="style"><option value="normal">Normal, en çok 35 km/sa</option><option value="sakin">Sakin, en çok 25 km/sa</option></select></label>
+ <h3>Motosiklet hız tavanı (km/sa)</h3>
+ <div class="four"><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></div>
+ <h3>Görünüm</h3>
+ <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
+ <h3>Bakım hatırlatma</h3>
+ <label>Zincir yağlama aralığı (km)<input id="chain" type="number" inputmode="numeric" placeholder="Kapalı"></label>
+ <h3>Kayıtlar</h3>
+ <p>Yalnızca bu telefonda durur.</p>
+ <div class="row"><button id="clrPlaces">Ev ve işi sil</button><button id="clrHist">Geçmişi sil</button></div>
+ <button id="save" class="main">Kaydet</button>
+ <p class="credit">Harita: OpenFreeMap, OpenStreetMap. Rota: Valhalla, TomTom. Arama: Photon, Nominatim. Hava: Open-Meteo.</p>
 </section>
-<section id="nav" hidden><div id="limit" aria-label="Hız sınırı" hidden></div><div id="speed"><b>0</b><span>km/sa</span></div><div id="eta"></div><button id="micNav" hidden></button><button id="mute">Ses açık</button><button id="stop">Bitir</button></section>
+<section id="rides" class="panel" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
 <script>/*LIBJS*/</script><script>/*JS*/</script>
 </body></html>

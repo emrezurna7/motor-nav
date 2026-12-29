@@ -2,6 +2,7 @@
 const fs=require('fs'),p=require('path'),r=f=>fs.readFileSync(p.join(__dirname,f),'utf8');
 const m='node_modules/maplibre-gl/dist/maplibre-gl';
 const js=s=>s.replace(/<\/script/gi,'<\\/script').replace(/\/\/# sourceMappingURL.*/g,'');
+const font=(n,u)=>`@font-face{font-family:"Overpass Variable";font-weight:100 900;font-display:swap;src:url(data:font/woff2;base64,${fs.readFileSync(p.join(__dirname,'node_modules/@fontsource-variable/overpass/files/overpass-'+n+'-wght-normal.woff2')).toString('base64')}) format('woff2');unicode-range:${u}}\n`;
 let h=r('src/index.html');
-for(const [k,v] of [['/*LIBCSS*/',r(m+'.css')],['/*CSS*/',r('src/app.css')],['/*LIBJS*/',js(r(m+'.js')+'\n;'+r('node_modules/peerjs/dist/peerjs.min.js'))],['/*JS*/',js(r('src/traffic.js')+r('src/app.js').replace("'use strict';",'')+r('src/speed.js')+r('src/talk.js'))]]) h=h.replace(k,()=>v);
+for(const [k,v] of [['/*LIBCSS*/',r(m+'.css')],['/*CSS*/',font('latin-ext','U+0100-02BA,U+1E00-1E9F,U+20A0-20C0')+font('latin','U+0000-00FF,U+0131,U+2000-206F,U+2212')+r('src/app.css')],['/*LIBJS*/',js(r(m+'.js')+'\n;'+r('node_modules/peerjs/dist/peerjs.min.js'))],['/*JS*/',js(r('src/traffic.js')+r('src/app.js').replace("'use strict';",'')+r('src/speed.js')+r('src/talk.js')+r('src/tips.js')+r('src/home.js')+'\nstartWatch();')]]) h=h.replace(k,()=>v);
 fs.writeFileSync(p.join(__dirname,'index.html'),h);

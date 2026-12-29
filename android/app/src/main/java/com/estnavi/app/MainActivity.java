@@ -210,7 +210,9 @@ public class MainActivity extends Activity implements LocationListener {
 
     @Override protected void onStart() { super.onStart(); visible = true; if (nav || talk) syncService(); if (wantLoc) startLoc(); }
     @Override protected void onStop() { visible = false; if (!nav) stopLoc(); super.onStop(); }
-    @SuppressWarnings("deprecation") @Override public void onBackPressed() { moveTaskToBack(true); }
+    @SuppressWarnings("deprecation") @Override public void onBackPressed() {
+        web.evaluateJavascript("!!(window.__est&&__est.back&&__est.back())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
+    }
     @Override protected void onDestroy() {
         stopLoc(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
         stopService(new Intent(this, RideService.class));

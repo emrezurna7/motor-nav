@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs');con
 const b=await chromium.launch();const c=await b.newContext({viewport:{width:390,height:844},permissions:['geolocation'],geolocation:{longitude:29.0253,latitude:40.9903}});
 const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));p.on('requestfailed',r=>console.log('FAIL',r.url().slice(0,90),r.failure().errorText));p.on('response',r=>r.status()>=400&&console.log(r.status(),r.url().slice(0,90)));
 try{await p.goto('http://localhost:'+srv.address().port);await p.waitForTimeout(3000);
-await p.fill('#q','Taksim Meydanı');await p.click('#search button');
+await p.fill('#q','Taksim Meydanı');await p.press('#q','Enter');
 const ok=await p.waitForSelector('#results button',{timeout:12000}).then(()=>1,()=>0);
 if(ok){console.log(await p.locator('#results button').allTextContents());await p.click('#results button')}else{console.log('ARAMA YOK');await p.evaluate(()=>setDest([28.985,41.0369]))}
 await p.waitForSelector('#go:enabled',{timeout:40000});console.log(await p.locator('#cards button').allTextContents());
