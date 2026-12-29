@@ -8,6 +8,7 @@
 <svg hidden><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
 <symbol id="i-work" viewBox="0 0 24 24"><path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/></symbol>
@@ -23,6 +24,7 @@
 <div id="map"></div>
 <form id="search"><svg class="i"><use href="#i-search"/></svg><input id="q" type="search" placeholder="Nereye gidiyorsun?" aria-label="Varış yeri" autocomplete="off" enterkeyhint="search"><button class="sr">Ara</button><button type="button" id="gear" class="ic" aria-label="Ayarlar"><svg class="i"><use href="#i-gear"/></svg></button></form>
 <ul id="results" hidden></ul>
+<div id="netOff" hidden>İnternet yok</div>
 <section id="turn" hidden><div class="now"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></div><div id="then" hidden></div></section>
 <div id="msg" role="status" hidden></div>
 <div id="fabs"><button id="talkBtn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
@@ -71,6 +73,9 @@
  <div class="four"><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></div>
  <h3>Görünüm</h3>
  <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
+ <h3>İnternetsiz harita</h3>
+ <p>Gittiğin rotanın çevresi kendiliğinden saklanır. İstersen bulunduğun çevreyi de önceden indir. İnternetsizken adres arama ve yeni rota çalışmaz.</p>
+ <button id="offGo"></button><p id="offState" role="status"></p><div id="offList"></div>
  <h3>Acil durum</h3>
  <label class="sw"><span>Kazayı algıla</span><input type="checkbox" id="crash"></label>
  <label>Yakınının telefonu<input id="sosPhone" type="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label>

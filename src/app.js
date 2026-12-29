@@ -16,7 +16,7 @@ const $=id=>document.getElementById(id), show=(id,v)=>{$(id).hidden=!v};
 const S={pos:null,manual:null,dest:null,routes:{},mode:'ara',nav:null,picking:false,mute:false,req:0,watch:null,wake:null,sim:null};
 
 {const f=store.get('theme'),h=new Date().getHours();S.theme=f||(h>=7&&h<19?'light':'dark');document.documentElement.dataset.theme=S.theme}
-const map=new maplibregl.Map({container:'map',style:API[S.theme==='dark'?'dark':'style'],center:[29.0,41.03],zoom:11,attributionControl:{compact:true}});
+const map=new maplibregl.Map({container:'map',style:API[S.theme==='dark'?'dark':'style'],center:[29.0,41.03],zoom:11,transformRequest:u=>offReq(u),attributionControl:{compact:true}});
 const icon=document.createElement('div');icon.className='me';icon.innerHTML='<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="22" fill="#fff"/><path d="M24 8l11 28-11-6-11 6z" fill="#0b4da2"/></svg>';
 const me=new maplibregl.Marker({element:icon,rotationAlignment:'map',pitchAlignment:'viewport'});
 const flag=new maplibregl.Marker({color:'#d92d20'}), startFlag=new maplibregl.Marker({color:'#1467e0'});
@@ -105,13 +105,14 @@ async function plan(){
  for(const m of MODES){ // ücretsiz sunucuyu yormamak için sırayla
   try{const r=await fetchRoute(m,from,S.dest);if(id!==S.req)return;S.routes[m.id]=r;if(!S.routes[S.mode])S.mode=m.id}catch{err++}
   if(id!==S.req)return;cards(true);draw()}
+ if(!Object.keys(S.routes).length){const r=await savedRoute(from,S.dest);if(id!==S.req)return;if(r){S.routes.kayit=r;S.mode='kayit';cards();draw();fit();msg('İnternet yok. Telefonda kayıtlı rotan açıldı.');return}}
  const ids=Object.keys(S.routes).sort((a,b)=>S.routes[a].time-S.routes[b].time);
  if(ids.length)S.mode=S.routes[S.userMode]?S.userMode:ids[0];
  cards();draw();fit();msg(err===MODES.length?'Rota bulunamadı. Noktayı bir yola yaklaştır veya biraz sonra dene.':S.noLive)}
 const ttOpt=()=>({key:CFG.key,style:CFG.style,noToll:$('toll').checked});
 function cards(loading){$('demo').hidden=false;const live=Object.keys(S.routes).some(k=>k[0]==='t');
  $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Araç arası hesabı için canlı trafiği aç';
- const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.viraj?[...MODES,CURVY]:MODES;$('cards').classList.toggle('two',list.length===4);show('curvy',!loading&&!S.routes.viraj&&!!Object.keys(S.routes).length);
+ const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:S.routes.viraj?[...MODES,CURVY]:MODES;$('cards').classList.toggle('two',list.length===4);show('curvy',!loading&&!S.routes.viraj&&!S.routes.kayit&&!!Object.keys(S.routes).length);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
   const t=document.createElement('b'),s=document.createElement('small');t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
   b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw()};return b}));
@@ -144,7 +145,7 @@ const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:fal
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Rotayı “Önizle” ile izleyebilirsin.');return}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
- if(!sim)motionOk();S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
+ if(!sim){motionOk();if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
@@ -183,12 +184,12 @@ function onFix(p,speed,heading,acc){
  if(CFG.key&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
  const sec=remain(r,n.at),e=$('eta'),s=document.createElement('small');s.textContent=fT(sec)+', '+fD(left);
  e.replaceChildren(new Date(Date.now()+sec*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),s)}
-async function reroute(p,heading){const n=S.nav;if(n.busy||Date.now()-n.last<10000)return;n.busy=true;n.last=Date.now();msg('Rotadan çıktın, yenisi hesaplanıyor…',0);
+async function reroute(p,heading){const n=S.nav;if(n.busy||Date.now()-n.last<10000)return;n.busy=true;n.last=Date.now();msg(navigator.onLine?'Rotadan çıktın, yenisi hesaplanıyor…':'İnternet yok, yeni rota alınamıyor. Mavi çizgiye dön.',0);
  try{let r;const cv=S.mode==='viraj';if(cv){let v=n.r.via;if(v&&project(v,n.r,0,Infinity).at<n.at+500)v=null;r=await fetchRoute(CURVY,p,S.dest,heading,v);r.via=v;r.name='Virajlı'}else if(CFG.key)try{[r]=await trafficRoutes(p,S.dest,{...ttOpt(),heading});r.name='Motora en iyi'}catch{}
   if(!r){S.mode=MODES.some(m=>m.id===S.mode)?S.mode:'ara';r=await fetchRoute(MODES.find(m=>m.id===S.mode),p,S.dest,heading)}else S.mode=cv?'viraj':'t0';
   if(S.nav!==n)return;
   const f=n.follow;S.nav=newNav(r);S.nav.follow=f;S.nav.last=n.last;S.routes={[S.mode]:r};cards();draw();msg('')}
- catch{if(S.nav===n)msg('Yeni rota alınamadı, tekrar denenecek.')}finally{n.busy=false}}
+ catch{if(S.nav===n)msg(navigator.onLine?'Yeni rota alınamadı, tekrar denenecek.':'İnternet yok, yeni rota alınamıyor. Mavi çizgiye dön.')}finally{n.busy=false}}
 // Sürerken 3 dakikada bir trafiği yeniden ölç; 2 dakikadan fazla kazandıran yol varsa geç.
 async function refresh(p,heading){const n=S.nav;if(n.busy)return;n.busy=true;n.fresh=Date.now();
  try{const L=await trafficRoutes(p,S.dest,{...ttOpt(),heading,current:{line:[p,...n.r.line.slice(n.i+1)],len:n.r.len-n.at}});
