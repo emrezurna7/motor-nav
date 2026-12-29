@@ -2,7 +2,7 @@
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert');
 (async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0);
 const b=await chromium.launch(),p=await b.newPage(),errs=[];p.on('pageerror',e=>errs.push(e.message));
-await p.addInitScript(()=>{window.L=[];window.EstNative=Object.fromEntries(['speak','stopSpeak','startLocation','setActive','share'].map(k=>[k,(...a)=>{L.push([k,...a])}]))});
+await p.addInitScript(()=>{window.L=[];window.EstNative=Object.fromEntries(['speak','stopSpeak','startLocation','setActive','share','sos','sosCancel','askSms','dial'].map(k=>[k,(...a)=>{L.push([k,...a])}]))});
 await p.route('**openfreemap.org/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{version:8,sources:{},layers:[]}}));
 await p.goto('http://localhost:'+srv.address().port);await p.waitForTimeout(800);
 const r=await p.evaluate(()=>{__est.fix(41,29,0,null,5);S.dest=[29,41.01];const line=[[29,41],[29,41.01]];

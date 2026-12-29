@@ -50,9 +50,11 @@ $('ridesBtn').onclick=()=>{const L=load('rides',[]),B=$('ridesBody'),o=+store.ge
  if(!L.length)B.append(el('p',0,'Navigasyonla yaptığın sürüşler burada görünecek.'));show('rides',true)};
 $('ridesX').onclick=()=>show('rides',false);
 // ---- ayarlar
-function openSet(){$('key').value=CFG.key;$('style').value=CFG.style;$('theme').value=store.get('theme');$('chain').value=store.get('chain');for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
+function openSet(){$('key').value=CFG.key;$('style').value=CFG.style;$('theme').value=store.get('theme');$('chain').value=store.get('chain');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
 $('gear').onclick=$('setT').onclick=openSet;$('setX').onclick=()=>show('set',false);
-$('save').onclick=()=>{CFG.key=$('key').value.trim();CFG.style=$('style').value;store.set('ttkey',CFG.key);store.set('style',CFG.style);store.set('theme',$('theme').value);
+$('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('crash').checked&&ph.length<4&&!confirm('Yakının numarası boş. Kaza algılanırsa yalnızca gruba haber gider. Böyle kaydedilsin mi?'))return;
+ store.set('sosPhone',ph.length>=4?ph:'');store.set('crash',$('crash').checked?'1':'0');if(N&&ph.length>=4)N.askSms();
+ CFG.key=$('key').value.trim();CFG.style=$('style').value;store.set('ttkey',CFG.key);store.set('style',CFG.style);store.set('theme',$('theme').value);
  const ch=+$('chain').value;if(ch>0&&!(+store.get('chain')>0))store.set('chainAt',+store.get('odo')||0);store.set('chain',ch>0?ch:'');
  for(const k in CAPS)store.set('cap_'+k,$('cap_'+k).value);show('set',false);theme();rideBtn();if(S.dest&&!S.nav)plan();else msg('Kaydedildi.',2500)};
 $('clrPlaces').onclick=()=>{store.set('places','');msg('Ev ve iş adresi silindi.')};
@@ -63,5 +65,5 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();

@@ -65,6 +65,10 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 .me{width:50px;height:50px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.45)}.me svg{display:block}
 .fr{width:38px;height:38px;border-radius:50%;border:3px solid #fff;color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.45)}.fr b{padding-top:3px}.fr span{position:absolute;top:37px;padding:3px 8px 1px;border-radius:8px;background:var(--bg);color:var(--fg);font-size:14px;font-weight:700;white-space:nowrap}.fr.lost{opacity:.5!important}
 #fList{margin-bottom:12px}#fList .ride button{min-height:44px;font-size:15px;flex:none}
+.danger{background:var(--red);color:#fff}#sosTest{width:100%;margin-top:12px}
+#sos{position:absolute;z-index:20;top:0;right:0;bottom:0;left:0;background:#b3160d;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}#sos h2{font-size:38px}#sosN{font-size:120px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}#sosN:empty{display:none}#sos p{font-size:19px}
+#sos button,#sos a{width:100%;min-height:64px;font-size:21px;background:rgba(0,0,0,.28);color:#fff;border-radius:16px}#sos a{display:grid;place-items:center;font-weight:700;text-decoration:none;margin-bottom:12px}#sos #sosNo{min-height:120px;font-size:28px;background:#fff;color:#8c0f08}
+#alert{z-index:15;border-top:10px solid var(--red)}#alert p{margin:8px 0 12px;font-size:18px}#alert .row{margin-top:10px}
 @media(orientation:landscape) and (max-height:520px){.sheet,#talk,#turn{right:auto;width:min(440px,54vw)}.sheet{border-radius:0 24px 0 0;max-height:100vh;overflow:auto}#turn .now{min-height:0;padding-block:6px}#arrow{width:56px;height:56px}#dist{font-size:36px}#road{font-size:18px}#then{display:none}#search,#results{left:calc(min(440px,54vw) + 12px)}#msg,[data-view=nav] #msg{left:calc(min(440px,54vw) + 12px);top:12px}[data-view=home] #msg,[data-view=plan] #msg{top:84px}#fabs{left:calc(min(440px,54vw) + 12px);bottom:12px}.maplibregl-ctrl-bottom-right{bottom:74px}#home,#plan{max-height:100vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -110,7 +114,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 </section>
 <section id="nav" class="sheet" hidden>
  <div class="dash"><div id="speed"><b>0</b><span>km/sa</span></div><div id="limit" aria-label="Hız sınırı" hidden></div><div id="eta"></div><button id="stop" class="ic" aria-label="Sürüşü bitir"><svg class="i"><use href="#i-x"/></svg></button></div>
- <div class="row"><button id="micNav" hidden></button><button id="mute"></button></div>
+ <div class="row"><button id="sosBtn" class="danger">SOS</button><button id="micNav" hidden></button><button id="mute"></button></div>
 </section>
 <section id="talk" class="panel" aria-label="Grup sohbeti" hidden>
  <header class="head"><h2>Grup sohbeti</h2><button id="talkX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
@@ -135,6 +139,11 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
  <div class="four"><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></div>
  <h3>Görünüm</h3>
  <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
+ <h3>Acil durum</h3>
+ <label class="sw"><span>Kazayı algıla</span><input type="checkbox" id="crash"></label>
+ <label>Yakınının telefonu<input id="sosPhone" type="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label>
+ <p>Navigasyon açıkken sert darbeden sonra durup kalırsan 30 saniye sayar. İptal etmezsen yakınına SMS, gruba uyarı gider. Her kazayı yakalayamaz, 112’yi kendisi aramaz.</p>
+ <button id="sosTest">Alarmı dene</button>
  <h3>Bakım hatırlatma</h3>
  <label>Zincir yağlama aralığı (km)<input id="chain" type="number" inputmode="numeric" placeholder="Kapalı"></label>
  <h3>Kayıtlar</h3>
@@ -144,6 +153,9 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
  <p class="credit">Harita: OpenFreeMap, OpenStreetMap. Rota: Valhalla, TomTom. Arama: Photon, Nominatim. Hava: Open-Meteo.</p>
 </section>
 <section id="rides" class="panel" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
+<section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
+ <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
+<section id="alert" class="panel" role="alertdialog" aria-labelledby="alertT" hidden><h2 id="alertT"></h2><p id="alertP"></p><button id="alertGo" class="main">Yanına git</button><div class="row"><button id="alert112" class="danger">112’yi ara</button><button id="alertX">Kapat</button></div></section>
 <script>/**
  * MapLibre GL JS
  * @license 3-Clause BSD. Full text of license: https://github.com/maplibre/maplibre-gl-js/blob/v5.6.0/LICENSE.txt
@@ -389,7 +401,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
  const wide=innerWidth>innerHeight&&innerHeight<=520;map.fitBounds(b,wide?{padding:{top:90,left:Math.min(440,innerWidth*.54)+30,right:30,bottom:30},maxZoom:16,bearing:0,pitch:0}:{padding:{top:110,left:40,right:40,bottom:$('plan').offsetHeight+30},maxZoom:16,bearing:0,pitch:0})}
 
 // ---- konum
-function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();
+function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);
  if(S.nav)logFix(S.pos,c.speed||0);onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
@@ -409,7 +421,7 @@ const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:fal
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Rotayı “Önizle” ile izleyebilirsin.');return}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
- S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
+ if(!sim)motionOk();S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
@@ -592,6 +604,38 @@ function fList(){const L=[...F.values()];$('fList').replaceChildren(...L.map(f=>
 setInterval(()=>{if(F.size)fList()},10000);
 $('sharePos').checked=shares();$('sharePos').onchange=e=>{store.set('sharePos',e.target.checked?'1':'0');if(e.target.checked){fSent=0;sendPos()}else toAll({f:'off'})};
 'use strict';
+// Kaza algılama: sürerken sert darbe + hemen ardından durup kalma. İkisi birden yoksa alarm vermez.
+const Z={hist:[],hit:null,on:null,timer:null,wa:null};
+const crashOn=()=>store.get('crash')==='1',phone=()=>store.get('sosPhone');
+function hitG(g){if(!crashOn()||!S.nav||S.sim||Z.on)return;const now=Date.now(),before=Math.max(0,...Z.hist.filter(x=>now-x.t<10000).map(x=>x.v));if(before>=7)Z.hit={t:now,still:0}} // en az 25 km/sa
+function sosFix(v){const now=Date.now();Z.hist.push({t:now,v});while(Z.hist.length&&now-Z.hist[0].t>12000)Z.hist.shift();
+ const h=Z.hit;if(!h)return;if(v>=1.4){if(h.still||now-h.t>8000)Z.hit=null;return}
+ if(!h.still){if(now-h.t>8000){Z.hit=null;return}h.still=now}
+ if(now-h.still>=8000){Z.hit=null;sos('crash')}}
+const sosText=()=>'EST Navi: '+(store.get('nick')||'Surucu').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i')+(Z.on==='crash'?' kaza yapmis olabilir.':' yardim istiyor.')+(S.pos?' Konum: https://maps.google.com/?q='+S.pos[1].toFixed(5)+','+S.pos[0].toFixed(5):'')+' Ulasamazsan 112yi ara.';
+function sos(kind){if(Z.on)return;Z.on=kind;const s=kind==='crash'?30:10;show('sos',true);show('sosEnd',false);show('sosNo',true);
+ $('sosT').textContent=kind==='test'?'Deneme':kind==='crash'?'İyi misin?':'Yardım çağrılıyor';
+ $('sosP').textContent=kind==='test'?'Bu bir deneme, kimseye haber gitmeyecek.':phone()?'Süre bitince yakınına ve gruba konumun gidecek.':T.on?'Süre bitince gruba konumun gidecek.':'Kayıtlı yakının yok. 112’yi buradan arayabilirsin.';
+ if(N)N.sos(s,kind==='test'?'':phone(),kind==='test'?'':sosText());else{Z.end=Date.now()+s*1000;Z.timer=setInterval(()=>sosTick(Math.ceil((Z.end-Date.now())/1000)),500);beep()}sosTick(s)}
+function beep(){navigator.vibrate?.([600,300,600]);try{Z.wa=Z.wa||new AudioContext();const o=Z.wa.createOscillator();o.frequency.value=950;o.connect(Z.wa.destination);o.start();o.stop(Z.wa.currentTime+.35)}catch{}}
+function sosTick(n){if(!Z.on||Z.on==='done')return;$('sosN').textContent=Math.max(0,n);if(n>0){if(!N)beep();return}
+ clearInterval(Z.timer);const test=Z.on==='test',g=test?0:toAll({f:'sos',p:S.pos||null,k:Z.on});const txt=sosText();Z.on='done';Z.told=!test;
+ $('sosN').textContent='';$('sosT').textContent=test?'Deneme tamam':'Yardım çağrısı';$('sosP').textContent=test?'Gerçek bir kazada bu anda konumun gönderilir.':(g?'Gruptaki '+g+' kişiye haber verildi. ':'')+(N&&phone()?'SMS gönderiliyor…':phone()?'Yakınına yazmak için aşağıdaki düğmeye bas.':g?'':'Haber verilecek kimse yok, 112’yi ara.');
+ show('sosNo',false);show('sosEnd',true);const w=!N&&!test&&phone();show('sosSms',w);if(w)$('sosSms').href='sms:'+phone()+'?body='+encodeURIComponent(txt)}
+function sosSent(st){const t={ok:'Yakınına SMS gitti.',perm:'SMS izni yok, mesaj gönderilemedi.',fail:'SMS gönderilemedi. 112’yi ara.'}[st];if(t&&Z.on==='done')$('sosP').textContent=$('sosP').textContent.replace('SMS gönderiliyor…',t)}
+function sosStop(){const sent=Z.on==='done';clearInterval(Z.timer);Z.on=null;Z.hit=null;N?.sosCancel();show('sos',false);if(sent&&Z.tell&&Z.told)toAll({f:'ok'});Z.tell=false}
+$('sosNo').onclick=()=>sosStop();$('sosClose').onclick=()=>{Z.tell=true;sosStop()};
+$('sos112').onclick=()=>{if(N)N.dial('112');else location.href='tel:112'};$('sosBtn').onclick=()=>sos('manual');$('sosTest').onclick=()=>sos('test');
+Object.assign(window.__est,{hit:hitG,sosTick,sosSent,sosNo:sosStop});
+onMsg.sos=(id,d)=>{const f=friend(id);if(okPos(d.p)){f.p=d.p;f.t=Date.now();f.v=0;mark(f)}
+ $('alertT').textContent=f.name+(d.k==='crash'?' kaza yapmış olabilir':' yardım istiyor');$('alertP').textContent=f.p?(S.pos?fD(dist(S.pos,f.p))+' uzakta. ':'')+'Önce onu ara, ulaşamazsan 112’ye konumunu bildir.':'Konumu gelmedi. Onu ara.';
+ show('alertGo',!!f.p);$('alertGo').onclick=()=>{show('alert',false);if(S.nav)end();setDest(f.p,f.name)};show('alert',true);navigator.vibrate?.([500,200,500]);say($('alertT').textContent+'.')};
+onMsg.ok=id=>{const f=F.get(id);show('alert',false);if(f)msg(f.name+' çağrıyı kapattı.',9000)};
+$('alertX').onclick=()=>show('alert',false);$('alert112').onclick=$('sos112').onclick;
+// Tarayıcıda darbe ölçümü (Android uygulamasında telefonun kendi sensörü kullanılır)
+if(!N)window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&&Math.hypot(a.x,a.y,a.z)>39)hitG()});
+async function motionOk(){try{if(!N&&crashOn()&&window.DeviceMotionEvent?.requestPermission)await DeviceMotionEvent.requestPermission()}catch{}}
+'use strict';
 // Günün bilgisi: her gün sıradaki. Genel bilgidir; motorun kullanım kitabı önceliklidir.
 const TIPS=`Sürüş|Baktığın yere gidersin|Virajda gözünü çukura ya da bariyere değil, çıkmak istediğin noktaya çevir. Motor bakışını izler.
 Sürüş|Düşük hızda arka fren|U dönüşü ve park manevrasında ön freni sıkma. Hafif arka fren ve kavramayla dengede kalırsın.
@@ -707,9 +751,11 @@ $('ridesBtn').onclick=()=>{const L=load('rides',[]),B=$('ridesBody'),o=+store.ge
  if(!L.length)B.append(el('p',0,'Navigasyonla yaptığın sürüşler burada görünecek.'));show('rides',true)};
 $('ridesX').onclick=()=>show('rides',false);
 // ---- ayarlar
-function openSet(){$('key').value=CFG.key;$('style').value=CFG.style;$('theme').value=store.get('theme');$('chain').value=store.get('chain');for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
+function openSet(){$('key').value=CFG.key;$('style').value=CFG.style;$('theme').value=store.get('theme');$('chain').value=store.get('chain');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
 $('gear').onclick=$('setT').onclick=openSet;$('setX').onclick=()=>show('set',false);
-$('save').onclick=()=>{CFG.key=$('key').value.trim();CFG.style=$('style').value;store.set('ttkey',CFG.key);store.set('style',CFG.style);store.set('theme',$('theme').value);
+$('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('crash').checked&&ph.length<4&&!confirm('Yakının numarası boş. Kaza algılanırsa yalnızca gruba haber gider. Böyle kaydedilsin mi?'))return;
+ store.set('sosPhone',ph.length>=4?ph:'');store.set('crash',$('crash').checked?'1':'0');if(N&&ph.length>=4)N.askSms();
+ CFG.key=$('key').value.trim();CFG.style=$('style').value;store.set('ttkey',CFG.key);store.set('style',CFG.style);store.set('theme',$('theme').value);
  const ch=+$('chain').value;if(ch>0&&!(+store.get('chain')>0))store.set('chainAt',+store.get('odo')||0);store.set('chain',ch>0?ch:'');
  for(const k in CAPS)store.set('cap_'+k,$('cap_'+k).value);show('set',false);theme();rideBtn();if(S.dest&&!S.nav)plan();else msg('Kaydedildi.',2500)};
 $('clrPlaces').onclick=()=>{store.set('places','');msg('Ev ve iş adresi silindi.')};
@@ -720,7 +766,7 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();
 
 startWatch();</script>

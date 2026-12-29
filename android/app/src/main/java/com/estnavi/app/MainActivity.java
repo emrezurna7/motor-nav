@@ -211,8 +211,78 @@ public class MainActivity extends Activity implements LocationListener {
         boolean was = talk; nav = n; talk = t;
         if (n) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         if (t && !was) route(); else if (!t && was) unroute();
-        syncService();
+        syncService(); feel(n);
         if (!nav && !visible) stopLoc();
+    }
+
+    // ---- kaza ve SOS
+    private boolean feeling;
+    private long lastHit;
+    private final android.hardware.SensorEventListener shock = new android.hardware.SensorEventListener() {
+        @Override public void onSensorChanged(android.hardware.SensorEvent e) {
+            double g = Math.sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2]) / 9.81;
+            if (g < Math.min(4, e.sensor.getMaximumRange() / 9.81 * .9) || SystemClock.elapsedRealtime() - lastHit < 500) return;
+            lastHit = SystemClock.elapsedRealtime();
+            js(String.format(Locale.US, "hit(%f)", g));
+        }
+        @Override public void onAccuracyChanged(android.hardware.Sensor s, int a) {}
+    };
+    private void feel(boolean on) {
+        if (on == feeling) return;
+        android.hardware.SensorManager sm = getSystemService(android.hardware.SensorManager.class);
+        android.hardware.Sensor s = sm.getDefaultSensor(android.hardware.Sensor.TYPE_ACCELEROMETER);
+        if (s == null) return;
+        if (on) sm.registerListener(shock, s, android.hardware.SensorManager.SENSOR_DELAY_GAME, ui); else sm.unregisterListener(shock);
+        feeling = on;
+    }
+    private int sosLeft; private String sosPhone = "", sosText = ""; private ToneGenerator tone;
+    private final Runnable sosStep = new Runnable() {
+        @Override public void run() {
+            js("sosTick(" + sosLeft + ")");
+            if (sosLeft-- <= 0) { quiet(); if (!sosPhone.isEmpty()) sms(sosPhone, sosText); return; }
+            try { if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_ALARM, 100); tone.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 500); } catch (RuntimeException ignored) {}
+            getSystemService(Vibrator.class).vibrate(VibrationEffect.createOneShot(400, 255));
+            ui.postDelayed(this, 1000);
+        }
+    };
+    @SuppressWarnings("deprecation")
+    private void sosStart(int sec, String phone, String text) {
+        ui.removeCallbacks(sosStep); sosLeft = sec; sosPhone = phone; sosText = text;
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
+        nm.createNotificationChannel(new android.app.NotificationChannel("sos", "Acil durum", android.app.NotificationManager.IMPORTANCE_HIGH));
+        android.app.PendingIntent open = android.app.PendingIntent.getActivity(this, 1, new Intent(this, MainActivity.class), android.app.PendingIntent.FLAG_IMMUTABLE);
+        nm.notify(2, new android.app.Notification.Builder(this, "sos").setSmallIcon(R.drawable.notif).setContentTitle("İyi misin?")
+            .setContentText("İptal etmek için dokun.").setCategory(android.app.Notification.CATEGORY_ALARM).setContentIntent(open).setFullScreenIntent(open, true).setOngoing(true).build());
+        ui.post(sosStep);
+    }
+    private void quiet() {
+        if (tone != null) { tone.release(); tone = null; }
+        getSystemService(android.app.NotificationManager.class).cancel(2);
+    }
+    private void sosCancel() {
+        ui.removeCallbacks(sosStep); quiet(); sosPhone = "";
+        if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }
+        if (!nav) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+    @SuppressWarnings("deprecation")
+    private void sms(String to, String text) {
+        if (!has(Manifest.permission.SEND_SMS)) { js("sosSent('perm')"); return; }
+        try {
+            String act = "com.estnavi.app.SENT";
+            BroadcastReceiver r = new BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) { js(getResultCode() == RESULT_OK ? "sosSent('ok')" : "sosSent('fail')"); try { unregisterReceiver(this); } catch (RuntimeException ignored) {} }
+            };
+            if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, new IntentFilter(act), Context.RECEIVER_NOT_EXPORTED); else registerReceiver(r, new IntentFilter(act));
+            android.telephony.SmsManager m = null;
+            if (Build.VERSION.SDK_INT >= 31) m = getSystemService(android.telephony.SmsManager.class);
+            if (m == null) m = android.telephony.SmsManager.getDefault();
+            ArrayList<String> parts = m.divideMessage(text);
+            ArrayList<android.app.PendingIntent> done = new ArrayList<>();
+            for (int i = 0; i < parts.size(); i++) done.add(i < parts.size() - 1 ? null : android.app.PendingIntent.getBroadcast(this, 3, new Intent(act).setPackage(getPackageName()), android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
+            m.sendMultipartTextMessage(to, null, parts, done, null);
+        } catch (RuntimeException e) { android.util.Log.w("EST", "sms", e); js("sosSent('fail')"); }
     }
 
     private void syncService() {
@@ -232,7 +302,7 @@ public class MainActivity extends Activity implements LocationListener {
         web.evaluateJavascript("!!(window.__est&&__est.back&&__est.back())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
-        stopLoc(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
+        stopLoc(); feel(false); ui.removeCallbacks(sosStep); quiet(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
         stopService(new Intent(this, RideService.class));
         tts.shutdown(); tts = null; WebView w = web; web = null; if (w != null) w.destroy(); super.onDestroy();
     }
@@ -249,6 +319,10 @@ public class MainActivity extends Activity implements LocationListener {
             if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS);
             requestPermissions(p.toArray(new String[0]), LOC);
         }); }
+        @JavascriptInterface public void sos(int sec, String phone, String text) { ui.post(() -> sosStart(sec, phone, text)); }
+        @JavascriptInterface public void sosCancel() { ui.post(() -> MainActivity.this.sosCancel()); }
+        @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
+        @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
         @JavascriptInterface public void share(String t) { ui.post(() ->
             startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, t), "Davet gönder"))); }
     }

@@ -10,7 +10,7 @@ const until=async(e,t=30,n=e)=>{for(let i=0;i<t;i++){if(await ev(e))return;await
 const geo=(lat,lon)=>adb('emu','geo','fix',String(lon),String(lat));
 const svc=()=>sh('dumpsys activity services com.estnavi.app');
 (async()=>{const api=+sh('getprop ro.build.version.sdk');console.log('Android API',api);
- for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','RECORD_AUDIO',...(api>=31?['BLUETOOTH_CONNECT']:[]),...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant com.estnavi.app android.permission.'+p);
+ for(const p of['SEND_SMS','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','RECORD_AUDIO',...(api>=31?['BLUETOOTH_CONNECT']:[]),...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant com.estnavi.app android.permission.'+p);
  geo(40.9903,29.0253);sh('am start -W -n com.estnavi.app/.MainActivity');await connect();
  await until("document.readyState==='complete'&&typeof S!=='undefined'");console.log('UA',await ev('navigator.userAgent'));
  assert.equal(await ev('typeof EstNative'),'object');assert.equal(await ev('isSecureContext'),true);
@@ -23,6 +23,13 @@ const svc=()=>sh('dumpsys activity services com.estnavi.app');
  await go(5);const a1=await at();sh('input keyevent HOME');await sleep(1500);console.log('sayfa gizli mi',await ev('document.hidden'));assert(!/topResumedActivity.*estnavi/.test(sh('dumpsys activity activities')),'arka plana geçmedi');await go(6);const a2=await at();console.log('ilerleme önde',a1,'arkada',a2);assert(a2>a1,'arka planda konum gelmiyor');
  sh('input keyevent SLEEP');await sleep(2000);await go(5);const a3=await at();console.log('ekran kapalı',a3);assert(a3>a2,'ekran kapalıyken konum gelmiyor');
  sh('input keyevent WAKEUP');sh('wm dismiss-keyguard');sh('am start -n com.estnavi.app/.MainActivity');await sleep(2500);
+ // kaza: hızlı giderken gerçek ivme sensöründen darbe, sonra durma; 30 sn sonra SMS
+ await ev("store.set('crash','1');store.set('sosPhone','5556');0");const mv=(la,lo,kn)=>adb('emu','geo','fix',String(lo),String(la),'10','8',String(kn));
+ for(let i=0;i<5;i++,k++){mv(line[k][1],line[k][0],30);await sleep(1000)}console.log('hız',await ev('S.spd'));
+ adb('emu','sensor','set','acceleration','70:20:0');await sleep(700);adb('emu','sensor','set','acceleration','0:9.8:0');
+ for(let i=0;i<14;i++){mv(line[k][1],line[k][0]+i*1e-7,0);await sleep(1000);if(await ev('Z.on')==='crash')break}
+ assert.equal(await ev('Z.on'),'crash','kaza algılanmadı');shot('6-sos');sh('input keyevent SLEEP');await sleep(3000);
+ await until("Z.on==='done'",40,'geri sayım');await until("!/gönderiliyor/.test($('sosP').textContent)",20,'SMS sonucu');console.log('sos:',await ev("$('sosP').textContent"));sh('input keyevent WAKEUP');sh('wm dismiss-keyguard');await sleep(1000);await ev("$('sosClose').click()");
  // mikrofon ve grup
  await ev("$('mk').click()");await until('T.on&&!!T.mic',20,'mikrofon');await until('T.peer&&T.peer.open',25,'grup sunucusu');await sleep(1500);d=svc();console.log('servis:',(d.match(/isForeground=.*/)||[''])[0]);
  const am=sh('dumpsys audio');console.log('ses modu:',(am.match(/MODE_IN_COMMUNICATION|mMode.*|Actual mode.*/)||[''])[0]);
