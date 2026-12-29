@@ -16,13 +16,13 @@ async function setMic(){const m=await navigator.mediaDevices.getUserMedia({audio
  tr.onended=()=>{if(T.on&&T.mic===m)setMic().catch(()=>talkUI('Mikrofon kesildi. Interkomu kontrol et.'))};
  for(const c of T.calls.values())c.call.peerConnection?.getSenders().find(s=>s.track?.kind==='audio')?.replaceTrack(tr);
  old?.getTracks().forEach(t=>{t.onended=null;t.stop()});await mics()}
-async function joinGroup(code){
+async function joinGroup(code,auto){
  code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==8){msg('Grup kodu 8 karakter olmalı.');return}
  if(T.on)return;
  if(!navigator.mediaDevices?.getUserMedia){msg('Konuşma için uygulama https adresinden açılmalı.');return}
- T.on=true;T.code=code;store.set('nick',$('nick').value.trim());talkUI('Mikrofon açılıyor…');
+ T.on=true;T.code=code;T.muted=!!auto;store.set('nick',$('nick').value.trim());talkUI('Mikrofon açılıyor…');
  try{await setMic()}catch{leaveGroup();msg('Mikrofon izni verilmedi veya mikrofon bulunamadı.');return}
- if(T.on){connect();wake()}}
+ if(T.on){odaIn();connect();wake()}}
 function drop(){const p=T.peer;T.peer=T.host=null;T.gen++;p?.destroy();T.guests.clear();T.links.clear();for(const id of [...F.keys()])forget(id);fList();for(const id of [...T.calls.keys()])hang(id)}
 function leaveGroup(){T.on=false;clearTimeout(T.timer);T.try=0;drop();T.mic?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.mic=null;T.code=null;if(N)N.setActive(!!S.nav,false);if(!S.nav){S.wake?.release?.();S.wake=null}talkUI()}
 function again(){if(!T.on)return;drop();clearTimeout(T.timer);talkUI('Bağlantı koptu, yeniden bağlanıyor…');
@@ -55,9 +55,9 @@ document.addEventListener('click',()=>{for(const c of T.calls.values())if(c.audi
 const toggleMic=()=>{T.muted=!T.muted;T.mic?.getAudioTracks().forEach(t=>t.enabled=!T.muted);talkUI()};
 $('nick').value=store.get('nick');$('micBtn').onclick=$('micNav').onclick=toggleMic;
 $('talkBtn').onclick=()=>{show('talk',$('talk').hidden)};$('talkX').onclick=()=>show('talk',false);
-$('mk').onclick=()=>joinGroup(newCode());$('join').onsubmit=e=>{e.preventDefault();joinGroup($('codeIn').value)};
-$('leave').onclick=leaveGroup;$('micSel').onchange=e=>{store.set('mic',e.target.value);setMic().catch(()=>msg('Bu mikrofon açılamadı.'))};
-$('share').onclick=async()=>{const web=location.protocol==='https:',url=location.origin+location.pathname+'#g='+T.code,text='EST Navi grup kodu: '+T.code;
+$('mk').onclick=async()=>{await joinGroup(newCode());odaKur()};$('join').onsubmit=e=>{e.preventDefault();joinGroup($('codeIn').value)};
+$('leave').onclick=()=>{leaveGroup();odaOut()};$('micSel').onchange=e=>{store.set('mic',e.target.value);setMic().catch(()=>msg('Bu mikrofon açılamadı.'))};
+$('share').onclick=async()=>{const web=location.protocol==='https:',url=location.origin+location.pathname+'#g='+T.code,text=(odaNow()?.n?'"'+odaNow().n+'" grubuna gel. ':'')+'EST Navi grup kodu: '+T.code;
  try{if(N)N.share(web?text+' '+url:text);else if(navigator.share)await navigator.share(web?{text,url}:{text});else{await navigator.clipboard.writeText(web?text+' '+url:text);msg('Davet kopyalandı.')}}catch{}};
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(T.on)setMic().catch(()=>{})}); // interkom takılıp çıkınca
 {const g=/#g=([A-Z0-9]{8})/i.exec(location.hash);if(g){$('codeIn').value=g[1].toUpperCase();show('talk',true)}}

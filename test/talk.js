@@ -22,4 +22,13 @@ const O=process.env.OUT||'/tmp',PP=9123;
  for(const p of [a,d])assert(await p.evaluate(()=>T.calls.size===2&&C0.every(c=>[...T.calls.values()].some(x=>x.call===c))&&T.peer.open));console.log('kopma: ses kesilmedi');
  await a.click('#leave');await Promise.all([n(d,1),n(e,1)]).catch(()=>{});await d.waitForTimeout(6000);await Promise.all([n(d,1),n(e,1)]);await d.waitForTimeout(1500);assert((await energy(e)).every(x=>x>0));
  console.log('kurucu çıktı, kalanlar bağlı:',await d.textContent('#talkState'));
- await join(a);await Promise.all([n(a,2),n(d,2),n(e,2)]);console.log('OK');await b.close();srv.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});
+ await join(a);await Promise.all([n(a,2),n(d,2),n(e,2)]);
+ // kalıcı grup: ad verilir, herkese gider; uygulama yeniden açılınca kod sorulmadan, mikrofon kapalı bağlanır
+ await a.fill('#odaAd','Pazar <b>Ekibi</b>');await a.locator('#odaAd').blur();for(const p of[d,e])await p.waitForFunction(()=>$('talkH').textContent==='Pazar <b>Ekibi</b>',null,{timeout:8000});
+ await e.reload();await Promise.all([n(e,2),n(a,2)]);assert.deepEqual(await e.evaluate(()=>[T.code,T.muted,T.mic.getAudioTracks()[0].enabled,odaAll().length]),[code,true,false,1]);assert.match(await e.textContent('#msg'),/Mikrofonun kapalı/);
+ // bağlantıyı kesen açılışta geri bağlanmaz ama tek dokunuşla girer
+ await e.click('#talkBtn');await e.click('#leave');assert.equal(await e.evaluate(()=>store.get('odaSon')),'');await e.reload();await e.waitForTimeout(3500);assert.equal(await e.evaluate(()=>T.on),false);await e.click('#talkBtn');await e.screenshot({path:O+'/oda1.png'});assert.equal(await e.locator('#odaList b').count(),0);await e.click('#odaList >> text="Gir"');await n(e,2);assert.equal(await e.evaluate(()=>T.muted),false);await e.waitForTimeout(800);await e.screenshot({path:O+'/oda2.png'});
+ // herkes kapatıp tek kişi açınca oda aynı kodla yaşar; ayar kapalıysa bağlanmaz; bozuk ad yok sayılır
+ await a.evaluate(()=>{for(const x of[{f:'ad',n:5,y:1},{f:'ad',n:'   ',y:1},{f:'ad',n:'Yabancı'}])toAll(x)});await d.waitForTimeout(500);assert.equal(await d.evaluate(()=>odaNow().n),'Pazar <b>Ekibi</b>');
+ await d.evaluate(()=>{store.set('odaOto','0')});await d.reload();await d.waitForTimeout(3500);assert.equal(await d.evaluate(()=>T.on),false);
+ console.log('OK');await b.close();srv.close();process.exit()})().catch(e=>{console.error(e);process.exit(1)});

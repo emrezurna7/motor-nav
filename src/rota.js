@@ -43,8 +43,9 @@ async function scenic(){const from=origin(),to=S.dest,id=S.req,base=Object.value
   msg('Manzaralı yol: '+[x.wat>=1000?fD(x.wat)+' su kıyısına yakın':'',x.vp?x.vp+' seyir noktası':''].filter(Boolean).join(', ')+'.',10000)
  }catch{if(id===S.req)msg('Manzaralı yerler alınamadı. Biraz sonra tekrar dene.')}finally{RT.busy=false}}
 // ---- favoriler
+const favPack=(r,name)=>({n:cleanName(name)||'Rota',s:enc6(slim(r.line,3)),l:Math.round(r.len),tm:Math.round(r.car||r.time),x:(r.toll?1:0)+(r.ferry?2:0),m:r.man.map(m=>[m.type,m.instruction,m.verbal_pre_transition_instruction===m.instruction?'':m.verbal_pre_transition_instruction||'',m.verbal_transition_alert_instruction||'',+(m.at/r.len).toFixed(6)])});
 function favAdd(r,name){const F=load('favs',[]);if(F.length>=40){msg('En çok 40 favori tutulabilir. Birini silip tekrar dene.');return false}const id=Date.now();
- save('favs',[...F,{id,n:cleanName(name)||'Rota',s:enc6(slim(r.line,3)),l:Math.round(r.len),tm:Math.round(r.car||r.time),x:(r.toll?1:0)+(r.ferry?2:0),m:r.man.map(m=>[m.type,m.instruction,m.verbal_pre_transition_instruction===m.instruction?'':m.verbal_pre_transition_instruction||'',m.verbal_transition_alert_instruction||'',+(m.at/r.len).toFixed(6)])}]);
+ save('favs',[...F,{id,...favPack(r,name)}]);
  if(!load('favs',[]).some(f=>f.id===id)){msg('Telefonda yer kalmadığı için kaydedilemedi.');return false}return true}
 function favRoute(f){const line=decode(f.s),r=fixR(line,[],f.tm,f.n,{toll:!!(f.x&1),ferry:!!(f.x&2)});r.man=f.m.map(([type,instruction,a,b,at])=>({type,instruction,...(a?{verbal_pre_transition_instruction:a}:{}),...(b?{verbal_transition_alert_instruction:b}:{}),at:at*r.len}));return r}
 // ---- GPX

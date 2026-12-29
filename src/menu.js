@@ -10,7 +10,7 @@ $('katBtn').onclick=()=>show('katman',true);$('katmanX').onclick=()=>show('katma
 // ---- menü: [bölüm, simge, ad, alt yazı, arama sözcükleri, iş]. Bölümü boş olanlar yalnızca aramada çıkar.
 const goBike=id=>()=>{$('bikeBtn').click();const h=[...$('bikeBody').querySelectorAll('h3')].find(h=>h.textContent===id);h?.scrollIntoView()},goLay=id=>()=>{$('tabMap').click();$(id).getAttribute('aria-pressed')==='true'||$(id).click()},goSet=k=>()=>openSet(k),goMap=f=>()=>{$('tabMap').click();f()};
 const MN=[
- ['Birlikte','group','Grup ve sesli sohbet',()=>T.on?'Gruba bağlısın':'Arkadaşlarınla konuş, haritada görün','interkom telsiz arkadas mikrofon konum paylas bluetooth',()=>$('talkBtn').click()],
+ ['Birlikte','group','Grup ve sesli sohbet',()=>T.on?'Gruba bağlısın':odaAll().length?odaAll().length+' kayıtlı grubun var':'Arkadaşlarınla konuş, haritada görün','oda kalici sabit kod interkom telsiz arkadas mikrofon konum paylas bluetooth',()=>$('talkBtn').click()],
  ['Birlikte','cup','Kilometre yarışması',()=>raceOn()?'Katılıyorsun':'Kapalı','arkadas yaris siralama',()=>raporOpen('yaris')],
  ['Motorun','dash','Motor ekranı',()=>EK.st==='yayin'?'Bağlı':EK.on?'Bağlanıyor':'QR okut, harita motorun ekranına gelsin','qr yansit ayna motoplay cfmoto mirror gosterge ekran bagla easyconnect',()=>ekOpen()],
  ['Motorun','road','Köprü ve otoyol ücretleri','Otomatik gelir, yanlışsa düzelt','gecis ucreti hgs ogs gise tunel avrasya osmangazi para masraf',()=>ucOpen()],

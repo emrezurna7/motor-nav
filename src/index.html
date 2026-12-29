@@ -77,7 +77,7 @@
  <p id="yolP" hidden></p>
  <div id="yolN" hidden></div>
  <div id="stops"></div>
- <div class="links"><button id="detayBtn">Rota ayrıntıları</button><button id="addStop">Mola ekle</button><button id="sendRide" hidden>Rotayı gruba gönder</button><button id="setT"></button></div>
+ <div class="links"><button id="planMore" aria-expanded="false">Seçenekler</button><button id="detayBtn">Rota ayrıntıları</button><button id="addStop">Mola ekle</button><button id="sendRide" hidden>Odanın rotası yap</button><button id="setT"></button></div>
  <button id="go" class="main">Başla</button>
 </section>
 <section id="nav" class="sheet" hidden>
@@ -88,18 +88,21 @@
 <section id="menu" class="panel page" aria-label="Menü" hidden><header class="head"><h2>Menü</h2></header><form id="menuForm"><svg class="i"><use href="#i-search"/></svg><input id="mq" type="search" placeholder="Ne arıyorsun? Örneğin yakıt" aria-label="Menüde ara" autocomplete="off" enterkeyhint="search"></form><div id="menuBody"></div></section>
 <section id="katman" class="panel" aria-label="Harita görünümü" hidden><header class="head"><h2>Harita görünümü</h2><button id="katmanX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div class="tiles"><button id="d3Btn"><svg class="i"><use href="#i-cube"/></svg><span>3 boyutlu</span></button><button id="vkBtn"><svg class="i"><use href="#i-curve"/></svg><span>Virajlı yollar</span></button><button id="ykBtn"><svg class="i"><use href="#i-bump"/></svg><span>Yol kalitesi</span></button></div></section>
 <section id="talk" class="panel" aria-label="Grup sohbeti" hidden>
- <header class="head"><h2>Grup sohbeti</h2><button id="talkX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
+ <header class="head"><h2 id="talkH">Grup sohbeti</h2><button id="talkX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
  <div id="talkState" role="status"></div>
  <div id="talkOff"><label>Adın<input id="nick" maxlength="20" autocomplete="nickname"></label>
+  <div id="odaList"></div>
   <button id="mk" class="main">Grup kur</button>
   <form id="join"><input id="codeIn" placeholder="Grup kodu" aria-label="Grup kodu" autocapitalize="characters" autocomplete="off"><button>Katıl</button></form>
-  <p>Gruptayken konumunu yalnızca gruptakiler görür. Katıldıktan sonra kapatabilirsin.</p>
+  <p>Gruptayken konumunu yalnızca gruptakiler görür. Katıldıktan sonra kapatabilirsin. Kodu bilen herkes gruba girebilir.</p>
   <p>İnterkomunu önce telefonun Bluetooth ayarlarından bağla.</p></div>
- <div id="talkOn" hidden><div id="code"></div><button id="share" class="main">Davet gönder</button>
+ <div id="talkOn" hidden><div id="odaR"></div><div id="odaY"></div><div id="code"></div><button id="share" class="main">Davet gönder</button>
+  <label>Grubun adı<input id="odaAd" maxlength="24" autocomplete="off" placeholder="Örneğin Pazar Ekibi"></label>
   <label class="sw"><span>Konumumu grupla paylaş</span><input type="checkbox" id="sharePos"></label>
+  <label class="sw"><span>Uygulama açılınca gruba bağlan</span><input type="checkbox" id="odaOto"></label>
   <div id="fList"></div>
   <label>Mikrofon<select id="micSel"></select></label>
-  <div class="row"><button id="micBtn"></button><button id="leave">Gruptan çık</button></div></div>
+  <div class="row"><button id="micBtn"></button><button id="leave">Bağlantıyı kes</button></div></div>
 </section>
 <section id="set" class="panel page" aria-label="Ayarlar" hidden>
  <header class="head"><button id="setX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="setH">Ayarlar</h2></header>
@@ -153,7 +156,7 @@
 <section id="hzNew" class="panel" aria-label="Tehlike bildir" hidden><header class="head"><h2>Yolda ne var?</h2><button id="hzNewX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hzGrid"></div></section>
 <section id="hzInfo" class="panel" role="dialog" aria-labelledby="hzT" hidden><h2 id="hzT"></h2><p id="hzP"></p><div class="row"><button id="hzGone"></button><button id="hzInfoX">Kapat</button></div></section>
 <section id="navMenu" class="panel" aria-label="Sürüş menüsü" hidden><header class="head"><h2>Menü</h2><button id="navMenuX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div class="list"><button id="mute"></button><button id="navFuel">Benzinliğe uğra</button><button id="navGroup"></button><button id="navSend">Rotayı gruba gönder</button></div></section>
-<section id="offer" class="panel" role="dialog" aria-labelledby="offerT" hidden><h2 id="offerT"></h2><p id="offerP"></p><div class="row"><button id="offerX">Kapat</button><button id="offerGo" class="main">Katıl</button></div></section>
+<section id="offer" class="panel" role="dialog" aria-labelledby="offerT" hidden><h2 id="offerT"></h2><p id="offerP"></p><div class="row"><button id="offerX">Kapat</button><button id="offerGo" class="main">Katıl</button></div><div class="row"><button id="offerB" hidden>Buradan varışa git</button></div></section>
 <section id="alert" class="panel" role="alertdialog" aria-labelledby="alertT" hidden><h2 id="alertT"></h2><p id="alertP"></p><button id="alertGo" class="main">Yanına git</button><div class="row"><button id="alert112" class="danger">112’yi ara</button><button id="alertX">Kapat</button></div></section>
 <script>/*LIBJS*/</script><script>/*JS*/</script>
 </body></html>

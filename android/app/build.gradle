@@ -8,7 +8,7 @@ def copyWeb = tasks.register('copyWeb', Sync) {
 android {
     namespace 'com.estnavi.app'
     compileSdk 34
-    defaultConfig { applicationId 'com.estnavi.app'; minSdk 26; targetSdk 34; versionCode 8; versionName "1.6.1" }
+    defaultConfig { applicationId 'com.estnavi.app'; minSdk 26; targetSdk 34; versionCode 8; versionName "1.7" }
     sourceSets.main.assets.srcDir web
     compileOptions { sourceCompatibility 17; targetCompatibility 17 }
     // İmza anahtarı depoda durmaz: EST_KEYSTORE ve EST_PASS ortam değişkenleri

@@ -47,7 +47,7 @@ map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
 let msgT;
 function msg(t,ms=6000){clearTimeout(msgT);$('msg').textContent=t;show('msg',!!t);if(t&&ms)msgT=setTimeout(()=>show('msg',false),ms)}
 function sheet(){const v=document.body.dataset.view,e=$(v);document.body.style.setProperty('--sheet',(e?e.offsetHeight:0)+'px');document.body.style.setProperty('--turn',$('turn').offsetHeight+'px')}
-function view(v){document.body.dataset.view=v;for(const x of['home','plan','nav'])show(x,x===v);show('turn',v==='nav');show('search',v!=='nav');if(v==='nav')show('results',false);sheet()}
+function view(v){document.body.dataset.view=v;for(const x of['home','plan','nav'])show(x,x===v);show('turn',v==='nav');show('search',v!=='nav');if(v==='home')planOpen(false);if(v==='nav')show('results',false);sheet()}
 const ico=(e,id,t)=>{e.innerHTML='<svg class="i"><use href="#i-'+id+'"/></svg>'+(t?'<span>'+t+'</span>':'')};
 
 // ---- geometri

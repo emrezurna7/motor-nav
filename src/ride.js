@@ -1,9 +1,9 @@
 'use strict';
 // Molalar, rotayı gruba gönderme, yakıt menzili, yol boyunca hava
 const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,60);
-function stopsUI(){$('stops').replaceChildren(...S.stops.map((s,i)=>{const r=el('div','ride'),b=el('button','ic');b.innerHTML='<svg class="i"><use href="#i-x"/></svg>';b.setAttribute('aria-label',s.n+' molasını sil');b.onclick=()=>{S.stops.splice(i,1);plan()};r.append(el('div',0,'Mola: '+s.n),b);return r}));
+function stopsUI(){$('stops').replaceChildren(...S.stops.map((s,i)=>{const r=el('div','ride'),b=el('button','ic');b.innerHTML='<svg class="i"><use href="#i-x"/></svg>';b.setAttribute('aria-label',s.n+' molasını sil');b.onclick=()=>{S.stops.splice(i,1);plan()};r.append(el('div',0,'Mola: '+s.n),...(S.fixed?[]:[b]));return r}));
  S.stopM?.forEach(m=>m.remove());S.stopM=S.stops.map(s=>new maplibregl.Marker({color:'#0f766e',scale:.8}).setLngLat(s.c).addTo(map));
- show('sendRide',T.on&&T.links.size>0&&!S.fixed);sheet()}
+ show('sendRide',odaYon());sheet()}
 $('addStop').onclick=async()=>{if(S.stops.length>=5){msg('En çok 5 mola eklenebilir.');return}S.adding=true;msg('Mola yerini yukarıdan ara veya haritada dokun.',0);$('q').value='';
  const r=S.routes[S.mode];if(!r)return;const L=await fuelOnRoute(r,0,Math.min(r.len,1e5)).catch(()=>[]);
  if(S.adding&&!$('q').value&&L.length){msg('');listResults(L.slice(0,6).map(x=>placeRow('fuel',x.n,'Rotada, '+fD(x.at)+' sonra',()=>{show('results',false);setDest(x.c,x.n)})))}};
@@ -13,11 +13,11 @@ function addStop(c,n){S.adding=false;const r=S.routes[S.mode],s={c,n:cleanName(n
 function stopCheck(p,n){const s=S.stops[0];if(!s||S.sim&&!window.SIM_STOPS)return;const at=n.r.stops?.find(x=>x.c===s.c||dist(x.c,s.c)<5)?.at;
  if(dist(p,s.c)<120||at!=null&&n.at>at+40){S.stops.shift();stopsUI();const t='Mola yerine ulaştın: '+s.n+'.';msg(t,9000);say(t)}}
 // ---- rotayı gruba gönder
-$('sendRide').onclick=$('navSend').onclick=()=>{const r=S.nav?S.nav.r:S.routes[S.mode];show('navMenu',false);if(!S.dest)return;
+$('navSend').onclick=()=>{const r=S.nav?S.nav.r:S.routes[S.mode];show('navMenu',false);if(!S.dest)return;
  const n=toAll({f:'ride',c:S.dest,n:S.destName,s:S.stops.map(x=>({c:x.c,n:x.n})),m:S.mode,v:r?.via||null});msg(n?'Rota gruptaki '+n+' kişiye gönderildi.':'Gruba ulaşılamadı.')};
 onMsg.ride=(id,d)=>{if(!okPos(d.c))return;const who=T.links.get(id)?.fname||'Arkadaşın',name=cleanName(d.n)||'Seçilen nokta',st=(Array.isArray(d.s)?d.s:[]).slice(0,5).filter(x=>x&&okPos(x.c)).map(x=>({c:x.c,n:cleanName(x.n)||'Mola'}));
  $('offerT').textContent=who+' rota gönderdi';$('offerP').textContent=name+(st.length?', '+st.length+' mola':'')+(S.nav?'. Katılırsan şu anki sürüşün biter.':'');
- $('offerGo').onclick=()=>{show('offer',false);show('talk',false);if(S.nav)end();S.adding=false;setDest(d.c,name,{stops:st,via:okPos(d.v)?d.v:null,mode:['ara','hizli','viraj'].includes(d.m)?d.m:null})};show('offer',true);say(who+' rota gönderdi.')};
+ show('offerB',false);$('offerGo').textContent='Katıl';$('offerGo').onclick=()=>{show('offer',false);show('talk',false);if(S.nav)end();S.adding=false;setDest(d.c,name,{stops:st,via:okPos(d.v)?d.v:null,mode:['ara','hizli','viraj'].includes(d.m)?d.m:null})};show('offer',true);say(who+' rota gönderdi.')};
 $('offerX').onclick=()=>show('offer',false);
 // ---- yakıt
 let nomiAt=0;async function nomiFuel(u){for(let k=0;;k++){const w=nomiAt-Date.now();nomiAt=Math.max(Date.now(),nomiAt)+1100;if(w>0)await new Promise(r=>setTimeout(r,w));try{return await getJSON(u)}catch(e){if(k)throw e;nomiAt=Date.now()+2000}}} // servis saniyede bir istek istiyor

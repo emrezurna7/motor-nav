@@ -34,7 +34,7 @@ assert(s(/keskin/)[0][0]<2960&&s(/keskin/)[0][0]>2750);assert(d.wxs.some(t=>/yo�
 const slow=await ride(8);assert(!slow.O.some(o=>/keskin/.test(o[1])),'yavaş giderken viraj uyarısı gereksiz');
 await p.evaluate(()=>{store.set('warnKam','0');store.set('warnYol','0')});assert(!(await ride(20)).O.some(o=>/kamera|kasis|viraj|daral|çıkış/.test(o[1])));
 // sunucu yanıt vermezse
-await p.evaluate(()=>{goHome();Y.cache=[]});fail=true;await p.evaluate(e=>setDest(e,'Test'),A[A.length-1]);await p.waitForSelector('#yolP:visible',{timeout:30000});assert.match(await p.textContent('#yolP'),/1 keskin viraj.*alınamadı/);
+await p.evaluate(()=>{goHome();Y.cache=[]});fail=true;await p.evaluate(e=>setDest(e,'Test'),A[A.length-1]);await p.waitForSelector('#yolP:not([hidden])',{state:'attached',timeout:30000});assert.match(await p.textContent('#yolP'),/1 keskin viraj.*alınamadı/);
 // yol kalitesi haritası
 fail=false;await p.evaluate(()=>goHome());await p.waitForTimeout(700);await p.click('#katBtn');await p.click('#ykBtn');await p.waitForSelector('#msg:has-text("asfaltsız")');assert.match(await p.textContent('#msg'),/yol: 2, kasis: 2/);
 assert.equal(await p.evaluate(async()=>(await map.getSource('yk').getData()).features.length),4);await p.evaluate(()=>{store.set('theme','light');theme()});await p.waitForTimeout(700);assert.equal(await p.evaluate(async()=>(await map.getSource('yk').getData()).features.length),4,'tema sonrası');if(O)await p.screenshot({path:O+'/y2.png'});
