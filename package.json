@@ -3,7 +3,7 @@
  "private": true,
  "scripts": {
   "build": "node build.js",
-  "test": "node build.js && node test/e2e.js && node test/talk.js && node test/native.js && node test/home.js && node test/motorum.js && node test/yol.js && node test/friends.js && node test/sos.js && node test/curvy.js && node test/offline.js && node test/hazard.js && node test/ride.js && node test/worker.mjs && node test/d3.js"
+  "test": "node build.js && node test/e2e.js && node test/talk.js && node test/native.js && node test/home.js && node test/motorum.js && node test/yol.js && node test/rota.js && node test/friends.js && node test/sos.js && node test/curvy.js && node test/offline.js && node test/hazard.js && node test/ride.js && node test/worker.mjs && node test/d3.js"
  },
  "dependencies": {
   "@fontsource-variable/overpass": "^6.0.1",

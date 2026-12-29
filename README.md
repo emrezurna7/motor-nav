@@ -44,3 +44,4 @@ Canlı trafik gerçek TomTom anahtarıyla denendi: vapurlu ve çok dolanan rotal
 ## 1.5 (hazırlanıyor)
 Yatış açısı ve viraj analizi, sert fren, sürüş puanı (`src/analiz.js`); tüketim, menzil, lastik basıncı ve bakım takvimi (`src/motorum.js`).
 Yol uyarıları (`src/yol.js`): keskin viraj ve eğim (Valhalla yükseklik), hız kamerası, kasis, bozuk ve dar yol, aydınlatma (OpenStreetMap, Overpass); gece rota önerisi; sis ve yoğun yağmur uyarısı. Rota çizgisi bu servislere gönderilir, kişi bilgisi gönderilmez.
+Rotalar (`src/rota.js`): tur, farklı yoldan gidiş dönüş, manzaralı yol, favoriler, GPX açma ve kaydetme, rakım grafiği, masraf, zorluk; virajlı yollar haritası.

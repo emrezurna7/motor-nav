@@ -1,6 +1,6 @@
 'use strict';
 // Yol analizi: keskin viraj ve eğim (rota şekli + yükseklik), hız kamerası, kasis, bozuk/dar yol, aydınlatma (OpenStreetMap)
-const Y={q:Promise.resolve(),at:0,cache:[],said:[],last:0,M:[],on:false,box:null,T:0};
+const Y={q:Promise.resolve(),at:0,cache:[],said:[],last:0,M:[],on:'',box:null,T:0};
 const OVER='https://overpass-api.de/api/interpreter';
 const over=q=>{const run=async()=>{for(let k=0;;k++){const w=Y.at+1500-Date.now();if(w>0)await new Promise(r=>setTimeout(r,w));Y.at=Date.now();
   try{const j=await getJSON(OVER,{method:'POST',body:new URLSearchParams({data:q})},25000);if(/error|timed out/i.test(j.remark||''))throw new Error('yarım yanıt');return j.elements}catch(e){Y.at=Date.now()+3000;if(k)throw e}}};const p=Y.q.then(run);Y.q=p.catch(()=>{});return p}; // ortak sunucu: istekler sırayla
@@ -45,12 +45,12 @@ async function yolLoad(r,a,span){const b=Math.min(r.len,a+span);
 // ---- plan ekranı
 const night=()=>S.isDay!=null?!S.isDay:(h=>h<7||h>=19)(new Date().getHours());
 const count=(y,k,f)=>y.ev.filter(e=>e.k===k&&(!f||f(e))).length,sharp=e=>e.R<70;
-function yolText(r){const y=r.yol,n=(k,t,f)=>{const c=count(y,k,f);return c?c+' '+t:''},A=[n('kamera','hız kamerası'),n('viraj','keskin viraj',sharp),n('inis','dik iniş'),n('cikis','dik çıkış'),n('kasis','yerde kasis'),y.st.bad>=80?fD(y.st.bad)+' bozuk yol':'',y.st.dar>=200?fD(y.st.dar)+' dar yol':''].filter(Boolean);
- return(y.to<r.len-50?'İlk '+fD(y.to)+': ':'Yolda: ')+(A.length?A.join(', ')+'.':'kayıtlı bir uyarı yok.')+(y.osm?'':' Kamera ve yol durumu bilgisi alınamadı.')}
+function yolText(r){const y=r.yol,z=hard(r),n=(k,t,f)=>{const c=count(y,k,f);return c?c+' '+t:''},A=[n('kamera','hız kamerası'),n('viraj','keskin viraj',sharp),n('inis','dik iniş'),n('cikis','dik çıkış'),n('kasis','yerde kasis'),y.st.bad>=80?fD(y.st.bad)+' bozuk yol':'',y.st.dar>=200?fD(y.st.dar)+' dar yol':''].filter(Boolean);
+ return'Zorluk: '+z.t.toLowerCase()+'. '+(y.to<r.len-50?'İlk '+fD(y.to)+': ':'Yolda: ')+(A.length?A.join(', ')+'.':'kayıtlı bir uyarı yok.')+(y.osm?'':' Kamera ve yol durumu bilgisi alınamadı.')}
 const nightRisk=y=>(y.st.bil+2*y.st.dark+2*y.st.bad+y.st.dar)/1000+.5*count(y,'viraj',sharp)+.5*count(y,'inis');
 let yolT;function yolPlan(ok){clearTimeout(yolT);const id=S.req,r=ok?S.routes[S.mode]:null,cur=()=>id===S.req&&!S.nav&&S.routes[S.mode]===r;show('yolN',false);if(!r){show('yolP',false);return}
  const put=()=>{$('yolP').textContent=yolText(r);show('yolP',true);sheet();draw();yolPins()};if(r.yol?.osm)put();else show('yolP',false);
- yolT=setTimeout(async()=>{try{if(!r.yol?.osm){const y=await yolLoad(r,0,6e4);if(S.nav?.r===r)return;r.yol=y}if(!cur())return;put();if(!night()||S.mode==='kayit'||!r.yol.osm)return;
+ yolT=setTimeout(async()=>{try{if(!r.yol?.osm){const y=await yolLoad(r,0,6e4);if(S.nav?.r===r)return;r.yol=y}if(!cur())return;put();if(!night()||S.mode==='kayit'||S.fixed||!r.yol.osm)return;
    for(const o of Object.values(S.routes)){if(!o.yol?.osm){const y=await yolLoad(o,0,6e4);if(!cur())return;o.yol=y}}nightUI(r)}catch{}},900)}
 function nightUI(r){const A=Object.entries(S.routes).filter(([,o])=>o!==r&&o.yol?.osm&&!o.ferry&&o.len<=6e4&&r.len<=6e4&&(!o.toll||r.toll||!$('toll').checked)&&o.time<=Math.max(r.time*1.25,r.time+300)&&nightRisk(o.yol)<=nightRisk(r.yol)*.75&&nightRisk(r.yol)-nightRisk(o.yol)>=2).sort((a,b)=>nightRisk(a[1].yol)-nightRisk(b[1].yol))[0],B=$('yolN');
  const y=r.yol,all=y.st.lit+y.st.dark+y.st.bil,pct=x=>Math.round(x/all*100);B.replaceChildren(el('div',0,'Gece: yolun %'+pct(y.st.lit)+' kadarı aydınlatılmış, %'+pct(y.st.dark)+' karanlık, %'+pct(y.st.bil)+' için bilgi yok.'));
@@ -74,12 +74,16 @@ function yolWarn(n,v,free){const y=n.r.yol;if(!y||n.off)return;const kmh=v*3.6,r
   if(!on)continue;if(Y.said.some(s=>s.k===e.k&&Date.now()-s.t<6e5&&dist(s.p,e.p)<80)){e.said=1;continue}
   if(!free&&e.k!=='viraj'||speaking()||Date.now()-Y.last<5000)return;
   e.said=1;Y.last=Date.now();Y.said=[...Y.said.slice(-60),{k:e.k,p:e.p,t:Y.last}];const t=yolSay(e,d,kmh);msg(t,7000);say(t.replace(/(\d) km/g,'$1 kilometre').replace(/(\d) m\b/g,'$1 metre'));return}}
-// ---- yol kalitesi haritası: görünen bölge
-function ykUI(){$('ykBtn').replaceChildren(el('span',0,'Yol kalitesi haritası'),el('span',0,Y.on?'Açık':'Kapalı'))}
-function ykDraw(){const E=Y.on?Y.E||[]:[];map.getSource('yk')?.setData({type:'FeatureCollection',features:E.map(e=>e.type==='way'?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:e.geometry.map(p=>[p.lon,p.lat])}}:{type:'Feature',properties:{},geometry:{type:'Point',coordinates:[e.lon,e.lat]}})})}
-async function ykLoad(){if(!Y.on||S.nav)return;const b=map.getBounds(),B=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()],o=Y.box;if(B[2]-B[0]>.6||B[3]-B[1]>.6){msg('Yol kalitesini görmek için haritayı yaklaştır.');return}if(o&&B[0]>=o[0]&&B[1]>=o[1]&&B[2]<=o[2]&&B[3]<=o[3])return;
- const h=Math.max(.02,(B[2]-B[0])*.4),w=Math.max(.02,(B[3]-B[1])*.4),X=[B[0]-h,B[1]-w,B[2]+h,B[3]+w].map(x=>+x.toFixed(4)),id=Y.id=(Y.id||0)+1,H='[highway~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"]';msg('Yol durumu yükleniyor…',0);
- try{const E=await over('[out:json][timeout:20][bbox:'+X+'];(way'+H+'[smoothness~"^(bad|very_bad|horrible|very_horrible|impassable)$"];way'+H+'[surface~"'+BAD.source+'"];node[traffic_calming];);out tags geom qt 4000;');if(id!==Y.id||!Y.on)return;Y.box=X;Y.E=E.filter(e=>e.type==='way'?e.geometry&&isBad(e.tags||{}):isBump(e.tags||{}));ykDraw();
-  const w=Y.E.filter(e=>e.type==='way').length,k=Y.E.length-w;msg(Y.E.length?'Turuncu çizgi bozuk veya asfaltsız yol ('+w+'), sarı nokta kasis ('+k+').':'Bu bölgede kayıtlı bozuk yol veya kasis yok. Kayıt olmaması yolun iyi olduğunu göstermez.',9000)}catch{if(id===Y.id)msg('Yol durumu alınamadı. Biraz sonra tekrar dene.')}}
-$('ykBtn').onclick=()=>{Y.on=!Y.on;ykUI();ykDraw();if(Y.on){if(!$('more').hidden)$('grip').click();ykLoad()}else msg('')};ykUI();let ykT;map.on('moveend',()=>{clearTimeout(ykT);if(Y.on&&!S.nav&&!S.dest)ykT=setTimeout(ykLoad,900)});
+// ---- harita katmanları: yol kalitesi veya virajlı yollar, görünen bölge
+const LAY={yol:['ykBtn',.6,'Yol durumu'],viraj:['vkBtn',.4,'Virajlı yollar']};
+function ykUI(){for(const k in LAY)$(LAY[k][0]).setAttribute('aria-pressed',Y.on===k);const G=$('legend');show('legend',!!Y.on);G.replaceChildren(...(Y.on==='viraj'?[['v1','Az virajlı'],['v2','Virajlı'],['v3','Çok virajlı']]:Y.on?[['b','Bozuk yol'],['k','Kasis']]:[]).map(([c,t])=>{const x=el('span',0,t);x.prepend(el('i',c));return x}))}
+function ykDraw(){map.getSource('yk')?.setData({type:'FeatureCollection',features:Y.on&&Y.F||[]})}
+const ftr=(p,t,c)=>({type:'Feature',properties:p,geometry:{type:t,coordinates:c}});
+async function ykLoad(){const on=Y.on;if(!on||S.nav)return;const[,mx,nm]=LAY[on],b=map.getBounds(),B=[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()],o=Y.box;if(B[2]-B[0]>mx||B[3]-B[1]>mx){msg('Yolları görmek için haritayı yaklaştır.');return}if(o&&B[0]>=o[0]&&B[1]>=o[1]&&B[2]<=o[2]&&B[3]<=o[3])return;
+ const h=Math.max(.02,(B[2]-B[0])*.3),w=Math.max(.02,(B[3]-B[1])*.3),X=[B[0]-h,B[1]-w,B[2]+h,B[3]+w].map(x=>+x.toFixed(4)),id=Y.id=(Y.id||0)+1,H='[highway~"^(trunk|primary|secondary|tertiary|unclassified|residential|living_street)(_link)?$"]';msg(nm+' yükleniyor…',0);
+ try{const E=await over('[out:json][timeout:20][bbox:'+X+'];'+(on==='viraj'?'way[highway~"^(primary|secondary|tertiary|unclassified)$"];out geom qt 6000;':'(way'+H+'[smoothness~"^(bad|very_bad|horrible|very_horrible|impassable)$"];way'+H+'[surface~"'+BAD.source+'"];node[traffic_calming];);out tags geom qt 4000;'));if(id!==Y.id||Y.on!==on)return;Y.box=X;
+  if(on==='viraj'){Y.F=E.filter(e=>e.geometry).flatMap(e=>bends(e.geometry)).map(x=>ftr({c:x.c},'LineString',x.L));ykDraw();msg(Y.F.length?'':'Bu bölgede virajlı yol bulunamadı.');return}
+  const L=E.filter(e=>e.type==='way'?e.geometry&&isBad(e.tags||{}):isBump(e.tags||{}));Y.F=L.map(e=>e.type==='way'?ftr({c:0},'LineString',e.geometry.map(p=>[p.lon,p.lat])):ftr({},'Point',[e.lon,e.lat]));ykDraw();
+  const w=L.filter(e=>e.type==='way').length,k=L.length-w;msg(L.length?'Bozuk veya asfaltsız yol: '+w+', kasis: '+k+'.':'Bu bölgede kayıtlı bozuk yol veya kasis yok. Kayıt olmaması yolun iyi olduğunu göstermez.',9000)}catch{if(id===Y.id)msg(nm+' alınamadı. Biraz sonra tekrar dene.')}}
+for(const k in LAY)$(LAY[k][0]).onclick=()=>{Y.on=Y.on===k?'':k;Y.F=[];Y.box=null;Y.id=(Y.id||0)+1;ykUI();ykDraw();if(Y.on){if(!$('more').hidden)$('grip').click();ykLoad()}else msg('')};ykUI();let ykT;map.on('moveend',()=>{clearTimeout(ykT);if(Y.on&&!S.nav&&!S.dest)ykT=setTimeout(ykLoad,900)});
 for(const[i,k]of[['wYol','warnYol'],['wKam','warnKam']]){$(i).checked=store.get(k)!=='0';$(i).onchange=e=>store.set(k,e.target.checked?'1':'0')}

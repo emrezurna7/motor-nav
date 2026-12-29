@@ -29,7 +29,7 @@
 <div id="netOff" hidden>İnternet yok</div>
 <section id="turn" hidden><div class="now"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></div><div id="then" hidden></div></section>
 <div id="msg" role="status" hidden></div>
-<div id="fabs"><div id="lean" hidden><svg id="leanI" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M8 7h8M12 16a2.5 2.5 0 1 0 .01 0"/></svg><b id="leanN"></b><span id="leanD"></span></div><button id="talkBtn"></button><button id="hzBtn"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="d3Btn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
+<div id="fabs"><div id="legend" hidden></div><div id="lean" hidden><svg id="leanI" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M8 7h8M12 16a2.5 2.5 0 1 0 .01 0"/></svg><b id="leanN"></b><span id="leanD"></span></div><button id="talkBtn"></button><button id="hzBtn"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="d3Btn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
 <section id="home" class="sheet">
  <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true"></button>
  <div id="quick"></div>
@@ -37,7 +37,8 @@
   <div id="wx" hidden></div>
   <article id="tip"><header><span id="tipCat"></span><button id="tipNext">Başka bilgi</button></header><h2 id="tipT"></h2><p id="tipP"></p></article>
   <div id="recent" hidden></div>
-  <button id="ykBtn" class="wide"></button>
+  <button id="rotaBtn" class="wide"><span>Rotalarım ve turlar</span></button>
+  <div class="row lay"><button id="vkBtn">Virajlı yollar</button><button id="ykBtn">Yol kalitesi</button></div>
   <button id="bikeBtn" class="wide"></button>
   <button id="ridesBtn" class="wide" hidden></button>
  </div>
@@ -51,7 +52,7 @@
  <p id="yolP" hidden></p>
  <div id="yolN" hidden></div>
  <div id="stops"></div>
- <div class="links"><button id="addStop">Mola ekle</button><button id="sendRide" hidden>Rotayı gruba gönder</button><button id="setT"></button></div>
+ <div class="links"><button id="detayBtn">Rota ayrıntıları</button><button id="addStop">Mola ekle</button><button id="sendRide" hidden>Rotayı gruba gönder</button><button id="setT"></button></div>
  <button id="go" class="main">Başla</button>
 </section>
 <section id="nav" class="sheet" hidden>
@@ -103,6 +104,8 @@
  <p class="credit">Harita: OpenFreeMap, OpenStreetMap. Rota: Valhalla, TomTom. Arama: Photon, Nominatim. Hava: Open-Meteo.</p>
 </section>
 <section id="rides" class="panel" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
+<section id="rotalar" class="panel" aria-label="Rotalarım" hidden><header class="head"><h2>Rotalarım</h2><button id="rotalarX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="rotalarBody"></div></section>
+<section id="detay" class="panel" aria-label="Rota ayrıntıları" hidden><header class="head"><h2>Rota ayrıntıları</h2><button id="detayX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="detayBody"></div></section>
 <section id="bike" class="panel" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
 <section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>

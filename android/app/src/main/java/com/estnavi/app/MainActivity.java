@@ -48,6 +48,13 @@ public class MainActivity extends Activity implements LocationListener {
         web.addJavascriptInterface(new Bridge(), "EstNative");
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onPermissionRequest(PermissionRequest r) { ui.post(() -> askMic(r)); }
+            @Override public boolean onShowFileChooser(WebView v, android.webkit.ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (picked != null) picked.onReceiveValue(null);
+                picked = cb;
+                try { startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), PICK); }
+                catch (ActivityNotFoundException e) { picked = null; return false; }
+                return true;
+            }
         });
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) { return asset(r.getUrl()); }
@@ -107,6 +114,22 @@ public class MainActivity extends Activity implements LocationListener {
         if (Build.VERSION.SDK_INT >= 31) p.add(Manifest.permission.BLUETOOTH_CONNECT);
         if (Build.VERSION.SDK_INT >= 33) p.add(Manifest.permission.POST_NOTIFICATIONS);
         requestPermissions(p.toArray(new String[0]), MIC);
+    }
+
+    // GPX aç ve kaydet: yeri telefonun kendi dosya ekranında kullanıcı seçer
+    private static final int PICK = 21, SAVE = 22;
+    private android.webkit.ValueCallback<Uri[]> picked;
+    private String saving;
+    @Override protected void onActivityResult(int code, int result, Intent d) {
+        super.onActivityResult(code, result, d);
+        Uri u = result == RESULT_OK && d != null ? d.getData() : null;
+        if (code == PICK && picked != null) { picked.onReceiveValue(u == null ? null : new Uri[]{u}); picked = null; }
+        if (code == SAVE && saving != null) {
+            String t = saving; saving = null;
+            if (u == null) return;
+            try (java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt")) { o.write(t.getBytes(java.nio.charset.StandardCharsets.UTF_8)); js("msg('GPX dosyası kaydedildi.')"); }
+            catch (Exception e) { js("msg('Dosya kaydedilemedi.')"); }
+        }
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] g) {
@@ -351,6 +374,11 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
         @JavascriptInterface public void remind(String id, double at, String title, String text) { ui.post(() -> RemindReceiver.set(MainActivity.this, id, (long) at, title, text)); }
+        @JavascriptInterface public void saveFile(String name, String text) { ui.post(() -> {
+            saving = text;
+            try { startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("application/gpx+xml").putExtra(Intent.EXTRA_TITLE, name), SAVE); }
+            catch (ActivityNotFoundException e) { saving = null; js("msg('Dosya kaydedilemedi.')"); }
+        }); }
         @JavascriptInterface public void unremind(String id) { ui.post(() -> RemindReceiver.cancel(MainActivity.this, id)); }
         @JavascriptInterface public void askNotify() { ui.post(() -> { if (Build.VERSION.SDK_INT >= 33 && !has(Manifest.permission.POST_NOTIFICATIONS)) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 4); }); }
         @JavascriptInterface public void share(String t) { ui.post(() ->

@@ -3,7 +3,7 @@
 const cleanName=n=>String(n||'').replace(/\s+/g,' ').trim().slice(0,60);
 function stopsUI(){$('stops').replaceChildren(...S.stops.map((s,i)=>{const r=el('div','ride'),b=el('button','ic');b.innerHTML='<svg class="i"><use href="#i-x"/></svg>';b.setAttribute('aria-label',s.n+' molasını sil');b.onclick=()=>{S.stops.splice(i,1);plan()};r.append(el('div',0,'Mola: '+s.n),b);return r}));
  S.stopM?.forEach(m=>m.remove());S.stopM=S.stops.map(s=>new maplibregl.Marker({color:'#0f766e',scale:.8}).setLngLat(s.c).addTo(map));
- show('sendRide',T.on&&T.links.size>0);sheet()}
+ show('sendRide',T.on&&T.links.size>0&&!S.fixed);sheet()}
 $('addStop').onclick=async()=>{if(S.stops.length>=5){msg('En çok 5 mola eklenebilir.');return}S.adding=true;msg('Mola yerini yukarıdan ara veya haritada dokun.',0);$('q').value='';
  const r=S.routes[S.mode];if(!r)return;const L=await fuelOnRoute(r,0,Math.min(r.len,1e5)).catch(()=>[]);
  if(S.adding&&!$('q').value&&L.length){msg('');listResults(L.slice(0,6).map(x=>placeRow('fuel',x.n,'Rotada, '+fD(x.at)+' sonra',()=>{show('results',false);setDest(x.c,x.n)})))}};
@@ -48,5 +48,5 @@ let wayT;function wayUI(){clearTimeout(wayT);const r=S.routes[S.mode],id=S.req;i
  wayT=setTimeout(async()=>{try{r.wx=wayWarn(await wayWx(r));if(id===S.req&&S.routes[S.mode]===r)put(r.wx)}catch{if(id===S.req&&S.routes[S.mode]===r){put('');$('way').textContent='Yol boyunca hava bilgisi alınamadı.'}}},700)}
 async function wayRide(n){if(S.sim||Date.now()-(S.wayAt||0)<12e5)return;S.wayAt=Date.now();try{const t=wayWarn(await wayWx(n.r,n.at)),k=(t.match(/fırtına|kar |buzlu yağmur|yoğun sis|sis|yoğun yağmur|yağmur|rüzgâr|buzlanma/g)||[]).join();if(t&&S.nav&&S.waySaid!==k){S.waySaid=k;msg(t,9000);say(t.replace(/ km/g,' kilometre').replace(/ \([^)]*\)/g,''))}}catch{}}
 // ---- sürüş menüsü
-$('navMore').onclick=()=>{show('navSend',T.on&&T.links.size>0);$('navGroup').textContent=T.on?'Grup ekranı':'Grup kur veya katıl';show('navMenu',true)};
+$('navMore').onclick=()=>{show('navSend',T.on&&T.links.size>0&&!S.nav?.r.fixed);$('navGroup').textContent=T.on?'Grup ekranı':'Grup kur veya katıl';show('navMenu',true)};
 $('navMenuX').onclick=()=>show('navMenu',false);$('navGroup').onclick=()=>{show('navMenu',false);show('talk',true)};$('hzNav').onclick=()=>show('hzNew',true);

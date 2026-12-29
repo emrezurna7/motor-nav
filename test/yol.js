@@ -36,6 +36,6 @@ await p.evaluate(()=>{store.set('warnKam','0');store.set('warnYol','0')});assert
 // sunucu yanıt vermezse
 await p.evaluate(()=>{goHome();Y.cache=[]});fail=true;await p.evaluate(e=>setDest(e,'Test'),A[A.length-1]);await p.waitForSelector('#yolP:visible',{timeout:30000});assert.match(await p.textContent('#yolP'),/1 keskin viraj.*alınamadı/);
 // yol kalitesi haritası
-fail=false;await p.evaluate(()=>goHome());await p.waitForTimeout(700);if(await p.isHidden('#ykBtn'))await p.click('#grip');await p.click('#ykBtn');await p.waitForSelector('#msg:has-text("Turuncu")');assert.match(await p.textContent('#msg'),/\(2\), sarı nokta kasis \(2\)/);
+fail=false;await p.evaluate(()=>goHome());await p.waitForTimeout(700);if(await p.isHidden('#ykBtn'))await p.click('#grip');await p.click('#ykBtn');await p.waitForSelector('#msg:has-text("asfaltsız")');assert.match(await p.textContent('#msg'),/yol: 2, kasis: 2/);
 assert.equal(await p.evaluate(async()=>(await map.getSource('yk').getData()).features.length),4);await p.evaluate(()=>{store.set('theme','light');theme()});await p.waitForTimeout(700);assert.equal(await p.evaluate(async()=>(await map.getSource('yk').getData()).features.length),4,'tema sonrası');if(O)await p.screenshot({path:O+'/y2.png'});
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});
