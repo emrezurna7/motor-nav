@@ -51,7 +51,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 #cards b{display:block;font-size:24px;line-height:1.15;font-weight:800;white-space:nowrap}#cards small{display:block;color:var(--dim);font-weight:500;font-size:14px}
 #cards [aria-pressed=true]{border-color:var(--acc);background:var(--bg)}
 .sw{display:flex;align-items:center;justify-content:space-between;min-height:50px;margin:0}.sw input{appearance:none;width:52px;height:32px;margin:0;border-radius:20px;background:var(--line);position:relative;cursor:pointer}.sw input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw input:checked{background:var(--acc)}.sw input:checked::after{left:24px}
-#setT{min-height:44px;padding:0;background:none;color:var(--acc);font-size:16px;margin-bottom:8px}#plan .main{flex:2;font-size:21px}
+.links{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:8px}.links button{min-height:44px;padding:0;background:none;color:var(--acc);font-size:16px;text-align:left}#cards.two{grid-template-columns:1fr 1fr}#plan .main{flex:2;font-size:21px}
 .dash{display:flex;align-items:center;gap:12px;margin-bottom:12px}
 #speed{text-align:center;border-radius:14px;padding:8px 10px 4px;min-width:76px;background:var(--soft)}#speed b{display:block;font-size:40px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}#speed span{font-size:14px;color:var(--dim)}#speed.over{background:var(--red);color:#fff}#speed.over span{color:#fff}
 #limit{width:62px;height:62px;flex:none;border:7px solid #d1261c;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-size:24px;line-height:1;padding-top:3px;font-weight:800;letter-spacing:-.03em}
@@ -109,7 +109,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
  <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
  <div id="cards" role="group" aria-label="Rota tipi"></div>
  <label id="tollL" class="sw"><span>Ücretli yoldan kaçın</span><input type="checkbox" id="toll" checked></label>
- <button id="setT"></button>
+ <div class="links"><button id="curvy">Virajlı yol bul</button><button id="setT"></button></div>
  <div class="row"><button id="demo">Önizle</button><button id="go" class="main">Başla</button></div>
 </section>
 <section id="nav" class="sheet" hidden>
@@ -335,9 +335,9 @@ const fT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' dk':Math.floor
 // ---- servisler
 async function getJSON(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
-async function fetchRoute(m,from,to,heading){
+async function fetchRoute(m,from,to,heading,via){
  const pt={lon:from[0],lat:from[1]};if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
- const body={locations:[pt,{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers'};
+ const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500}]:[]),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers'};
  const j=await getJSON(API.route+'?json='+encodeURIComponent(JSON.stringify(body)));
  const leg=j.trip.legs[0],line=decode(leg.shape),cum=[0];
  for(let i=1;i<line.length;i++)cum[i]=cum[i-1]+dist(line[i-1],line[i]);
@@ -388,9 +388,9 @@ async function plan(){
 const ttOpt=()=>({key:CFG.key,style:CFG.style,noToll:$('toll').checked});
 function cards(loading){$('demo').hidden=false;const live=Object.keys(S.routes).some(k=>k[0]==='t');
  $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Araç arası hesabı için canlı trafiği aç';
- const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):MODES;
+ const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.viraj?[...MODES,CURVY]:MODES;$('cards').classList.toggle('two',list.length===4);show('curvy',!loading&&!S.routes.viraj&&!!Object.keys(S.routes).length);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
-  const t=document.createElement('b'),s=document.createElement('small');t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.car?', arabayla '+fT(r.car):''):'';
+  const t=document.createElement('b'),s=document.createElement('small');t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
   b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw()};return b}));
  const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=$('demo').disabled=!ok;sheet()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
@@ -457,12 +457,12 @@ function onFix(p,speed,heading,acc){
  else if(d<=far&&d>near&&!sd){n.said[k]='far';say(fD(d).replace(' km',' kilometre').replace(' m',' metre')+' sonra. '+(m.verbal_transition_alert_instruction||m.instruction))}
  const jam=(r.jams||[]).find(s=>s.from>n.at&&s.from-n.at<Math.max(300,speed*15)&&s.to-s.from>100&&!s.said);
  if(jam&&d>near+80){jam.said=true;const t=fD(jam.from-n.at)+' sonra trafik sıkışık, yavaşla.';msg(t);if(!speaking())say(t)}
- if(CFG.key&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
+ if(CFG.key&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
  const sec=remain(r,n.at),e=$('eta'),s=document.createElement('small');s.textContent=fT(sec)+', '+fD(left);
  e.replaceChildren(new Date(Date.now()+sec*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),s)}
 async function reroute(p,heading){const n=S.nav;if(n.busy||Date.now()-n.last<10000)return;n.busy=true;n.last=Date.now();msg('Rotadan çıktın, yenisi hesaplanıyor…',0);
- try{let r;if(CFG.key)try{[r]=await trafficRoutes(p,S.dest,{...ttOpt(),heading});r.name='Motora en iyi'}catch{}
-  if(!r){S.mode=MODES.some(m=>m.id===S.mode)?S.mode:'ara';r=await fetchRoute(MODES.find(m=>m.id===S.mode),p,S.dest,heading)}else S.mode='t0';
+ try{let r;const cv=S.mode==='viraj';if(cv){let v=n.r.via;if(v&&project(v,n.r,0,Infinity).at<n.at+500)v=null;r=await fetchRoute(CURVY,p,S.dest,heading,v);r.via=v;r.name='Virajlı'}else if(CFG.key)try{[r]=await trafficRoutes(p,S.dest,{...ttOpt(),heading});r.name='Motora en iyi'}catch{}
+  if(!r){S.mode=MODES.some(m=>m.id===S.mode)?S.mode:'ara';r=await fetchRoute(MODES.find(m=>m.id===S.mode),p,S.dest,heading)}else S.mode=cv?'viraj':'t0';
   if(S.nav!==n)return;
   const f=n.follow;S.nav=newNav(r);S.nav.follow=f;S.nav.last=n.last;S.routes={[S.mode]:r};cards();draw();msg('')}
  catch{if(S.nav===n)msg('Yeni rota alınamadı, tekrar denenecek.')}finally{n.busy=false}}
@@ -635,6 +635,33 @@ $('alertX').onclick=()=>show('alert',false);$('alert112').onclick=$('sos112').on
 // Tarayıcıda darbe ölçümü (Android uygulamasında telefonun kendi sensörü kullanılır)
 if(!N)window.addEventListener('devicemotion',e=>{const a=e.accelerationIncludingGravity;if(a&&Math.hypot(a.x,a.y,a.z)>39)hitG()});
 async function motionOk(){try{if(!N&&crashOn()&&window.DeviceMotionEvent?.requestPermission)await DeviceMotionEvent.requestPermission()}catch{}}
+'use strict';
+// Virajlı rota: farklı ara noktalardan geçen yolları dener, viraj miktarını ölçer, en virajlısını seçer.
+const CURVY={id:'viraj',name:'Virajlı',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}};
+function sample(r,step){const o=[];let i=0;for(let d=0;d<=r.len;d+=step){while(i<r.cum.length-2&&r.cum[i+1]<d)i++;const a=r.line[i],b=r.line[i+1],t=(d-r.cum[i])/((r.cum[i+1]-r.cum[i])||1);o.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])])}return o}
+function curviness(r){ // km başına viraj derecesi ve git-gel oranı
+ const P=sample(r,25),cos=Math.cos(P[0][1]*rad),seen=new Map(),turns=r.man.map(m=>m.at);let deg=0,back=0,k=0;
+ for(let i=2;i<P.length;i++){const at=i*25,h1=bearing(P[i-2],P[i-1]),h2=bearing(P[i-1],P[i]),d=Math.abs((h2-h1+540)%360-180);
+  while(k<turns.length-1&&turns[k+1]<=at)k++;
+  const nearTurn=Math.min(Math.abs(at-turns[k]),Math.abs(at-(turns[k+1]??1e9)))<70; // kavşak dönüşü viraj değildir
+  if(!nearTurn&&d>=4&&d<=60)deg+=d;
+  const key=Math.round(P[i][0]*cos*2500)+','+Math.round(P[i][1]*2500),s=seen.get(key);if(s!=null&&i-s>20)back++;else if(s==null)seen.set(key,i)}
+ return{deg:deg/(r.len/1000),back:back/P.length}}
+async function findCurvy(from,to,on){
+ const d=dist(from,to);if(d<8000)throw new Error('kısa');
+ const cos=Math.cos((from[1]+to[1])/2*rad),dx=(to[0]-from[0])*cos,dy=to[1]-from[1],L=[];
+ const tries=[null,[.5,.2],[.5,-.2],[.4,.36],[.6,-.36]];
+ for(let i=0;i<tries.length;i++){on?.(i+1,tries.length);const t=tries[i],via=t&&[from[0]+(dx*t[0]-dy*t[1])/cos,from[1]+dy*t[0]+dx*t[1]];
+  try{const r=await fetchRoute(CURVY,from,to,null,via);const c=curviness(r);r.curvy=c.deg;r.back=c.back;r.via=via;if(!r.ferry||!via)L.push(r)}catch{}}
+ if(!L.length)throw new Error('yok');
+ const fast=Math.min(...L.map(r=>r.time)),ok=L.filter(r=>r.time<=fast*1.8&&r.back<.06);
+ return (ok.length?ok:L.filter(r=>r.time===fast)).sort((a,b)=>score(b)-score(a))[0]}
+const score=r=>r.curvy/Math.sqrt(r.time); // biraz daha viraj için yolu çok uzatma
+$('curvy').onclick=async()=>{const from=origin(),id=S.req;if(!from||!S.dest)return;$('curvy').disabled=true;
+ try{const r=await findCurvy(from,S.dest,(i,n)=>msg('Virajlı yol aranıyor, '+i+' / '+n,0));if(id!==S.req)return;
+  const o=S.routes.otoyolsuz;if(o&&Math.abs(o.len-r.len)<200){o.curvy=r.curvy;S.mode=S.userMode='otoyolsuz';cards();draw();fit();msg('En virajlı yol zaten Otoyolsuz seçeneği.');return}
+  r.name='Virajlı';S.routes.viraj=r;S.mode=S.userMode='viraj';cards();draw();fit();msg('')}
+ catch(e){if(id===S.req)msg(e.message==='kısa'?'Virajlı rota için varış en az 8 km uzakta olmalı.':'Virajlı yol bulunamadı. Biraz sonra tekrar dene.')}finally{$('curvy').disabled=false}};
 'use strict';
 // Günün bilgisi: her gün sıradaki. Genel bilgidir; motorun kullanım kitabı önceliklidir.
 const TIPS=`Sürüş|Baktığın yere gidersin|Virajda gözünü çukura ya da bariyere değil, çıkmak istediğin noktaya çevir. Motor bakışını izler.
