@@ -1,0 +1,14 @@
+{
+ "kod": 11,
+ "ad": "1.8",
+ "sha": "46f031932121bfc39450adde17c9464cf7c91dc1b2de7677b6f2ae6828ecd50d",
+ "mb": 0.6,
+ "yeni": [
+  "Uygulama yeni sürümü kendisi haber verir ve kurar",
+  "Kalıcı odalar, oda yöneticisi ve herkeste aynı rota",
+  "Virajlı, deniz ve doğa manzaralı tur önerileri",
+  "Yazım hatasını düzelten arama",
+  "Hava durumu ICON-EU modelinden",
+  "Köprü ve otoyol ücretleri kendiliğinden yenilenir"
+ ]
+}
