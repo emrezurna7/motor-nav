@@ -64,4 +64,4 @@ let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
 window.__est.back=()=>{for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
-quick();recents();tip();rideBtn();theme();
+talkUI();quick();recents();tip();rideBtn();theme();

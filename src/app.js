@@ -7,6 +7,7 @@ const MODES=[
  {id:'otoyolsuz',name:'Otoyolsuz',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const CFG={key:store.get('ttkey'),style:store.get('style')||'normal'};
+if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...n){while(this.firstChild)this.firstChild.remove();this.append(...n)}; // eski WebView
 // Android uygulamasının köprüsü; tarayıcıda yoktur.
 const N=window.EstNative||null;
@@ -123,7 +124,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
  const wide=innerWidth>innerHeight&&innerHeight<=520;map.fitBounds(b,wide?{padding:{top:90,left:Math.min(440,innerWidth*.54)+30,right:30,bottom:30},maxZoom:16,bearing:0,pitch:0}:{padding:{top:110,left:40,right:40,bottom:$('plan').offsetHeight+30},maxZoom:16,bearing:0,pitch:0})}
 
 // ---- konum
-function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];
+function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();
  if(S.nav)logFix(S.pos,c.speed||0);onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}

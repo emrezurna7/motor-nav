@@ -54,8 +54,11 @@
  <div id="talkOff"><label>Adın<input id="nick" maxlength="20" autocomplete="nickname"></label>
   <button id="mk" class="main">Grup kur</button>
   <form id="join"><input id="codeIn" placeholder="Grup kodu" aria-label="Grup kodu" autocapitalize="characters" autocomplete="off"><button>Katıl</button></form>
+  <p>Gruptayken konumunu yalnızca gruptakiler görür. Katıldıktan sonra kapatabilirsin.</p>
   <p>İnterkomunu önce telefonun Bluetooth ayarlarından bağla.</p></div>
  <div id="talkOn" hidden><div id="code"></div><button id="share" class="main">Davet gönder</button>
+  <label class="sw"><span>Konumumu grupla paylaş</span><input type="checkbox" id="sharePos"></label>
+  <div id="fList"></div>
   <label>Mikrofon<select id="micSel"></select></label>
   <div class="row"><button id="micBtn"></button><button id="leave">Gruptan çık</button></div></div>
 </section>

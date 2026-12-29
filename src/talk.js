@@ -1,7 +1,7 @@
 'use strict';
 // Grup sohbeti: ses telefondan telefona gider (WebRTC). İlk giren "g-KOD" adını alır,
 // sonrakiler ondan kişi listesini alıp herkesi tek tek arar.
-const T={peer:null,code:null,mic:null,calls:new Map(),host:null,guests:new Map(),muted:false,on:false,try:0,timer:null,gen:0};
+const T={peer:null,code:null,mic:null,calls:new Map(),host:null,guests:new Map(),links:new Map(),muted:false,on:false,try:0,timer:null,gen:0};
 const PRE='motornav1-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',myName=()=>($('nick').value.trim()||'Sürücü').slice(0,20);
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>ABC[x%ABC.length]).join('');
 function talkUI(t){const c=T.calls.size;$('talkState').textContent=t||(!T.on?'':c?'Bağlı: '+[...T.calls.values()].map(x=>x.name).join(', '):'Arkadaşların bekleniyor');
@@ -23,7 +23,7 @@ async function joinGroup(code){
  T.on=true;T.code=code;store.set('nick',$('nick').value.trim());talkUI('Mikrofon açılıyor…');
  try{await setMic()}catch{leaveGroup();msg('Mikrofon izni verilmedi veya mikrofon bulunamadı.');return}
  if(T.on){connect();wake()}}
-function drop(){const p=T.peer;T.peer=T.host=null;T.gen++;p?.destroy();T.guests.clear();for(const id of [...T.calls.keys()])hang(id)}
+function drop(){const p=T.peer;T.peer=T.host=null;T.gen++;p?.destroy();T.guests.clear();T.links.clear();for(const id of [...F.keys()])forget(id);fList();for(const id of [...T.calls.keys()])hang(id)}
 function leaveGroup(){T.on=false;clearTimeout(T.timer);T.try=0;drop();T.mic?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.mic=null;T.code=null;if(N)N.setActive(!!S.nav,false);if(!S.nav){S.wake?.release?.();S.wake=null}talkUI()}
 function again(){if(!T.on)return;drop();clearTimeout(T.timer);talkUI('Bağlantı koptu, yeniden bağlanıyor…');
  T.timer=setTimeout(connect,Math.min(15000,800*2**T.try++)+Math.random()*1200)}
@@ -34,13 +34,13 @@ function keep(p,live){let k=0,was=false;p.on('open',()=>{k=0;was=true});
  return e=>was&&['network','server-error','socket-error','socket-closed'].includes(e.type)}
 function connect(){if(!T.on)return;const g=++T.gen,p=T.peer=new Peer(PRE+T.code,API.peer),live=()=>T.on&&g===T.gen,soft=keep(p,live);talkUI('Bağlanıyor…');
  p.on('open',()=>{if(!live())return;T.try=0;talkUI()});
- p.on('connection',c=>{c.on('open',()=>{if(!live())return;T.guests.set(c.peer,c);c.send({name:myName(),ids:[...T.guests].filter(([x])=>x!==c.peer).map(([x,g])=>[x,g.metadata?.name])})});c.on('close',()=>T.guests.delete(c.peer))});
+ p.on('connection',c=>{if(T.guests.size>=7){c.close();return}c.on('open',()=>{if(!live())return;T.guests.set(c.peer,c);link(c,c.metadata?.name);c.send({name:myName(),ids:[...T.guests].filter(([x])=>x!==c.peer).map(([x,g])=>[x,g.metadata?.name])})});c.on('close',()=>T.guests.delete(c.peer))});
  answer(p,live);
  p.on('error',e=>{if(!live()||soft(e))return;if(e.type==='unavailable-id'&&!T.calls.size){T.gen++;p.destroy();guest()}else if(e.type!=='peer-unavailable')again()});}
-function guest(){const g=++T.gen,p=T.peer=new Peer(API.peer),live=()=>T.on&&g===T.gen,soft=keep(p,live);answer(p,live);
+function guest(){const g=++T.gen,p=T.peer=new Peer(API.peer),live=()=>T.on&&g===T.gen,soft=keep(p,live);answer(p,live);p.on('connection',c=>{if(!live()||c.label!=='f'||T.links.size>=7){c.close();return}link(c,c.metadata?.name)});
  let ok=false;setTimeout(()=>{if(live()&&!ok)again()},12000);
  p.on('open',()=>{if(!live()||T.host)return;const c=T.host=p.connect(PRE+T.code,{reliable:true,metadata:{name:myName()}});
-  c.on('data',d=>{if(!live()||ok||!Array.isArray(d?.ids))return;ok=true;T.try=0;for(const [id,n] of [[c.peer,d.name],...d.ids.slice(0,6)])ring(p,String(id),String(n||'Sürücü').slice(0,20));talkUI()});
+  c.on('data',d=>{if(!live()||ok||!Array.isArray(d?.ids))return;ok=true;T.try=0;for(const [id,n] of [[c.peer,d.name],...d.ids.slice(0,6)]){const x=String(id),nm=String(n||'Sürücü').slice(0,20);ring(p,x,nm);link(x===c.peer?c:p.connect(x,{label:'f',reliable:true,metadata:{name:myName()}}),nm)}talkUI()});
   c.on('close',()=>live()&&again())});
  p.on('error',e=>{if(live()&&!soft(e)&&!(ok&&e.type==='peer-unavailable'))again()})}
 function ring(p,id,name){hook(p.call(id,T.mic,{metadata:{name:myName()}}),name)}
@@ -61,4 +61,4 @@ $('share').onclick=async()=>{const web=location.protocol==='https:',url=location
  try{if(N)N.share(web?text+' '+url:text);else if(navigator.share)await navigator.share(web?{text,url}:{text});else{await navigator.clipboard.writeText(web?text+' '+url:text);msg('Davet kopyalandı.')}}catch{}};
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(T.on)setMic().catch(()=>{})}); // interkom takılıp çıkınca
 {const g=/#g=([A-Z0-9]{8})/i.exec(location.hash);if(g){$('codeIn').value=g[1].toUpperCase();show('talk',true)}}
-talkUI();
+

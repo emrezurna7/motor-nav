@@ -20,7 +20,7 @@ button:active{filter:brightness(.92)}button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 input:not([type=checkbox]),select{display:block;width:100%;height:52px;padding:2px 14px 0;color:var(--fg);background:var(--soft);border:1px solid transparent;border-radius:14px}
 label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkbox]),label>select{margin-top:5px;font-weight:400}
-.row{display:flex;gap:10px}.row>*{flex:1}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.row{display:flex;gap:10px}.row>*{flex:1}.row>button{padding-inline:8px;font-size:16px;white-space:nowrap}.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #search,#turn,#msg,#results,.sheet{position:absolute;z-index:5;opacity:.999;background:var(--bg);box-shadow:var(--shade)}
 #search{top:calc(12px + env(safe-area-inset-top));left:12px;right:12px;display:flex;align-items:center;gap:4px;height:60px;padding:4px 4px 4px 18px;border-radius:18px}
 #search .ic{background:none}#q{flex:1;background:none!important;border:0!important;padding:2px 8px 0!important;font-size:18px;font-weight:600;outline:0}#q::placeholder{color:var(--dim);opacity:1}
@@ -63,6 +63,8 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 #talkState{min-height:30px;color:var(--dim)}#talk p{margin-top:12px}#join{display:flex;gap:10px;margin-top:12px}#join input{flex:1;text-transform:uppercase}#code{font-size:40px;font-weight:800;letter-spacing:.06em;margin:4px 0 10px}#share{margin-bottom:14px}
 .tot{display:grid;grid-template-columns:1.3fr .8fr 1.3fr;gap:10px;margin:14px 0 20px}.tot b{display:block;font-size:32px;line-height:1.1;font-weight:800}.tot span,.ride small{color:var(--dim)}.ride{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);font-weight:700}.ride small{display:block;font-weight:400}
 .me{width:50px;height:50px;border-radius:50%;box-shadow:0 2px 8px rgba(0,0,0,.45)}.me svg{display:block}
+.fr{width:38px;height:38px;border-radius:50%;border:3px solid #fff;color:#fff;display:grid;place-items:center;font-size:18px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.45)}.fr b{padding-top:3px}.fr span{position:absolute;top:37px;padding:3px 8px 1px;border-radius:8px;background:var(--bg);color:var(--fg);font-size:14px;font-weight:700;white-space:nowrap}.fr.lost{opacity:.5!important}
+#fList{margin-bottom:12px}#fList .ride button{min-height:44px;font-size:15px;flex:none}
 @media(orientation:landscape) and (max-height:520px){.sheet,#talk,#turn{right:auto;width:min(440px,54vw)}.sheet{border-radius:0 24px 0 0;max-height:100vh;overflow:auto}#turn .now{min-height:0;padding-block:6px}#arrow{width:56px;height:56px}#dist{font-size:36px}#road{font-size:18px}#then{display:none}#search,#results{left:calc(min(440px,54vw) + 12px)}#msg,[data-view=nav] #msg{left:calc(min(440px,54vw) + 12px);top:12px}[data-view=home] #msg,[data-view=plan] #msg{top:84px}#fabs{left:calc(min(440px,54vw) + 12px);bottom:12px}.maplibregl-ctrl-bottom-right{bottom:74px}#home,#plan{max-height:100vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head>
@@ -116,8 +118,11 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
  <div id="talkOff"><label>Adın<input id="nick" maxlength="20" autocomplete="nickname"></label>
   <button id="mk" class="main">Grup kur</button>
   <form id="join"><input id="codeIn" placeholder="Grup kodu" aria-label="Grup kodu" autocapitalize="characters" autocomplete="off"><button>Katıl</button></form>
+  <p>Gruptayken konumunu yalnızca gruptakiler görür. Katıldıktan sonra kapatabilirsin.</p>
   <p>İnterkomunu önce telefonun Bluetooth ayarlarından bağla.</p></div>
  <div id="talkOn" hidden><div id="code"></div><button id="share" class="main">Davet gönder</button>
+  <label class="sw"><span>Konumumu grupla paylaş</span><input type="checkbox" id="sharePos"></label>
+  <div id="fList"></div>
   <label>Mikrofon<select id="micSel"></select></label>
   <div class="row"><button id="micBtn"></button><button id="leave">Gruptan çık</button></div></div>
 </section>
@@ -267,6 +272,7 @@ const MODES=[
  {id:'otoyolsuz',name:'Otoyolsuz',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const CFG={key:store.get('ttkey'),style:store.get('style')||'normal'};
+if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function(...n){while(this.firstChild)this.firstChild.remove();this.append(...n)}; // eski WebView
 // Android uygulamasının köprüsü; tarayıcıda yoktur.
 const N=window.EstNative||null;
@@ -383,7 +389,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
  const wide=innerWidth>innerHeight&&innerHeight<=520;map.fitBounds(b,wide?{padding:{top:90,left:Math.min(440,innerWidth*.54)+30,right:30,bottom:30},maxZoom:16,bearing:0,pitch:0}:{padding:{top:110,left:40,right:40,bottom:$('plan').offsetHeight+30},maxZoom:16,bearing:0,pitch:0})}
 
 // ---- konum
-function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];
+function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();
  if(S.nav)logFix(S.pos,c.speed||0);onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
@@ -496,7 +502,7 @@ function speedLimit(n,kmh){const r=n.r;
 'use strict';
 // Grup sohbeti: ses telefondan telefona gider (WebRTC). İlk giren "g-KOD" adını alır,
 // sonrakiler ondan kişi listesini alıp herkesi tek tek arar.
-const T={peer:null,code:null,mic:null,calls:new Map(),host:null,guests:new Map(),muted:false,on:false,try:0,timer:null,gen:0};
+const T={peer:null,code:null,mic:null,calls:new Map(),host:null,guests:new Map(),links:new Map(),muted:false,on:false,try:0,timer:null,gen:0};
 const PRE='motornav1-',ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',myName=()=>($('nick').value.trim()||'Sürücü').slice(0,20);
 const newCode=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>ABC[x%ABC.length]).join('');
 function talkUI(t){const c=T.calls.size;$('talkState').textContent=t||(!T.on?'':c?'Bağlı: '+[...T.calls.values()].map(x=>x.name).join(', '):'Arkadaşların bekleniyor');
@@ -518,7 +524,7 @@ async function joinGroup(code){
  T.on=true;T.code=code;store.set('nick',$('nick').value.trim());talkUI('Mikrofon açılıyor…');
  try{await setMic()}catch{leaveGroup();msg('Mikrofon izni verilmedi veya mikrofon bulunamadı.');return}
  if(T.on){connect();wake()}}
-function drop(){const p=T.peer;T.peer=T.host=null;T.gen++;p?.destroy();T.guests.clear();for(const id of [...T.calls.keys()])hang(id)}
+function drop(){const p=T.peer;T.peer=T.host=null;T.gen++;p?.destroy();T.guests.clear();T.links.clear();for(const id of [...F.keys()])forget(id);fList();for(const id of [...T.calls.keys()])hang(id)}
 function leaveGroup(){T.on=false;clearTimeout(T.timer);T.try=0;drop();T.mic?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.mic=null;T.code=null;if(N)N.setActive(!!S.nav,false);if(!S.nav){S.wake?.release?.();S.wake=null}talkUI()}
 function again(){if(!T.on)return;drop();clearTimeout(T.timer);talkUI('Bağlantı koptu, yeniden bağlanıyor…');
  T.timer=setTimeout(connect,Math.min(15000,800*2**T.try++)+Math.random()*1200)}
@@ -529,13 +535,13 @@ function keep(p,live){let k=0,was=false;p.on('open',()=>{k=0;was=true});
  return e=>was&&['network','server-error','socket-error','socket-closed'].includes(e.type)}
 function connect(){if(!T.on)return;const g=++T.gen,p=T.peer=new Peer(PRE+T.code,API.peer),live=()=>T.on&&g===T.gen,soft=keep(p,live);talkUI('Bağlanıyor…');
  p.on('open',()=>{if(!live())return;T.try=0;talkUI()});
- p.on('connection',c=>{c.on('open',()=>{if(!live())return;T.guests.set(c.peer,c);c.send({name:myName(),ids:[...T.guests].filter(([x])=>x!==c.peer).map(([x,g])=>[x,g.metadata?.name])})});c.on('close',()=>T.guests.delete(c.peer))});
+ p.on('connection',c=>{if(T.guests.size>=7){c.close();return}c.on('open',()=>{if(!live())return;T.guests.set(c.peer,c);link(c,c.metadata?.name);c.send({name:myName(),ids:[...T.guests].filter(([x])=>x!==c.peer).map(([x,g])=>[x,g.metadata?.name])})});c.on('close',()=>T.guests.delete(c.peer))});
  answer(p,live);
  p.on('error',e=>{if(!live()||soft(e))return;if(e.type==='unavailable-id'&&!T.calls.size){T.gen++;p.destroy();guest()}else if(e.type!=='peer-unavailable')again()});}
-function guest(){const g=++T.gen,p=T.peer=new Peer(API.peer),live=()=>T.on&&g===T.gen,soft=keep(p,live);answer(p,live);
+function guest(){const g=++T.gen,p=T.peer=new Peer(API.peer),live=()=>T.on&&g===T.gen,soft=keep(p,live);answer(p,live);p.on('connection',c=>{if(!live()||c.label!=='f'||T.links.size>=7){c.close();return}link(c,c.metadata?.name)});
  let ok=false;setTimeout(()=>{if(live()&&!ok)again()},12000);
  p.on('open',()=>{if(!live()||T.host)return;const c=T.host=p.connect(PRE+T.code,{reliable:true,metadata:{name:myName()}});
-  c.on('data',d=>{if(!live()||ok||!Array.isArray(d?.ids))return;ok=true;T.try=0;for(const [id,n] of [[c.peer,d.name],...d.ids.slice(0,6)])ring(p,String(id),String(n||'Sürücü').slice(0,20));talkUI()});
+  c.on('data',d=>{if(!live()||ok||!Array.isArray(d?.ids))return;ok=true;T.try=0;for(const [id,n] of [[c.peer,d.name],...d.ids.slice(0,6)]){const x=String(id),nm=String(n||'Sürücü').slice(0,20);ring(p,x,nm);link(x===c.peer?c:p.connect(x,{label:'f',reliable:true,metadata:{name:myName()}}),nm)}talkUI()});
   c.on('close',()=>live()&&again())});
  p.on('error',e=>{if(live()&&!soft(e)&&!(ok&&e.type==='peer-unavailable'))again()})}
 function ring(p,id,name){hook(p.call(id,T.mic,{metadata:{name:myName()}}),name)}
@@ -556,7 +562,35 @@ $('share').onclick=async()=>{const web=location.protocol==='https:',url=location
  try{if(N)N.share(web?text+' '+url:text);else if(navigator.share)await navigator.share(web?{text,url}:{text});else{await navigator.clipboard.writeText(web?text+' '+url:text);msg('Davet kopyalandı.')}}catch{}};
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(T.on)setMic().catch(()=>{})}); // interkom takılıp çıkınca
 {const g=/#g=([A-Z0-9]{8})/i.exec(location.hash);if(g){$('codeIn').value=g[1].toUpperCase();show('talk',true)}}
-talkUI();
+
+'use strict';
+// Arkadaşlar haritada: konum yalnızca gruptaki telefonlara, doğrudan gider; sunucuda saklanmaz.
+const F=new Map(),FCOL=['#c2410c','#7e22ce','#0f766e','#be185d','#4d7c0f','#a16207','#4338ca'];let fSent=0;
+const okPos=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=85;
+const shares=()=>store.get('sharePos')!=='0';
+const onMsg={ // gelen ileti türleri
+ pos(id,d){if(!okPos(d.p))return;const f=friend(id);f.p=d.p;f.h=Number.isFinite(d.h)?d.h:null;f.v=Number.isFinite(d.v)?d.v:0;f.t=Date.now();mark(f);left(f);fList()},
+ off(id){forget(id);fList()}};
+function link(c,name){const id=c.peer;T.links.get(id)?.close();T.links.set(id,c);c.fname=String(name||'Sürücü').slice(0,20);
+ c.on('data',d=>{if(d&&typeof d==='object'&&T.links.get(id)===c&&Object.hasOwn(onMsg,d.f))onMsg[d.f](id,d)});
+ const gone=()=>{if(T.links.get(id)===c){T.links.delete(id);forget(id);fList()}};c.on('close',gone);c.on('error',gone);
+ const hi=()=>{fSent=0;sendPos()};c.open?hi():c.on('open',hi)}
+function toAll(d){let n=0;for(const c of T.links.values())if(c.open){c.send(d);n++}return n}
+function sendPos(){if(!T.on||!S.pos||!shares()||Date.now()-fSent<2500)return;fSent=Date.now();toAll({f:'pos',p:S.pos.map(x=>+x.toFixed(5)),h:S.hd??null,v:Math.round((S.spd||0)*3.6)})}
+setInterval(sendPos,5000);
+function friend(id){let f=F.get(id);if(!f){const used=[...F.values()].map(x=>x.col);f={id,col:FCOL.find(c=>!used.includes(c))||FCOL[0],name:T.links.get(id)?.fname||'Sürücü'};F.set(id,f)}return f}
+function forget(id){F.get(id)?.m?.remove();F.delete(id)}
+function mark(f){if(!f.m){const e=el('div','fr');e.style.background=f.col;e.append(el('b',0,f.name.slice(0,1).toLocaleUpperCase('tr')),el('span',0,f.name));f.m=new maplibregl.Marker({element:e})}f.m.setLngLat(f.p).addTo(map)}
+const ago=t=>Date.now()-t>60000;
+function left(f){ // geride kalan: 1,5 km'den uzak, arkada ve 20 saniyedir öyle
+ const n=S.nav;if(!n||!S.pos||S.sim)return;const d=dist(S.pos,f.p),turn=Math.abs(((bearing(S.pos,f.p)-(n.hd??0)+540)%360)-180);
+ if(d<900){f.far=0;f.told=false;return}
+ if(d<1500||turn<100){f.far=0;return}
+ f.far=f.far||Date.now();if(!f.told&&Date.now()-f.far>20000){f.told=true;const t=f.name+' geride kaldı, arada '+fD(d)+' var.';msg(t,9000);say(t.replace(' km',' kilometre'))}}
+function fList(){const L=[...F.values()];$('fList').replaceChildren(...L.map(f=>{const r=el('div','ride'),d=el('div',0,f.name),b=el('button',0,'Yanına git'),lost=ago(f.t);
+  d.append(el('small',0,(S.pos?fD(dist(S.pos,f.p))+' uzakta':'')+(lost?', konumu eski':', '+f.v+' km/sa')));f.m?.getElement().classList.toggle('lost',lost);b.onclick=()=>{show('talk',false);if(S.nav)end();setDest(f.p,f.name)};r.append(d,b);return r}))}
+setInterval(()=>{if(F.size)fList()},10000);
+$('sharePos').checked=shares();$('sharePos').onchange=e=>{store.set('sharePos',e.target.checked?'1':'0');if(e.target.checked){fSent=0;sendPos()}else toAll({f:'off'})};
 'use strict';
 // Günün bilgisi: her gün sıradaki. Genel bilgidir; motorun kullanım kitabı önceliklidir.
 const TIPS=`Sürüş|Baktığın yere gidersin|Virajda gözünü çukura ya da bariyere değil, çıkmak istediğin noktaya çevir. Motor bakışını izler.
@@ -687,7 +721,7 @@ let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
 window.__est.back=()=>{for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
-quick();recents();tip();rideBtn();theme();
+talkUI();quick();recents();tip();rideBtn();theme();
 
 startWatch();</script>
 </body></html>
