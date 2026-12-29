@@ -65,7 +65,7 @@ async function gpxOpen(file){if(!file)return;if(file.size>15e6){msg('Dosya çok 
 // ---- Rotalarım ekranı
 function rotalar(){const B=$('rotalarBody'),F=load('favs',[]);
  const f=el('input');f.type='file';f.id='gpxFile';f.hidden=true;f.onchange=()=>{gpxOpen(f.files[0]);f.value=''};
- B.replaceChildren(el('h3',0,'Tur öner'),turBox(),el('h3',0,'Favorilerim'));
+ B.replaceChildren(el('h3',0,'Tur öner'),turBox(),el('h3',0,'Türkiye\'nin motor rotaları'),hrBox(),el('h3',0,'Favorilerim'));
  if(!F.length)B.append(el('p',0,'Bir rota açıp Rota ayrıntıları ekranından favorilere ekleyebilirsin.'));
  for(const x of F.slice().reverse()){const w=el('div','ride'),o=el('div',0,x.n);o.append(el('small',0,fD(x.l)+', '+fT(x.tm)));w.append(o,btn('Aç',()=>{show('rotalar',false);openFixed(favRoute(x),x.n)},'main'),btn('Sil',()=>{if(confirm('"'+x.n+'" favorilerden silinsin mi?')){save('favs',load('favs',[]).filter(y=>y.id!==x.id));rotalar()}}));B.append(w)}
  B.append(el('h3',0,'Dosyadan rota (GPX)'),el('p',0,'Başka uygulamalardan aldığın GPX rotasını aç. Açtığın rotayı favorilere ekleyebilirsin.'),btn('GPX dosyası aç',()=>f.click()),f);grp(B);turUI()}

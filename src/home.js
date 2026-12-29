@@ -40,8 +40,9 @@ async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=
   const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
  catch{wxT.t=Date.now()-8e5}}
 // ---- tema
-function theme(){const f=store.get('theme'),h=new Date().getHours(),day=S.isDay??(h>=7&&h<19),t=f||(day?'light':'dark');if(document.documentElement.dataset.theme===t&&S.theme===t)return;
+function theme(){const f=store.get('theme'),h=new Date().getHours(),day=S.isDay??(h>=7&&h<19),t=f==='gunes'?(day?f:'dark'):f||(day?'light':'dark');$('gunBtn').setAttribute('aria-pressed',f==='gunes');N?.bright?.(t==='gunes'&&!!S.nav);if(document.documentElement.dataset.theme===t&&S.theme===t)return;
  document.documentElement.dataset.theme=t;if(S.theme!==t){S.theme=t;map.setStyle(API[t==='dark'?'dark':'style'],{diff:false})}}
+$('gunBtn').onclick=()=>{const on=store.get('theme')!=='gunes';store.set('theme',on?'gunes':'');theme();msg(on?S.theme==='gunes'?'Güneş modu açık. Yazılar koyu ve kalın, sürerken ekran en parlak.':'Güneş modu gündüz açılacak.':'Güneş modu kapandı.',4000)};theme();
 setInterval(()=>{if(document.hidden)return;theme();if(!S.nav){weather();gezSync()}},6e4);
 // ---- sürüş kaydı
 function logFix(p,speed){const n=S.log;if(!n)return;if(n.p){const d=dist(n.p,p);if(d>300)n.p=p;else if(d>8){n.m+=d;n.p=p}}else n.p=p;if(speed*3.6<250)n.max=Math.max(n.max,speed*3.6);streak(n,speed)}
@@ -70,5 +71,5 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(aramaSira(q,c,j))}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['surum','gez','ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['hazir','yakin','surum','gez','ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();offInit();

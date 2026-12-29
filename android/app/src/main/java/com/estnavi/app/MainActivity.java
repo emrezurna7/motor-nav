@@ -430,6 +430,7 @@ public class MainActivity extends Activity implements LocationListener {
         @JavascriptInterface public void update(int code, String sha) { ui.post(() -> updater.start(code, sha)); }
         @JavascriptInterface public String dashLog() { return Dash.logs(); }
         @JavascriptInterface public void shareLog() { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Dash.logs()), "Kaydı gönder"))); }
+        @JavascriptInterface public void bright(boolean on) { ui.post(() -> { android.view.WindowManager.LayoutParams p = getWindow().getAttributes(); float b = on ? 1f : -1f; if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); } }); }
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }
         @JavascriptInterface public void remind(String id, double at, String title, String text) { ui.post(() -> RemindReceiver.set(MainActivity.this, id, (long) at, title, text)); }

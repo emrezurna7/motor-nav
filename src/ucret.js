@@ -42,7 +42,7 @@ const ucTag=r=>{if(r.uc||!r.toll){const s=ucSum(r);if(s.v)return', geçiş yakla
 // Plan ekranı: ücretli rotaların tutarı kartlara gelir
 async function ucCards(){const id=S.req;for(const r of Object.values(S.routes))if(r.toll&&!r.uc&&!r.ucP&&!r.ucErr){try{await ucGroups(r)}catch{r.ucErr=true}if(id!==S.req||S.nav)return;if(r.uc)cards()}}
 // Ücretli yoldan kaçarken: ücretli yol belirgin kısaysa farkı göster, tek dokunuşla geçilsin
-async function tollTip(from){show('tollN',false);if(!$('toll').checked||S.fixed)return;const id=S.req,R=Object.entries(S.routes),live=R.some(([k])=>k[0]==='t');
+async function tollTip(from){show('tollN',false);if(!$('toll').checked||$('otoyol').checked||S.fixed)return;const id=S.req,R=Object.entries(S.routes),live=R.some(([k])=>k[0]==='t');
  const b=R.map(x=>x[1]).filter(r=>!r.curvy&&!r.noLive).sort((a,b)=>a.time-b.time)[0];if(!b||b.len<15e3)return;
  try{const r=live?(await ttFetch(from,S.dest,{...ttOpt(),noToll:false,traffic:true}))[0]:await fetchRoute(MODES[1],from,S.dest,null,null,false);
   const ok=()=>id===S.req&&!S.nav&&$('toll').checked,d=b.time-r.time;if(!ok()||!r.toll||d<Math.max(300,b.time*.05))return;

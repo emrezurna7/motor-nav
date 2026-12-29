@@ -13,6 +13,7 @@ async function ttFetch(from,to,o){
  for(const s of['traffic','ferry','tollRoad'])q.append('sectionType',s);
  q.append('avoid','ferries');
  if(o.noToll)q.append('avoid','tollRoads');
+ if(o.noOto)q.append('avoid','motorways');
  if(o.alts)q.set('maxAlternatives',o.alts);
  if(o.heading!=null)q.set('vehicleHeading',Math.round(o.heading)%360);
  const opt=o.points?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:o.points.map(p=>({latitude:p[1],longitude:p[0]}))})}:{};

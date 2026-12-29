@@ -1,6 +1,6 @@
 'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli
-const PAGES=['surum','gez','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
+const PAGES=['hazir','yakin','surum','gez','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
 const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
@@ -14,15 +14,16 @@ const MN=[
  ['Birlikte','cup','Kilometre yarışması',()=>raceOn()?'Katılıyorsun':'Kapalı','arkadas yaris siralama',()=>raporOpen('yaris')],
  ['Motorun','dash','Motor ekranı',()=>EK.st==='yayin'?'Bağlı':EK.on?'Bağlanıyor':'QR okut, harita motorun ekranına gelsin','qr yansit ayna motoplay cfmoto mirror gosterge ekran bagla easyconnect',()=>ekOpen()],
  ['Motorun','road','Köprü ve otoyol ücretleri','Otomatik gelir, yanlışsa düzelt','gecis ucreti hgs ogs gise tunel avrasya osmangazi para masraf',()=>ucOpen()],
+ ['Motorun','wrench','Servis, lastikçi, motor parkı','Yakınındakileri bul','tamirci usta tamir ariza patlak park yeri bayi',()=>yakinAc()],
  ['Güvenlik','sos','Acil durum',()=>crashOn()?'Kaza algılama açık':'Kaza algılama kapalı','sos kaza sms yakin telefon 112',goSet('acil')],
  ['Güvenlik','warn','Yol uyarıları','Viraj, eğim, kasis ve hız kamerası','radar kamera cevirme bozuk dar ses',goSet('uyari')],
- ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk',goSet('gorunum')],
+ ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk gunes parlak karsitlik',goSet('gorunum')],
  ['Uygulama','traffic','Canlı trafik ve hız',()=>CFG.key?'Canlı trafik açık':'Canlı trafik kapalı','tomtom anahtar arac arasi serit hiz siniri tavan sakin gelismis',goSet('trafik')],
  ['Uygulama','dl','İnternetsiz harita','Bir bölgeyi önceden indir','cevrimdisi indir offline',goSet('harita')],
  ...(N?.update?[['Uygulama','dl','Güncelleme',()=>'Sürüm '+SURUM.ad+(suYeni()?', yeni sürüm var: '+suYeni().ad:''),'surum yeni guncelle versiyon indir',()=>suBak(true)]]:[]),
  ['Uygulama','trash','Kayıtlar','Geçmişi veya ev ve işi sil','temizle sil gizlilik',goSet('kayit')],
  ['','rec','Hedefsiz sürüş kaydı','','serbest gezinti kaydet basla',goMap(()=>msg('Alttaki "Kayda al" düğmesine dokununca başlar.'))],['','fuel','Yakındaki benzinlikler','','benzin yakit istasyon',goMap(()=>fuel())],['','warn','Tehlike bildir','','kaza yag cukur cevirme bildir',goMap(()=>$('hzBtn').click())],
- ['','route','Tur öner','Virajlı, deniz veya doğa manzaralı','olustur gidis donus halka gezi sahil orman kiyi',()=>$('rotaBtn').click()],['','star','Favori rotalar','','kayitli kaydedilen',()=>$('rotaBtn').click()],['','file','GPX dosyası aç','','ice aktar rota dosya',()=>$('rotaBtn').click()],['','curve','Haritada virajlı yollar','','kivrimli kesif',goLay('vkBtn')],['','bump','Haritada yol kalitesi','','bozuk asfalt kasis cukur',goLay('ykBtn')],['','cube','3 boyutlu harita','','3d 2d bina duz',goMap(()=>show('katman',true))],
+ ['','route','Tur öner','Virajlı, deniz veya doğa manzaralı','olustur gidis donus halka gezi sahil orman kiyi',()=>$('rotaBtn').click()],['','map','Hazır motor rotaları','','turkiye populer viraj sahil tur kutuphane',()=>{$('rotaBtn').click();const d=document.querySelector('.hr');d.open=true;d.scrollIntoView()}],['','star','Favori rotalar','','kayitli kaydedilen',()=>$('rotaBtn').click()],['','file','GPX dosyası aç','','ice aktar rota dosya',()=>$('rotaBtn').click()],['','curve','Haritada virajlı yollar','','kivrimli kesif',goLay('vkBtn')],['','bump','Haritada yol kalitesi','','bozuk asfalt kasis cukur',goLay('ykBtn')],['','cube','3 boyutlu harita','','3d 2d bina duz',goMap(()=>show('katman',true))],
  ['','fuel','Yakıt ve menzil','','benzin depo tuketim litre masraf',goBike('Yakıt')],['','tire','Lastik basıncı','','psi hava teker',goBike('Lastik basıncı')],['','wrench','Bakım takvimi','','yag filtre zincir balata servis',goBike('Bakım takvimi')],
  ['','chart','Kilometre raporu','','gunluk haftalik aylik istatistik',()=>raporOpen('rapor')],['','flag','Aylık hedef','','hedef kilometre',()=>raporOpen('rapor')],['','cup','Rekorlar','','en uzun surus suresi',()=>raporOpen('rekor')],['','medal','Rozetler','','basari odul',()=>raporOpen('rozet')],['','pin','Gezdiğim şehirler','','ulke il gezdiklerim',()=>raporOpen('gez')],['','cal','Yıl özeti','','resim paylas yil sonu',()=>raporOpen('yil')],['','road','Son sürüşler','','puan viraj yatis fren analiz gecmis surus puani',()=>$('ridesBtn').click()]];
 const plain=s=>s.toLocaleLowerCase('tr').replace(/[ıİğüşöçâ’']/g,c=>({'ı':'i','ğ':'g','ü':'u','ş':'s','ö':'o','ç':'c','â':'a'}[c]||''));

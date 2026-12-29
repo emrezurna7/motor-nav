@@ -58,6 +58,11 @@ Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi)
 - "Ücretli yoldan kaçın" açıkken ücretli yol en az 5 dakika ve yüzde 5 kısaysa rota ekranında fark ve geçiş ücreti yazar (`src/ucret.js`, `tollTip`). Seçim telefonda hatırlanır.
 - Varış 60 km'den uzaksa çevresindeki gezilecek yerler ve nedeni gösterilir (`src/gez.js`). Metinler `src/gez.txt`, uygulamaya giren liste `src/gez.json` dosyasında. Konumlar OpenStreetMap Nominatim ile doğrulandı. Test: `node test/gez.js`.
 
+- Sürüş (`src/surus.js`, test: `node test/surus.js`): gruba hazır mesaj (`hm` iletisi, yalnızca bilinen anahtarlar okunur), 20 km/sa üstünde Menü, Bitir ve harita görünümü kilidi (10 altında açılır, 1 saniye basılı tutunca 15 saniye açık), gün batımı uyarısı (telefonda hesaplanır), yakındaki servis, lastikçi ve motosiklet parkı (Nominatim), yol servisiyle denenmiş 23 hazır motor rotası.
+- Yol boyu havada yan rüzgâr: hamlenin yola dik bileşeni 40 km/sa ve üstüyse tarafıyla söylenir (`src/ride.js`, `yanRuz`).
+- "Otoyoldan kaçın": Valhalla'da `use_highways` 0,2 (0 değeri ana yollardan da kaçıp süreyi ikiye katlıyor), TomTom'da `avoid=motorways`. Az miktarda otoyol kalabilir.
+- Güneş modu: gündüz siyah yazı ve koyu renkler, uygulamada sürerken ekran en parlak; gece kendiliğinden koyu tema.
+
 ## 1.8: Uygulama içi güncelleme
 `surum.json` yeni sürümü duyurur, `indir/` herkese açık indirme sayfasıdır. APK (`Updater.java`) dosyayı indirir, SHA-256 özetini denetler, Android kurar; imza farklıysa Android reddeder. Yayınlama: sürümü `build.gradle` içinde artır, push et, Android testi geçince imzalı APK ile `node yayinla.js <apk> "yenilik"…` çalıştır ve yeniden push et. Testler: `test/surum.js`, `test/android-guncelle.js`.
 
