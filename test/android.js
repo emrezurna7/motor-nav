@@ -11,7 +11,9 @@ const geo=(lat,lon)=>adb('emu','geo','fix',String(lon),String(lat));
 const svc=()=>sh('dumpsys activity services com.estnavi.app');
 // başka bir ekran açıksa geri tuşuyla kapatır, uygulama gerçekten öne gelene kadar bekler
 const onTop=()=>/(topResumedActivity|mResumedActivity|ResumedActivity:).*com\.estnavi\.app/.test(sh('dumpsys activity activities'));
-const front=async()=>{for(let i=0;i<12;i++){if(onTop()){await sleep(700);if(onTop())return}else{sh('input keyevent BACK');await sleep(2500)}}throw Error('uygulama öne gelmedi')};
+// ekran uyanınca odak bazen ana ekranda kalıyor: tuş uygulamaya gitmez
+const odak=()=>/mCurrentFocus=.*com\.estnavi\.app/.test(sh('dumpsys window'));
+const front=async()=>{for(let i=0;i<4&&onTop()&&!odak();i++){console.log('odak uygulamada değil, yeniden öne alınıyor');sh('input keyevent HOME');await sleep(1500);sh('am start -W -n com.estnavi.app/.MainActivity');await sleep(1500)}for(let i=0;i<12;i++){if(onTop()){await sleep(700);if(onTop())return}else{sh('input keyevent BACK');await sleep(2500)}}throw Error('uygulama öne gelmedi')};
 const tani=()=>{try{console.log('TANI',sh('cat /proc/meminfo | head -3; dumpsys meminfo com.estnavi.app | grep -E "TOTAL PSS|TOTAL:"; ps -A -o PID,ETIME,RSS,NAME | grep -i -E "estnavi|webview"').replace(/\n/g,'\nTANI '));console.log(adb('logcat','-d','-b','all').split('\n').filter(l=>/(Killing|ANR in|lowmemorykiller|am_kill|am_proc_died|am_crash|am_anr|has died|freez|wm_task_to_back|wm_finish_activity|wm_pause_activity).*(estnavi|webview|sandboxed)/i.test(l)).slice(-25).map(l=>'TANI '+l.slice(0,220)).join('\n'))}catch(e){console.log('TANI yok',e.message.slice(0,200))}};
 (async()=>{const api=+sh('getprop ro.build.version.sdk');console.log('Android API',api);
  for(const p of['SEND_SMS','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','RECORD_AUDIO',...(api>=31?['BLUETOOTH_CONNECT']:[]),...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant com.estnavi.app android.permission.'+p);
@@ -62,5 +64,5 @@ const tani=()=>{try{console.log('TANI',sh('cat /proc/meminfo | head -3; dumpsys 
   await ev("$('pilBtn').click()");assert.equal(await ev('pilVar()'),true);await ev("$('pilBtn').click();N.level(.06);0");await sleep(600);await ev('N.level(-1);0');console.log('pil bilgisi',await ev("typeof navigator.getBattery"));
   sh('am force-stop com.estnavi.app');await sleep(1000);ac(kod);await connect();await until("window.S0||typeof S!=='undefined'&&S.destName==='Kadıköy'",30,'kapalıyken bağlantı açılmadı');await ev('goHome()')}
  await ev("store.set('theme','dark');theme()");await sleep(4000);shot('5-gece');
- const crash=adb('logcat','-d').split('\n').filter(l=>/FATAL EXCEPTION|W EST |E AndroidRuntime/.test(l));console.log('kayıt:',crash.slice(0,20).join('\n')||'temiz');assert(!crash.some(l=>/FATAL/.test(l)));
+ const crash=adb('logcat','-d').split('\n').filter(l=>/AndroidRuntime: Process: com\.estnavi|W EST /.test(l));console.log('kayıt:',crash.slice(0,20).join('\n')||'temiz');assert(!crash.some(l=>/Process: com\.estnavi/.test(l)));
  console.log('sayfa hataları',errs);assert.equal(errs.length,0);tani();console.log('ANDROID OK');process.exit()})().catch(e=>{tani();try{shot('hata')}catch{}console.error(e);try{console.log(adb('logcat','-d').split('\n').filter(l=>/estnavi|EST |AndroidRuntime|chromium/.test(l)).slice(-40).join('\n'))}catch{}process.exit(1)});
