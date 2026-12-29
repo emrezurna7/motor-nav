@@ -10,16 +10,18 @@ const hazir=(v,n)=>until(async()=>{try{await connect();return await ev("document
 const kod=()=>+/versionCode=(\d+)/.exec(sh('dumpsys package '+P))[1],sha=f=>crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex'),koy=f=>{adb('push',f,'/data/local/tmp/g.apk');sh(`cp /data/local/tmp/g.apk /data/data/${P}/cache/guncel.apk && chown $(stat -c %u:%g /data/data/${P}/cache) /data/data/${P}/cache/guncel.apk && chmod 600 /data/data/${P}/cache/guncel.apk && restorecon /data/data/${P}/cache/guncel.apk`)};
 const dokun=()=>{sh('uiautomator dump /sdcard/u.xml');const x=sh('cat /sdcard/u.xml'),m=/text="(?:UPDATE|Update|INSTALL|Install|GÜNCELLE|Güncelle|YÜKLE|Yükle)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(x);if(m)sh(`input tap ${(+m[1]+ +m[3])/2} ${(+m[2]+ +m[4])/2}`);return!!m};
 const ata=e=>{ws.send(JSON.stringify({id:++id,method:'Runtime.evaluate',params:{expression:e}}))}; // sayfa arkaya geçebilir, yanıt bekleme
-(async()=>{adb('root');await sleep(3000);adb('wait-for-device');sh('pm enable com.google.android.gms');sh('settings put global package_verifier_enable 0'); // önceki test kapatmış olabilir; kapalıyken kurulum denetimi uzun bekler
- const api=+sh('getprop ro.build.version.sdk');for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION',...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant '+P+' android.permission.'+p);sh('appops set '+P+' REQUEST_INSTALL_PACKAGES deny');await sleep(3000);sh('am force-stop '+P);sh('am start -W -n '+P+'/.MainActivity');await hazir('SURUM','sayfa');const eski=kod(),D=()=>Promise.race([ev("$('surumP').textContent").catch(()=>''),sleep(4000).then(()=>'')]).then(x=>x||''); // kurulum penceresi öndeyken sayfa yanıt vermeyebilir
+let adim='başlangıç';const A=t=>{adim=t;console.log('adım:',t)};
+setTimeout(()=>{console.log('SÜRE DOLDU, son adım:',adim);try{shot('hata-sure')}catch{}try{console.log(sh('dumpsys activity activities | grep -E "ResumedActivity|mFocused"; dumpsys window | grep mCurrentFocus; pidof '+P+'; uptime'))}catch(e){console.log('adb de yanıt vermiyor',e.message.slice(0,200))}process.exit(1)},42e4);
+(async()=>{adb('root');await sleep(3000);adb('wait-for-device');A('adb hazır');sh('pm enable com.google.android.gms');sh('settings put global package_verifier_enable 0'); // önceki test kapatmış olabilir; kapalıyken kurulum denetimi uzun bekler
+ const api=+sh('getprop ro.build.version.sdk');for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION',...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant '+P+' android.permission.'+p);sh('appops set '+P+' REQUEST_INSTALL_PACKAGES deny');await sleep(3000);A('uygulama açılıyor');sh('am force-stop '+P);sh('am start -W -n '+P+'/.MainActivity');await hazir('SURUM','sayfa');A('sayfa hazır');const eski=kod(),D=()=>Promise.race([ev("$('surumP').textContent").catch(()=>''),sleep(4000).then(()=>'')]).then(x=>x||''); // kurulum penceresi öndeyken sayfa yanıt vermeyebilir
  // sürüm ve ücret bilgisi APK'nın içinden değil internetten gelmeli
  assert.equal(await ev("fetch('ucret.json',{cache:'no-cache'}).then(r=>r.ok)"),true,'ücret tablosu internetten gelmiyor');
- await ev("store.set('deneme','durmali');0");
+ A('izin ekranı');await ev("store.set('deneme','durmali');0");
 ata(`N.update(${eski+1},'${sha(v2)}')`);await until(()=>/MANAGE_UNKNOWN|ManageExternalSources|ManageAppExternalSources|settings/i.test(sh("dumpsys activity activities | grep -E 'ResumedActivity' || true")),15,'izin ekranı');shot('20-izin');
- sh('appops set '+P+' REQUEST_INSTALL_PACKAGES allow');sh('input keyevent BACK');await sleep(2500);sh('am force-stop '+P);
+ A('izin verildi');sh('appops set '+P+' REQUEST_INSTALL_PACKAGES allow');sh('input keyevent BACK');await sleep(2500);sh('am force-stop '+P);
  sh('am start -W -n '+P+'/.MainActivity');await hazir('SURUM','sayfa');
  // indirilemeyen veya özeti tutmayan dosya kurulmaz (gerçek ağdan indirir)
- await ev(`N.update(${eski+1},'${'0'.repeat(64)}');0`);await until(async()=>/eksik indi|İndirilemedi/.test(await D()),60,'özet denetimi');console.log('özet:',await D());
+ A('indirme');await ev(`N.update(${eski+1},'${'0'.repeat(64)}');0`);await until(async()=>/eksik indi|İndirilemedi/.test(await D()),60,'özet denetimi');console.log('özet:',await D());
  // yanlış imza
  koy(kotu);ata(`N.update(${eski+1},'${sha(kotu)}')`);let y='';for(let i=0;i<30&&!/imza|kurmadı/.test(y);i++){dokun();await sleep(1500);y=await D()}console.log('yanlış imza:',y);assert.match(y,/imza|kurmadı/);assert.equal(kod(),eski);
  // gerçek güncelleme
