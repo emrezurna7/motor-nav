@@ -1,10 +1,12 @@
 'use strict';
 // Ana ekran: kısayollar, hava, günün bilgisi, son gidilenler, sürüş kaydı
 const load=(k,d)=>{try{return JSON.parse(store.get(k))||d}catch{return d}},save=(k,v)=>store.set(k,JSON.stringify(v));
+// h3 başlıkları arasında kalanları beyaz kutulara toplar
+function grp(B){let c=null,h=false;for(const n of[...B.children]){if(n.tagName==='H3'){c=null;h=true;continue}if(n.matches('.seg,.tiles,canvas,.rz,#rideBack')||!h&&n.tagName==='BUTTON'){c=null;h=false;continue}if(!c){c=el('div','box');n.before(c)}c.append(n)}}
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 function placeRow(icon,name,sub,fn){const b=el('button','place'),d=el('span',0,name);b.innerHTML='<svg class="i"><use href="#i-'+icon+'"/></svg>';if(sub)d.append(el('small',0,sub));b.append(d);b.onclick=fn;return b}
 function quick(){const P=load('places',{});$('quick').replaceChildren(...[['home','Ev'],['work','İş'],['fuel','Benzinlik']].map(([k,t])=>{const b=el('button');ico(b,k,t);b.id='q-'+k;
- b.onclick=k==='fuel'?fuel:()=>{const p=load('places',{})[k];if(p)setDest(p.c,p.n);else{S.saving=k;msg((k==='home'?'Evini':'İş yerini')+' yukarıdan ara veya haritada dokun, buraya kaydedilsin.',0);$('q').focus()}};return b}))}
+ b.onclick=k==='fuel'?fuel:()=>{const p=load('places',{})[k];if(p)setDest(p.c,p.n);else{S.saving=k;msg((k==='home'?'Evini':'İş yerini')+' yukarıdan ara veya haritada dokun, buraya kaydedilsin.',0);$('q').focus()}};return b}),$('freeBtn'))}
 async function fuel(){const c=S.pos||map.getCenter().toArray();msg('Yakındaki benzinlikler aranıyor…',0);
  try{const d=.09,j=await getJSON('https://nominatim.openstreetmap.org/search?format=geojson&limit=30&bounded=1&addressdetails=1&accept-language=tr&q=%5Bfuel%5D&viewbox='+[c[0]-d*1.3,c[1]+d,c[0]+d*1.3,c[1]-d].map(x=>x.toFixed(3)));
   const L=j.features.map(f=>({n:f.properties.name||'Benzinlik',s:f.properties.address?.road||'',c:f.geometry.coordinates})).map(x=>({...x,d:dist(c,x.c)})).sort((a,b)=>a.d-b.d).slice(0,6);
@@ -30,7 +32,7 @@ function rideWx(c,rain){ // en ciddi durum öne çıkar
 async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=Date.now();
  try{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=visibility,temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability&forecast_hours=3&timezone=auto');
   const w=j.current,rain=Math.max(0,...j.hourly.precipitation_probability),[t,bad]=rideWx(w,rain);S.isDay=!!w.is_day;S.wet=w.precipitation>0||w.weather_code>=51;theme();
-  const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur ihtimali %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
+  const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
  catch{wxT.t=Date.now()-8e5}}
 // ---- tema
 function theme(){const f=store.get('theme'),h=new Date().getHours(),day=S.isDay??(h>=7&&h<19),t=f||(day?'light':'dark');if(document.documentElement.dataset.theme===t&&S.theme===t)return;
@@ -40,16 +42,17 @@ setInterval(()=>{if(document.hidden)return;theme();if(!S.nav){weather();gezSync(
 function logFix(p,speed){const n=S.log;if(!n)return;if(n.p){const d=dist(n.p,p);if(d>300)n.p=p;else if(d>8){n.m+=d;n.p=p}}else n.p=p;if(speed*3.6<250)n.max=Math.max(n.max,speed*3.6);streak(n,speed)}
 function endLog(){const n=S.log;S.log=null;if(!n||n.m<300)return'';const r={t:n.t,m:Math.round(n.m),s:Math.round((Date.now()-n.t)/1000),max:Math.round(n.max),n:n.name,mv:Math.round((n.mv||0)/1000),str:Math.round((n.str||0)/1000),...ridePack(n)};
  const L=load('rides',[]);L.unshift(r);save('rides',L.slice(0,100).map((x,i)=>{if(i>24)delete x.T;return x}));store.set('odo',(+store.get('odo')||0)+r.m);rideBtn();remindSync();return fD(r.m)+' yol, '+fT(r.s)+'. '+statRide(r).trim()}
-function rideBtn(){const o=+store.get('odo')||0,u=bikeUrgent();show('ridesBtn',true);$('ridesBtn').replaceChildren(el('span',0,'Sürüşlerim'),el('span',0,fD(o)));$('bikeBtn').replaceChildren(el('span',0,'Motorum'),el('span',0,u));sheet()}
+function rideBtn(){const u=bikeUrgent(true);show('bikeNote',!!u);ico($('bikeNote'),'moto',u);$('bikeBtn').classList.toggle('dot',!!u);$('bikeBtn').setAttribute('aria-label',u?'Motorum, '+u:'Motorum');sheet()}
 $('ridesBtn').onclick=()=>{const L=load('rides',[]),B=$('ridesBody'),o=+store.get('odo')||0,T=el('div','tot');
  for(const[a,b]of[[fD(o),'toplam'],[L.length,'sürüş'],[Math.max(0,...L.map(r=>r.max)),'en yüksek km/sa']]){const d=el('div');d.append(el('b',0,a),el('span',0,b));T.append(d)}
- {const g=el('div','menu');for(const k in TAB)g.append(btn(TAB[k],()=>raporOpen(k)));B.replaceChildren(T,g,el('h3',0,'Son sürüşler'))}
+ {const g=el('div','tiles'),D=load('gun',{}),X=load('stat',{}),G=load('gez',[]).length;for(const[k,i,s]of[['rapor','chart','Bu ay '+kmT(moSum(D,moOf(Date.now())).m)],['rekor','cup',X.uzun?'En uzun '+kmT(X.uzun.v):'Henüz yok'],['rozet','medal',Object.keys(load('rozet',{})).length+' / '+Object.keys(RZ).length],['gez','pin',G?G+' şehir':'Henüz yok'],['yaris','group',raceOn()?'Katılıyorsun':'Kapalı'],['yil','cal',String(new Date().getFullYear())]]){const b=btn('',()=>raporOpen(k));b.innerHTML='<svg class="i"><use href="#i-'+i+'"/></svg>';b.append(el('span',0,TAB[k]),el('small',0,s));g.append(b)}B.replaceChildren(T,g,el('h3',0,'Son sürüşler'))}
  for(const r of L){const x=el('button','ride');x.onclick=()=>rideDetail(r);const d=el('div',0,r.n||'Sürüş');d.append(el('small',0,new Date(r.t).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'})));x.append(d,el('span',0,(r.sc?'Puan '+r.sc.n+', ':'')+fD(r.m)+', '+fT(r.s)));B.append(x)}
- if(!L.length)B.append(el('p',0,'Navigasyonla veya sürüş kaydıyla yaptığın sürüşler burada görünecek.'));show('rides',true)};
+ if(!L.length)B.append(el('p',0,'Navigasyonla veya sürüş kaydıyla yaptığın sürüşler burada görünecek.'));grp(B);show('rides',true);$('rides').scrollTop=0};
 $('ridesX').onclick=()=>show('rides',false);
 // ---- ayarlar
-function openSet(){$('key').value=store.get('ttkey');$('style').value=CFG.style;$('theme').value=store.get('theme');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
-$('gear').onclick=()=>{openSet();$('adv').open=false};$('setT').onclick=()=>{openSet();$('adv').open=true;$('adv').scrollIntoView()};$('setX').onclick=()=>show('set',false);
+const SECS={acil:1,harita:0,uyari:0,gorunum:1,kayit:0,trafik:1}; // 1: Kaydet düğmesi gerekir
+function openSet(sec){for(const d of document.querySelectorAll('#set .sec')){d.hidden=!!sec&&d.dataset.s!==sec;d.querySelector('h3').hidden=!!sec;if(d.dataset.s===sec)$('setH').textContent=d.querySelector('h3').textContent}if(!sec)$('setH').textContent='Ayarlar';show('save',!sec||SECS[sec]);$('key').value=store.get('ttkey');$('style').value=CFG.style;$('theme').value=store.get('theme');$('sosPhone').value=phone();$('crash').checked=crashOn();for(const k in CAPS)$('cap_'+k).value=capOf(k);show('set',true);$('set').scrollTop=0}
+$('setT').onclick=()=>openSet('trafik');$('setX').onclick=()=>show('set',false);
 $('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('crash').checked&&ph.length<4&&!confirm('Yakının numarası boş. Kaza algılanırsa yalnızca gruba haber gider. Böyle kaydedilsin mi?'))return;
  store.set('sosPhone',ph.length>=4?ph:'');store.set('crash',$('crash').checked?'1':'0');if(N&&ph.length>=4)N.askSms();
  {const k=$('key').value.trim();store.set('ttkey',k);CFG.key=k||(ORTAK&&'ortak')}CFG.style=$('style').value;store.set('style',CFG.style);store.set('theme',$('theme').value);
@@ -62,5 +65,5 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();offInit();

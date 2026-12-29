@@ -1,0 +1,21 @@
+// Sekmeler, menü araması, menüdeki her satır, geri tuşu, dar ekran, dokunma alanları
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert'),h={'access-control-allow-origin':'*'};
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[];
+const c=await b.newContext({viewport:{width:360,height:740},locale:'tr-TR',geolocation:{latitude:41,longitude:29},permissions:['geolocation']}),p=await c.newPage();p.setDefaultTimeout(6000);p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.dismiss());
+await p.route(/^https:/,r=>/openfreemap/.test(r.request().url())?r.fulfill({headers:h,json:{version:8,sources:{},layers:[]}}):r.abort());await p.goto('http://localhost:'+srv.address().port);await p.waitForTimeout(500);
+const open=()=>p.evaluate(()=>[...document.querySelectorAll('.panel')].filter(e=>!e.hidden).map(e=>e.id)),cur=()=>p.evaluate(()=>[...document.querySelectorAll('#tabs [aria-current]')].map(e=>e.id).join()),fits=async w=>{const r=await p.evaluate(()=>{const bad=[];for(const e of document.querySelectorAll('.panel:not([hidden]) *,#home *,#tabs *,#fabs *')){const q=e.getBoundingClientRect();if(!q.width||e.closest('svg'))continue;if(q.right>innerWidth+1||q.left<-1)bad.push('taşan '+e.tagName+'#'+e.id+' '+e.textContent.slice(0,20));if(e.tagName==='BUTTON'&&e.id!=='grip'&&!e.closest('.bars')&&q.height<44)bad.push('küçük '+e.textContent.slice(0,20));if(e.tagName==='BUTTON'&&e.scrollWidth>e.clientWidth+1)bad.push('kesik '+e.textContent.slice(0,20))}return bad});assert.deepEqual(r,[],w)};
+await fits('harita');assert.equal(await cur(),'tabMap');
+for(const[t,id]of[['rotaBtn','rotalar'],['ridesBtn','rides'],['bikeBtn','bike'],['menuBtn','menu']]){await p.click('#'+t);assert.deepEqual(await open(),[id]);assert.equal(await cur(),t);await fits(id);assert(await p.evaluate(()=>{const b=document.elementFromPoint(180,innerHeight-20);return!!b.closest('#tabs')}),'sekmeler örtülü: '+id)}
+// geri tuşu sırası: ayar, menü, harita
+await p.click('text="Acil durum"');assert.deepEqual(await open(),['menu','set']);assert.equal(await cur(),'menuBtn');assert.equal(await p.textContent('#setH'),'Acil durum');assert.equal(await p.locator('#set .sec:visible').count(),1);await p.evaluate(()=>__est.back());assert.deepEqual(await open(),['menu']);await p.evaluate(()=>__est.back());assert.deepEqual(await open(),[]);assert.equal(await p.evaluate(()=>__est.back()),false);
+// arama: Türkçe harfle ve harfsiz
+const find=async q=>{await p.click('#menuBtn');await p.fill('#mq',q);return p.$$eval('#menuBody .mn span',L=>L.map(x=>x.firstChild.textContent))};
+for(const[q,t]of[['yakıt','Yakıt ve menzil'],['yakit','Yakıt ve menzil'],['GECE','Görünüm'],['İNTERKOM','Grup ve sesli sohbet'],['radar','Yol uyarıları'],['zincir','Bakım takvimi'],['tomtom','Canlı trafik ve hız'],['virajli','Haritada virajlı yollar'],['sürüş puanı','Son sürüşler'],['şehir','Gezdiğim şehirler']]){const L=await find(q);assert(L.includes(t),q+' -> '+L)}assert.equal((await find('qqq')).length,0);assert.match(await p.textContent('#menuBody'),/Bulunamadı/);
+// her satır bir yere götürür
+const N=await p.evaluate(()=>MN.map(m=>m[2]));for(const t of N){await find(t);await p.locator('#menuBody .mn',{has:p.locator('span',{hasText:t})}).first().click();await p.waitForTimeout(60);const o=await open(),m=await p.evaluate(()=>[!$('msg').hidden&&$('msg').textContent,Y.on]);assert(!(o.length===1&&o[0]==='menu'),t+' bir yere gitmedi');assert(o.length||m[0]||m[1],t);if(o.length)await fits(t);await p.evaluate(()=>{show('hzNew',false);show('hzInfo',false);closePages();msg('')})}
+console.log(N.length,'menü satırı');
+// görünüm ayarı kaydedilince menüye döner
+await p.click('#menuBtn');await p.click('text="Görünüm"');await p.selectOption('#theme','dark');await p.click('#save');assert.deepEqual(await open(),['menu']);assert.equal(await p.getAttribute('html','data-theme'),'dark');
+// sürüşte ve rota ekranında sekme yok
+for(const v of['plan','nav']){await p.evaluate(v=>{closePages();view(v)},v);assert(await p.isHidden('#tabs'))}
+assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

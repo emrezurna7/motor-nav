@@ -37,7 +37,7 @@ function leanUI(a){const e=$('lean'),t=Date.now();if(!S.nav||store.get('lean')==
 // ---- sürüş ayrıntısı
 function rideDetail(r){const B=$('ridesBody'),row=(a,b,s)=>{const x=el('div','ride'),d=el('div',0,a);if(s)d.append(el('small',0,s));x.append(d,el('span',0,b));return x},back=el('button',0,'Bütün sürüşler');back.id='rideBack';back.onclick=()=>$('ridesBtn').click();
  B.replaceChildren(back,el('h2',0,r.n||'Sürüş'),el('p',0,new Date(r.t).toLocaleString('tr-TR',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})+', '+fD(r.m)+', '+fT(r.s)));
- if(r.nb==null){B.append(el('p',0,'Bu sürüş analiz eklenmeden önce kaydedilmiş.'));$('rides').scrollTop=0;return}
+ if(r.nb==null){B.append(el('p',0,'Bu sürüş analiz eklenmeden önce kaydedilmiş.'));grp(B);$('rides').scrollTop=0;return}
  if(r.sc){const c=el('div','score');c.append(el('b',0,r.sc.n),el('span',0,r.sc.n>=85?'Sakin ve düzgün sürüş':r.sc.n>=65?'İyi, birkaç sert an var':'Sert bir sürüş, biraz yumuşat'));B.append(c);
   for(const k in r.sc.P){const v=r.sc.P[k],x=el('div','bar'),i=el('i');i.style.width=(v??0)+'%';const t=el('div');t.append(i);x.append(el('span',0,k),t,el('b',0,v??'Yok'));B.append(x)}
   B.append(el('p',0,'Yatış açısı puanı değiştirmez. "Yok" yazan bölüm için yeterli veri toplanmadı.'))}
@@ -45,5 +45,5 @@ function rideDetail(r){const B=$('ridesBody'),row=(a,b,s)=>{const x=el('div','ri
  B.append(el('h3',0,'Özet'),row('En yüksek hız',r.max+' km/sa'),row('En çok yatış, sol',r.lL+'°'),row('En çok yatış, sağ',r.lR+'°'),row('Sert fren',r.nb),row('Ani hızlanma',r.ng),row('Viraj',r.nt));
  if(r.B.length){B.append(el('h3',0,'Sert frenler'));for(const b of r.B)B.append(row(new Date(b.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+', '+b.v+' km/sa hızda',String(b.a).replace('.',',')+' g'))}
  if(r.T?.length){B.append(el('h3',0,'Öne çıkan virajlar'));for(const t of r.T.slice(0,15))B.append(row((t.d==='sol'?'Sol':'Sağ')+' viraj, '+(t.r<60?'dar':t.r<200?'orta':'geniş'),t.a+'°','Giriş '+t.v0+', en düşük '+t.vm+', çıkış '+t.v1+' km/sa'+(t.b?'. Yatarken sert yavaşladın, freni virajdan önce bitir.':'')))}
- B.append(el('p',0,'Açılar tahmindir, birkaç derece yanılabilir. Telefon motora sabit olmalı.'));$('rides').scrollTop=0}
+ B.append(el('p',0,'Açılar tahmindir, birkaç derece yanılabilir. Telefon motora sabit olmalı.'));grp(B);$('rides').scrollTop=0}
 window.__est.imu=imu;$('leanOn').onchange=e=>store.set('lean',e.target.checked?'1':'0');$('leanOn').checked=store.get('lean')!=='0';

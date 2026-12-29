@@ -1,10 +1,10 @@
 // Gerçek haritayla 3D/2D: binalar çiziliyor mu, sürerken rota görünür mü, tercih ve tema değişince korunuyor mu
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert'),O=process.env.OUT;(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[];
 const c=await b.newContext({viewport:{width:360,height:740},permissions:['geolocation'],geolocation:{longitude:29.0253,latitude:40.9903}}),p=await c.newPage();p.on('pageerror',e=>errs.push(e.message));const U='http://localhost:'+srv.address().port;
-const st=()=>p.evaluate(()=>({p:Math.round(map.getPitch()),n:map.queryRenderedFeatures({layers:['b3']}).length,v:map.getLayoutProperty('b3','visibility'),t:$('d3Btn').textContent})),shot=n=>O&&p.screenshot({path:O+'/'+n+'.png'}),idle=async()=>{await p.waitForTimeout(3500)};
-await p.addInitScript(()=>{localStorage.theme=localStorage.theme||'light'});await p.goto(U);await p.waitForFunction(()=>S.pos&&map.getLayer('b3'));await idle();let s=await st();console.log('ana',s);await shot('d1');assert(s.p>40&&s.n>20&&s.t==='2D');
+const st=()=>p.evaluate(()=>({p:Math.round(map.getPitch()),n:map.queryRenderedFeatures({layers:['b3']}).length,v:map.getLayoutProperty('b3','visibility'),t:$('d3Btn').getAttribute('aria-pressed')})),shot=n=>O&&p.screenshot({path:O+'/'+n+'.png'}),idle=async()=>{await p.waitForTimeout(3500)};
+await p.addInitScript(()=>{localStorage.theme=localStorage.theme||'light'});await p.goto(U);await p.waitForFunction(()=>S.pos&&map.getLayer('b3'));await idle();let s=await st();console.log('ana',s);await shot('d1');assert(s.p>40&&s.n>20&&s.t==='true');
 await p.evaluate(()=>setDest([29.0253,41.0003],'Test'));await p.waitForSelector('#go:enabled',{timeout:40000});await p.evaluate(()=>begin(true));await p.waitForTimeout(6500);s=await st();console.log('sürüş',s);await shot('d2');assert(s.p>45&&s.n>4);
 await p.evaluate(()=>{store.set('theme','dark');theme()});await p.waitForTimeout(4500);s=await st();console.log('gece',s);await shot("d3");assert(s.n>4);
-await p.click('#d3Btn');await p.waitForTimeout(2500);s=await st();console.log('2D',s);await shot('d4');assert(s.p<2&&s.v==='none'&&s.t==='3D');
-await p.evaluate(()=>{end();goHome()});await p.reload();await p.waitForFunction(()=>S.pos&&map.getLayer('b3'));await idle();s=await st();assert(s.p<2&&s.t==='3D','tercih korunmadı');
+await p.click('#katBtn');await p.click('#d3Btn');await p.click('#katmanX');await p.waitForTimeout(2500);s=await st();console.log('2D',s);await shot('d4');assert(s.p<2&&s.v==='none'&&s.t==='false');
+await p.evaluate(()=>{end();goHome()});await p.reload();await p.waitForFunction(()=>S.pos&&map.getLayer('b3'));await idle();s=await st();assert(s.p<2&&s.t==='false','tercih korunmadı');
 assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

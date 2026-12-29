@@ -10,6 +10,6 @@ await step('ara',async()=>{await p.type('#q','Kadıköy İsk',{delay:20});await 
 await step('benzin',async()=>{await p.click('#q-fuel');await p.waitForSelector('#results .place',{timeout:12000});await p.waitForTimeout(300);await shot();console.log(await p.locator('#results button').allTextContents())});
 await step('rota',async()=>{await p.evaluate(()=>{show('results',false);setDest([28.985,41.0369],'Taksim Meydanı')});await p.waitForSelector('#go:enabled',{timeout:25000});await p.waitForTimeout(3000);await shot()});
 await step('sur',async()=>{await p.evaluate(()=>begin(true));await p.waitForTimeout(6500);await shot();await p.click('#stop')});
-await step('ayar',async()=>{await p.click('#planX');await p.click('#gear');await shot();await p.click('#setX');await p.click('#ridesBtn');await shot();await p.click('#ridesX');await p.click('#talkBtn');await shot();await p.click('#talkX')});
+await step('ayar',async()=>{await p.click('#planX');await p.click('#menuBtn');await shot();await p.click('#tabMap');await p.click('#ridesBtn');await shot();await p.click('#tabMap');await p.click('#talkBtn');await shot();await p.click('#talkX')});
 await step('yatay',async()=>{await p.setViewportSize({width:780,height:360});await p.waitForTimeout(800);await shot()});
 await b.close();srv.close()})()

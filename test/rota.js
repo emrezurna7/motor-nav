@@ -26,7 +26,7 @@ await p.click('#detayBtn');await p.click('text=Gidiş dönüş yap');await p.wai
 // ücretli yol anahtarı veya bağlantı dönüşü sabit rotayı bozmamalı
 await p.evaluate(()=>plan());assert(await p.evaluate(()=>S.mode==='ozel'&&!!S.routes.ozel&&$('addStop').hidden));await p.evaluate(()=>goHome());assert.equal(await p.evaluate(()=>S.fixed),null);
 // favori
-if(await p.isHidden('#rotaBtn'))await p.click('#grip');await p.click('#rotaBtn');await shot(7);await p.click('#rotalarBody .ride >> text="Aç"');await p.waitForFunction(()=>S.fixed);const f=await p.evaluate(()=>[S.fixed.name,S.fixed.len,S.fixed.man.length]);console.log('favori',f);assert.equal(f[0],'Ağva <keyfi> & "deniz"');assert(Math.abs(f[1]/len-1)<.01&&f[2]>5);
+await p.click('#rotaBtn');await shot(7);await p.click('#rotalarBody .ride >> text="Aç"');await p.waitForFunction(()=>S.fixed);const f=await p.evaluate(()=>[S.fixed.name,S.fixed.len,S.fixed.man.length]);console.log('favori',f);assert.equal(f[0],'Ağva <keyfi> & "deniz"');assert(Math.abs(f[1]/len-1)<.01&&f[2]>5);
 // GPX geri açma, boş ve bozuk dosya, yolsuz çizgi
 await p.evaluate(()=>{goHome();rotalar();show('rotalar',true)});const gx=async(n,x)=>{await p.setInputFiles('#gpxFile',{name:n,mimeType:'application/gpx+xml',buffer:Buffer.from(x)})};
 await gx('a.gpx',G);await p.waitForFunction(()=>S.fixed,null,{timeout:60000});const k=await p.evaluate(()=>[S.fixed.name,S.fixed.len,S.fixed.man.length,S.fixed.man[2].instruction]);console.log('gpx',k);assert.equal(k[0],'Ağva <keyfi> & "deniz"');assert(Math.abs(k[1]/len-1)<.03&&k[2]>5);
@@ -37,5 +37,5 @@ const kp=await p.evaluate(async()=>{const o=[];for(const P of[[[29.02,41.05],[29
 // zorluk sınıfları
 const z=await p.evaluate(()=>{const mk=(ev,st={bad:0,dar:0})=>hard({len:3e4,yol:{from:0,to:3e4,osm:true,ev,st}}).t,v=(n,R)=>[...Array(n)].map((_,i)=>({k:'viraj',R,at:i}));return[mk([]),mk(v(60,60)),mk(v(90,30)),mk(v(20,60),{bad:9000,dar:0})]});assert.deepEqual(z,['Kolay','Orta','Zor','Zor']);
 // virajlı yollar katmanı
-await p.evaluate(()=>{goHome();map.jumpTo({center:[29.61,41.18],zoom:12})});if(await p.isHidden('#vkBtn'))await p.click('#grip');await p.click('#vkBtn');await p.waitForFunction(()=>Y.F&&Y.F.length);const v=await p.evaluate(()=>[Y.F.length,Y.F.map(f=>f.properties.c),$('legend').textContent]);console.log(v);assert(v[1].every(x=>x===3)&&/Çok virajlı/.test(v[2]));await p.waitForTimeout(500);await shot(8);
+await p.evaluate(()=>{goHome();map.jumpTo({center:[29.61,41.18],zoom:12})});await p.click('#tabMap');await p.click('#katBtn');await p.click('#vkBtn');await p.waitForFunction(()=>Y.F&&Y.F.length);const v=await p.evaluate(()=>[Y.F.length,Y.F.map(f=>f.properties.c),$('legend').textContent]);console.log(v);assert(v[1].every(x=>x===3)&&/Çok virajlı/.test(v[2]));await p.waitForTimeout(500);await shot(8);
 for(const w of[360,390]){await p.setViewportSize({width:w,height:780});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))}assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

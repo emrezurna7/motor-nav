@@ -28,8 +28,8 @@ let gezBusy=false;async function gezSync(){if(gezBusy||S.nav||S.free||!navigator
    if(v[0]&&v[2]){const G=load('gez',[]),yr=new Date(t).getFullYear(),g=G.find(g=>g.u===v[0]&&g.c===v[2]);if(g){if(!g.y.includes(yr))g.y.push(yr)}else{G.push({u:v[0],l:v[1],c:v[2],t,y:[yr]});ad++}save('gez',G)}save('gezP',load('gezP',[]).slice(1))}}catch{}finally{gezBusy=false}
  if(ad){const b=badges();if(b.length&&!S.nav)msg('Yeni rozet: '+b.join(', ')+'.',9000);if(!$('rapor').hidden&&RP.tab==='gez')rapor('gez')}}
 // ---- hedefsiz sürüş kaydı
-function freeUI(){$('freeBtn').replaceChildren(el('span',0,S.free?'Kaydı bitir':'Hedefsiz sürüşü kaydet'),el('span',0,S.free&&S.log?fD(S.log.m)+', '+fT((Date.now()-S.log.t)/1000):''));$('freeBtn').classList.toggle('rec',!!S.free)}
-function freeSet(on){if(on){if(!S.pos){msg('Kayıt için GPS konumu gerekiyor.');return}S.free=true;S.log={t:Date.now(),m:0,max:0,p:S.pos,name:'Serbest sürüş'};motionOk();wake();msg('Sürüş kaydı başladı. Yol tarifi verilmez.')}
+function freeUI(){const on=S.free&&S.log;ico($('freeBtn'),on?'stop':'rec',on?fD(S.log.m):'Kayda al');$('freeBtn').setAttribute('aria-label',on?'Kaydı bitir, '+fD(S.log.m)+', '+fT((Date.now()-S.log.t)/1000):'Hedefsiz sürüşü kaydet');$('freeBtn').classList.toggle('rec',!!S.free)}
+function freeSet(on){if(on){if(!S.pos){msg('Kayıt için GPS konumu gerekiyor.');return}S.free=true;S.log={t:Date.now(),m:0,max:0,p:S.pos,name:'Serbest sürüş'};motionOk();wake();msg('Sürüş kaydı başladı. Bitirmek için kırmızı düğmeye dokun.')}
  else{S.free=false;const t=endLog();if(N)N.setActive(!!S.nav,T.on);else if(!T.on&&!S.nav){S.wake?.release?.();S.wake=null}msg(t?'Kayıt bitti. '+t:'Sürüş 300 metreden kısa olduğu için kaydedilmedi.',9000)}freeUI()}
 $('freeBtn').onclick=()=>freeSet(!S.free);setInterval(()=>{if(S.free&&!document.hidden)freeUI()},5000);
 // ---- arkadaş yarışması: gruba bağlanınca kilometreler karşılıklı gönderilir; açmayan görünmez
@@ -45,7 +45,8 @@ function bars(L){ // L: {t kısa etiket, u uzun etiket, m, s, n, cur}
  for(const x of L){const b=btn('',()=>pick(x)),h=el('i');h.style.height=x.m?Math.max(3,x.m/mx*100)+'%':'0';const d=el('div');if(x.m===mx&&x.m>1){const v=el('em',0,Math.round(x.m/1000)||'<1');h.append(v)}d.append(h);b.append(d,el('span',0,x.t));b.setAttribute('aria-label',x.u+', '+kmT(x.m));w.append(b)}pick(L.find(x=>x.cur)||L[L.length-1]);const r=el('div');r.append(w,out);return r}
 const tiles=L=>{const t=el('div','tot two');for(const[a,b]of L){const d=el('div');d.append(el('b',0,a),el('span',0,b));t.append(d)}return t};
 const row=(a,b,s)=>{const x=el('div','ride'),d=el('div',0,a);if(s)d.append(el('small',0,s));x.append(d,el('span',0,b));return x};
-function rapor(tab){RP.tab=tab;const B=$('raporBody'),D=load('gun',{}),X=load('stat',{y:{}}),now=Date.now(),td=dKey(now);B.replaceChildren(seg(Object.entries(TAB),tab,rapor,'Bölüm'));const P=t=>B.append(el('p',0,t)),H=t=>B.append(el('h3',0,t));
+function rapor(tab){$('raporH').textContent=TAB[tab];raporDraw(tab);grp($('raporBody'))}
+function raporDraw(tab){RP.tab=tab;const B=$('raporBody'),D=load('gun',{}),X=load('stat',{y:{}}),now=Date.now(),td=dKey(now);B.replaceChildren();const P=t=>B.append(el('p',0,t)),H=t=>B.append(el('h3',0,t));
  if(tab==='rapor'){B.append(seg([['gun','Günlük'],['hafta','Haftalık'],['ay','Aylık']],RP.per,k=>{RP.per=k;rapor('rapor')},'Dönem'));let L=[],cur,pr,nm;
   if(RP.per==='gun'){for(let i=6;i>=0;i--){const k=addD(td,-i);L.push({...sumR(D,k,k),t:noon(k).toLocaleDateString('tr-TR',{weekday:'short'}),u:dayName(k,{day:'numeric',month:'long',weekday:'long'}),cur:!i})}nm=['Bugün','düne']}
   else if(RP.per==='hafta'){for(let i=7;i>=0;i--){const k=addD(weekOf(now),-7*i);L.push({...sumR(D,k,addD(k,6)),t:noon(k).getDate()+'.'+(noon(k).getMonth()+1),u:dayName(k,{day:'numeric',month:'long'})+' haftası',cur:!i})}nm=['Bu hafta','geçen haftaya']}

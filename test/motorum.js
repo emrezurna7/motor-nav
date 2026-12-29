@@ -26,7 +26,7 @@ assert.match(await p.textContent(B+'.ride.late'),/Motor yağı.*Zamanı geldi/);
 await p.evaluate(()=>{$('bikeBody').querySelector('.ride.late').scrollIntoView({block:'center'})});await shot(p,3);
 const n0=R.filter(x=>x[1]==='km_yag').length;await p.evaluate(()=>remindSync());assert.equal(await p.evaluate(()=>L.filter(x=>x[0]==='remind'&&x[1]==='km_yag').length),n0,'aynı bildirim tekrarlanmamalı');
 await p.click(B+'.ride.late >> text="Yapıldı"');assert.equal(await p.locator('.ride.late').count(),0);assert.equal(await p.evaluate(()=>new Date(addMonths(new Date(2027,0,31,12).getTime(),1)).getDate()),28);
-await p.evaluate(()=>$('bike').scrollTop=0);await shot(p,4);await p.click('#bikeX');
+await p.evaluate(()=>$('bike').scrollTop=0);await shot(p,4);await p.click('#tabMap');
 // sürüş: sahte saatle fizik. Konumlar 1 Hz, jiroskop 5 Hz
 await p.evaluate(()=>{window.T0=Date.now();window.CK=T0;Date.now=()=>CK;__est.fix(41,29,0,0,5);S.dest=[29,41.2];const line=[...Array(201)].map((_,i)=>[29,41+i*.001]);
  S.routes={hizli:{line,cum:line.map((_,i)=>i*111.2),len:200*111.2,time:900,man:[{type:1,instruction:'Başla',at:0},{type:4,instruction:'Vardın',at:200*111.2}],lim:[{from:0,to:3e4,v:90}],limTo:3e4}};window.RR=S.routes;S.mode='hizli';begin(false);
@@ -39,7 +39,7 @@ const e=await p.evaluate(()=>{run(4,20,20,0,1);run(4,20,4,0,1);const a=S.log.a.n
  CK+=1000;__est.fix(S.pos[1]+.0001,29,2,0,5);CK+=1000;__est.fix(S.pos[1]+.0002,29,20,0,5);run(8,20,20,0,1);const a3=S.log.a.nb;run(6,20,36,0,1);const g2=S.log.a.gaz;run(6,36,36,0,1);return{a,ga,a2,a3,g2,tr:S.log.a.turns.map(t=>[t.d,t.a,t.r]),lim:[S.log.a.limT,S.log.a.over20],m:S.log.m}});
 console.log(e);assert.equal(e.a,1);assert.equal(e.ga,0);assert.equal(e.a2,1);assert.equal(e.a3,1,'tek hatalı ölçüm fren sayıldı');assert.equal(e.tr.length,3);assert(Math.abs(e.tr[0][2]-20*20/(9.81*Math.tan(Math.PI/6)))<10);
 await p.evaluate(()=>end());const r=await p.evaluate(()=>load('rides',[])[0]);console.log(JSON.stringify(r).slice(0,500));assert(r.sc&&r.sc.n>0&&r.sc.n<=100);assert(await p.isHidden('#lean'));
-await p.click('#planX');await shot(p,6);await p.click('#ridesBtn');await p.click('button.ride');await shot(p,7);await p.evaluate(()=>$('rides').scrollTop=600);await shot(p,8);assert.match(await p.textContent('#ridesBody'),/Sert frenler.*Öne çıkan virajlar/);await p.click('#rideBack');await p.click('#ridesX');
+await p.click('#planX');await shot(p,6);await p.click('#ridesBtn');await p.click('button.ride');await shot(p,7);await p.evaluate(()=>$('rides').scrollTop=600);await shot(p,8);assert.match(await p.textContent('#ridesBody'),/Sert frenler.*Öne çıkan virajlar/);await p.click('#rideBack');await p.click('#tabMap');
 // jiroskop yoksa konumdan
 const gp=await p.evaluate(()=>{S.routes=RR;S.mode='hizli';S.dest=[29,41.2];begin(false);A.imuT=0;A.lean=0;ST.h=0;run(8,10,15,0,0);run(6,15,15,20,0);return Math.round(A.lean*180/Math.PI)});console.log('konumdan yatış',gp);assert(Math.abs(gp-20)<=3);
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

@@ -27,7 +27,7 @@ const tilt=()=>S.d3?52:0;
 function d3Look(){if(!map.getLayer('b3'))return;const nav=!!S.nav,k=nav?.35:1; // sürerken alçak ve saydam: yolu kapatmasın
  map.setLayoutProperty('b3','visibility',S.d3?'visible':'none');map.setPaintProperty('b3','fill-extrusion-opacity',nav?.45:.85);
  const h=p=>['interpolate',['linear'],['zoom'],14,0,15,['*',k,['coalesce',['get',p],0]]];map.setPaintProperty('b3','fill-extrusion-height',h('render_height'));map.setPaintProperty('b3','fill-extrusion-base',h('render_min_height'))}
-function d3UI(){const b=$('d3Btn');b.textContent=S.d3?'2D':'3D';b.setAttribute('aria-label',S.d3?'Düz haritaya geç':'3 boyutlu haritaya geç')}
+function d3UI(){const b=$('d3Btn');b.setAttribute('aria-pressed',!!S.d3)}
 function d3Set(on){S.d3=on;store.set('d3',on?'1':'0');d3UI();d3Look();if(S.nav){S.nav.follow=true;map.easeTo({pitch:S.d3?55:0,duration:600});return}
  const z=map.getZoom();map.easeTo({pitch:tilt(),zoom:on&&document.body.dataset.view==='home'?Math.max(z,16):z,duration:600})}
 map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur

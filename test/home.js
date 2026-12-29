@@ -16,9 +16,9 @@ const n=()=>p.evaluate(async()=>(await map.getSource('r').getData()).features.le
 await p.evaluate(()=>{store.set('theme','dark');theme()});await p.waitForTimeout(900);assert.equal(await n(),3,'tema sonrası rota');assert.equal(await p.getAttribute('html','data-theme'),'dark');
 await p.click('#go');for(let i=1;i<=10;i++){await c.setGeolocation({longitude:29,latitude:41+i*.001});await p.waitForTimeout(250)}
 await p.waitForSelector('#msg:has-text("ulaştın")');assert.equal(await p.getAttribute('body','data-view'),'home');
-const R=await p.evaluate(()=>load('rides',[]));console.log(R);assert.equal(R.length,1);assert(Math.abs(R[0].m-1112)<120);assert.match(await p.textContent('#bikeBtn'),/Zincir yağlama zamanı/);
-await p.click('#bikeBtn');await p.click('.ride.late >> text=Yapıldı');assert.equal(await p.locator('.ride.late').count(),0);await p.click('#bikeX');await p.click('#ridesBtn');await p.click('button.ride');assert.match(await p.textContent('#ridesBody'),/en az 2 km/);
+const R=await p.evaluate(()=>load('rides',[]));console.log(R);assert.equal(R.length,1);assert(Math.abs(R[0].m-1112)<120);assert.match(await p.textContent('#bikeNote'),/Zincir yağlama zamanı/);
+await p.click('#bikeBtn');await p.click('.ride.late >> text=Yapıldı');assert.equal(await p.locator('.ride.late').count(),0);await p.click('#ridesBtn');await p.click('button.ride');assert.match(await p.textContent('#ridesBody'),/en az 2 km/);
 assert.equal(await p.evaluate(()=>__est.back()),true);assert(await p.isHidden('#rides'));assert.equal(await p.evaluate(()=>__est.back()),false);
 await p.click('#q-home');await p.waitForSelector('#go:enabled');assert.equal(await p.evaluate(()=>__est.back()),true);assert.equal(await p.getAttribute('body','data-view'),'home');
-await p.click('#grip');assert(await p.isHidden('#more'));await p.click('#gear');await p.click('#clrHist');assert.equal(await p.evaluate(()=>load('rides',[]).length),0);
+await p.click('#grip');assert(await p.isHidden('#more'));await p.evaluate(()=>openSet());await p.click('#clrHist');assert.equal(await p.evaluate(()=>load('rides',[]).length),0);
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errs,[]);console.log('OK');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

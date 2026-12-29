@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ass
 (async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),p=await b.newPage({viewport:{width:390,height:844}}),errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('dialog',d=>d.accept());
 await p.clock.install();await p.route('**openfreemap.org/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:{version:8,sources:{},layers:[]}}));
 await p.goto('http://localhost:'+srv.address().port);
-await p.click('#gear');await p.click('#crash');await p.fill('#sosPhone','0532 000 00 00');await p.click('#save');
+await p.click('#menuBtn');await p.click('text="Acil durum"');await p.click('#crash');await p.fill('#sosPhone','0532 000 00 00');await p.click('#save');
 await p.evaluate(()=>{store.set('nick','Işıl Çağrı');window.SENT=[];toAll=d=>{SENT.push(d);return 2};S.pos=[29,41];S.nav={r:null};onFix=()=>{};});
 // hızlar: saniyede bir; darbe verilen saniyede
 const ride=async(v,hit)=>{await p.evaluate(()=>{Z.hist=[];Z.hit=null});for(let i=0;i<v.length;i++){await p.evaluate(([v,h])=>{if(h)hitG();onPos({longitude:29,latitude:41,speed:v,heading:0,accuracy:5})},[v[i],i===hit]);await p.clock.runFor(1000)}return p.evaluate(()=>Z.on)};
