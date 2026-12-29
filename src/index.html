@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14171a"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Motor Navigasyon</title><style>/*LIBCSS*/</style><style>/*CSS*/</style></head>
+<body>
+<div id="map"></div>
+<form id="search"><input id="q" type="search" placeholder="Nereye gidiyorsun?" aria-label="Varış yeri" autocomplete="off" enterkeyhint="search"><button>Ara</button></form>
+<ul id="results" hidden></ul>
+<section id="turn" hidden><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></section>
+<div id="msg" role="status" hidden></div>
+<button id="locate" aria-label="Konumuma git"><svg viewBox="0 0 24 24"><path d="M12 2l8 19-8-4-8 4z" fill="currentColor"/></svg></button>
+<button id="talkBtn">Grup</button>
+<section id="talk" aria-label="Grup sohbeti" hidden>
+ <div class="head"><h2>Grup sohbeti</h2><button id="talkX">Kapat</button></div>
+ <div id="talkState" role="status"></div>
+ <div id="talkOff"><label>Adın<input id="nick" maxlength="20" autocomplete="nickname"></label>
+  <button id="mk" class="main">Grup kur</button>
+  <form id="join"><input id="codeIn" placeholder="Grup kodu" aria-label="Grup kodu" autocapitalize="characters" autocomplete="off"><button>Katıl</button></form>
+  <p>İnterkomunu önce telefonun Bluetooth ayarlarından bağla.</p></div>
+ <div id="talkOn" hidden><div id="code"></div><button id="share" class="main">Davet gönder</button>
+  <label>Mikrofon<select id="micSel"></select></label>
+  <div class="row"><button id="micBtn"></button><button id="leave">Gruptan çık</button></div></div>
+</section>
+<section id="plan" hidden>
+ <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
+ <div id="cards" role="group" aria-label="Rota tipi"></div>
+ <label id="tollL"><input type="checkbox" id="toll" checked> Ücretli yoldan kaçın</label>
+ <details id="set"><summary id="setT"></summary>
+  <label>TomTom API anahtarı<input id="key" type="password" autocomplete="off" placeholder="developer.tomtom.com"></label>
+  <label>Araç arası geçiş<select id="style"><option value="normal">Normal, en çok 35 km/sa</option><option value="sakin">Sakin, en çok 25 km/sa</option></select></label>
+  <fieldset><legend>Motosiklet hız tavanı (km/sa)</legend><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></fieldset>
+  <button id="save">Kaydet</button></details>
+ <div class="row"><button id="demo">Önizle</button><button id="go" class="main">Başla</button></div>
+</section>
+<section id="nav" hidden><div id="limit" aria-label="Hız sınırı" hidden></div><div id="speed"><b>0</b><span>km/sa</span></div><div id="eta"></div><button id="micNav" hidden></button><button id="mute">Ses açık</button><button id="stop">Bitir</button></section>
+<script>/*LIBJS*/</script><script>/*JS*/</script>
+</body></html>
