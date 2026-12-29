@@ -1717,7 +1717,7 @@ async function suBak(elle){if(!N?.update)return;const c=load('surum',{});if(elle
 $('surumNote').onclick=suSayfa;$('surumX').onclick=()=>show('surum',false);
 $('surumGo').onclick=()=>{const x=suYeni();if(!x||SU.is)return;if(S.nav||S.free){msg('Önce sürüşü bitir, sonra güncelle.');return}if(T.on&&!confirm('Güncellerken grup konuşman kapanır. Devam edilsin mi?'))return;SU.is='basla';$('surumGo').disabled=true;$('surumP').textContent='Hazırlanıyor…';N.update(x.kod,x.sha)};
 __est.surum=(s,t)=>{SU.is=s==='iniyor'||s==='kuruluyor'?s:'';$('surumGo').disabled=!!SU.is;
- $('surumP').textContent=s==='iniyor'?'İndiriliyor, %'+t:s==='kuruluyor'?'Kuruluyor. Uygulama kapanabilir, bitince yeniden aç.':s==='izin'?'Açılan ekranda “Bu kaynaktan izin ver” seçeneğini aç, sonra geri dön.':s==='onay'?'Android sorunca “Güncelle” veya “Yükle”ye dokun.':t};
+ $('surumP').textContent=s==='iniyor'?'İndiriliyor, %'+t:s==='kuruluyor'?'Kuruluyor. Uygulama kapanabilir, bitince yeniden aç.':s==='izin'?'Açılan ekranda “Bu kaynaktan izin ver” seçeneğini aç, sonra geri dön. Uygulama kapanırsa yeniden açıp Güncelle’ye bas.':s==='onay'?'Android sorunca “Güncelle” veya “Yükle”ye dokun.':t};
 if(N?.update){suNot();setTimeout(suBak,4000);setInterval(()=>{if(!document.hidden)suBak()},18e5)}
 'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli

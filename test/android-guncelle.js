@@ -9,11 +9,11 @@ const kod=()=>+/versionCode=(\d+)/.exec(sh('dumpsys package '+P))[1],sha=f=>cryp
 const dokun=()=>{sh('uiautomator dump /sdcard/u.xml');const x=sh('cat /sdcard/u.xml'),m=/text="(?:UPDATE|Update|INSTALL|Install|GÜNCELLE|Güncelle|YÜKLE|Yükle)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"/.exec(x);if(m)sh(`input tap ${(+m[1]+ +m[3])/2} ${(+m[2]+ +m[4])/2}`);return!!m};
 const ata=e=>{ws.send(JSON.stringify({id:++id,method:'Runtime.evaluate',params:{expression:e}}))}; // sayfa arkaya geçebilir, yanıt bekleme
 (async()=>{adb('root');await sleep(3000);adb('wait-for-device');sh('pm enable com.google.android.gms');sh('settings put global package_verifier_enable 0'); // önceki test kapatmış olabilir; kapalıyken kurulum denetimi uzun bekler
- const api=+sh('getprop ro.build.version.sdk');for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION',...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant '+P+' android.permission.'+p);await sleep(3000);sh('am start -W -n '+P+'/.MainActivity');await connect();await until(()=>ev("document.readyState==='complete'&&typeof SURUM!=='undefined'"),30,'sayfa');const eski=kod(),D=()=>ev("$('surumP').textContent");
+ const api=+sh('getprop ro.build.version.sdk');for(const p of['ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION',...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant '+P+' android.permission.'+p);sh('appops set '+P+' REQUEST_INSTALL_PACKAGES deny');await sleep(3000);sh('am start -W -n '+P+'/.MainActivity');await connect();await until(()=>ev("document.readyState==='complete'&&typeof SURUM!=='undefined'"),30,'sayfa');const eski=kod(),D=()=>ev("$('surumP').textContent");
  // sürüm ve ücret bilgisi APK'nın içinden değil internetten gelmeli
  assert.equal(await ev("fetch('ucret.json',{cache:'no-cache'}).then(r=>r.ok)"),true,'ücret tablosu internetten gelmiyor');
  await ev("store.set('deneme','durmali');0");
- sh('appops set '+P+' REQUEST_INSTALL_PACKAGES deny');ata(`N.update(${eski+1},'${sha(v2)}')`);await until(()=>/MANAGE_UNKNOWN|ManageExternalSources|ManageAppExternalSources|settings/i.test(sh("dumpsys activity activities | grep -E 'ResumedActivity' || true")),15,'izin ekranı');shot('20-izin');
+ata(`N.update(${eski+1},'${sha(v2)}')`);await until(()=>/MANAGE_UNKNOWN|ManageExternalSources|ManageAppExternalSources|settings/i.test(sh("dumpsys activity activities | grep -E 'ResumedActivity' || true")),15,'izin ekranı');shot('20-izin');
  sh('appops set '+P+' REQUEST_INSTALL_PACKAGES allow');sh('input keyevent BACK');await sleep(2500);sh('am force-stop '+P);
  sh('am start -W -n '+P+'/.MainActivity');await connect();await until(()=>ev("document.readyState==='complete'&&typeof SURUM!=='undefined'"),30,'sayfa');
  // indirilemeyen veya özeti tutmayan dosya kurulmaz (gerçek ağdan indirir)
