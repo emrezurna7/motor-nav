@@ -53,6 +53,9 @@ Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık 
 
 Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
 
+## 1.7: Arama
+`src/ara.js`: 81 il ve ilçeler uygulamanın içindedir (`src/iller.json`), internetsiz ve yazım hatasıyla da bulunur ("canakakle" → Çanakkale). Adres, işletme ve yurt dışı Photon ile Nominatim'den gelir. İl ve ilçe adları [turkey-neighbourhoods](https://www.npmjs.com/package/turkey-neighbourhoods) (MIT), koordinatlar [GeoNames](https://www.geonames.org) (CC BY 4.0) ve OpenStreetMap (ODbL) verisidir. Test: `test/ara.js`.
+
 ## 1.7: Tur önerileri
 `src/tur.js`: Rotalar sayfasında karışık, virajlı, deniz veya doğa manzaralı turlar. Deniz, göl ve ormanlar OpenFreeMap karolarından (z9) okunur, virajlı tur adayları yükseklik farkına göre sıralanır; denenen yollar gerçekten ölçülüp birbirine benzemeyen en iyi üçü önerilir.
 

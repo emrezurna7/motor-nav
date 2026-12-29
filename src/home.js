@@ -62,8 +62,8 @@ $('clrHist').onclick=()=>{if(!confirm('Son aramalar ve tüm sürüş kayıtları
 $('grip').onclick=()=>{const o=$('more').hidden;show('more',o);$('grip').setAttribute('aria-expanded',o);sheet()};
 $('planX').onclick=()=>goHome();
 // ---- yazarken öneri
-let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
- sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
+let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
+ sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(aramaSira(q,c,j))}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
 window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();offInit();

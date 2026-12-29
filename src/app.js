@@ -80,11 +80,10 @@ if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
  return{line,cum,len:cum[cum.length-1],time:j.trip.summary.time,toll:j.trip.summary.has_toll,ferry:j.trip.summary.has_ferry,man,stops}}
 
 const nomi=(q,c)=>getJSON('https://nominatim.openstreetmap.org/search?format=geojson&limit=6&addressdetails=1&accept-language=tr&q='+encodeURIComponent(q)+'&viewbox='+[c[0]-.7,c[1]+.5,c[0]+.7,c[1]-.5].map(x=>x.toFixed(2)))
- .then(j=>({features:j.features.map(f=>{const p=f.properties,a=p.address||{};return{geometry:f.geometry,properties:{name:p.name||p.display_name.split(',')[0],street:a.road,district:a.suburb||a.town,city:a.city||a.province,state:a.state}}})}));
-const photon=(q,c,ms=5000)=>getJSON(API.geo+'?limit=6&q='+encodeURIComponent(q)+'&lat='+c[1].toFixed(2)+'&lon='+c[0].toFixed(2),{},ms);
-const geocode=(q,c)=>photon(q,c).then(j=>j.features.length?j:nomi(q,c),()=>nomi(q,c));
+ .then(j=>({features:j.features.map(f=>{const p=f.properties,a=p.address||{};return{geometry:f.geometry,properties:{name:p.name||p.display_name.split(',')[0],street:a.road,district:a.suburb||a.town,city:a.city||a.province,state:a.state,country:a.country,countrycode:a.country_code}}})}));
+const photon=(q,c,ms=5000)=>getJSON(API.geo+'?limit=6&q='+encodeURIComponent(q)+'&lat='+c[1].toFixed(2)+'&lon='+c[0].toFixed(2)+'&zoom=10&location_bias_scale=0.6',{},ms); // yakınlık ağır basmasın: uzaktaki şehir de bulunsun
 function showPlaces(j){const seen=new Set(),rows=[];
- for(const f of j.features){const p=f.properties,name=p.name||[p.street,p.housenumber].filter(Boolean).join(' '),sub=[...new Set([p.street,p.district,p.city,p.state])].filter(x=>x&&x!==name).join(', ');
+ for(const f of j.features){const p=f.properties,name=p.name||[p.street,p.housenumber].filter(Boolean).join(' '),sub=[...new Set([p.street,p.district,p.city,p.state,/^(TR|)$/i.test(p.countrycode||'')?'':p.country])].filter(x=>x&&x!==name).join(', ');
   if(!name||seen.has(name+sub))continue;seen.add(name+sub);
   rows.push(placeRow('search',name,sub,()=>{show('results',false);$('q').blur();setDest(f.geometry.coordinates,name)}))}
  listResults(rows);return rows.length}
@@ -92,7 +91,7 @@ function showPlaces(j){const seen=new Set(),rows=[];
 // ---- planlama
 $('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;clearTimeout(sugT);$('q').blur();msg('Aranıyor…',0);
  try{const c=origin()||map.getCenter().toArray();
-  const j=await geocode(q,c);msg('');
+  const j=await yerAra(q,c);msg('');
   if(!showPlaces(j))msg('Sonuç yok. İlçe veya şehir adını da ekle.');
  }catch{msg('Arama yapılamadı. İnternetini kontrol edip tekrar dene.')}};
 const origin=()=>S.manual||S.pos;
