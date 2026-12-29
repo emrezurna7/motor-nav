@@ -34,3 +34,6 @@ Sade sürüş ekranı ve ayarlar, mola noktası, rotayı gruba gönderme, yakıt
 
 ## Ortak canlı trafik (isteğe bağlı)
 `sunucu/worker.js` bir Cloudflare Worker'dır; TomTom anahtarı orada `TOMTOM_KEY` adlı gizli değişkende durur, uygulamada ve depoda bulunmaz. Worker adresi `src/traffic.js` içindeki `ORTAK` değerine sonunda `/r/` ile yazılır. Boşsa her kullanıcı kendi anahtarını girer. Test: `node test/worker.mjs`
+
+## 1.3
+3 boyutlu harita: binalar yükseklikleriyle görünür, 2D/3D düğmesiyle değişir.

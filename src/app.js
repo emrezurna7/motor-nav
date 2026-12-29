@@ -21,15 +21,25 @@ const icon=document.createElement('div');icon.className='me';icon.innerHTML='<sv
 const me=new maplibregl.Marker({element:icon,rotationAlignment:'map',pitchAlignment:'viewport'});
 const flag=new maplibregl.Marker({color:'#d92d20'}), startFlag=new maplibregl.Marker({color:'#1467e0'});
 const EMPTY={type:'FeatureCollection',features:[]};
+// ---- 3 boyut: zayıf telefonda kapalı başlar
+S.d3=store.get('d3')?store.get('d3')==='1':!(navigator.deviceMemory<=3);
+const tilt=()=>S.d3?52:0;
+function d3Look(){if(!map.getLayer('b3'))return;const nav=!!S.nav,k=nav?.35:1; // sürerken alçak ve saydam: yolu kapatmasın
+ map.setLayoutProperty('b3','visibility',S.d3?'visible':'none');map.setPaintProperty('b3','fill-extrusion-opacity',nav?.45:.85);
+ const h=p=>['interpolate',['linear'],['zoom'],14,0,15,['*',k,['coalesce',['get',p],0]]];map.setPaintProperty('b3','fill-extrusion-height',h('render_height'));map.setPaintProperty('b3','fill-extrusion-base',h('render_min_height'))}
+function d3UI(){const b=$('d3Btn');b.textContent=S.d3?'2D':'3D';b.setAttribute('aria-label',S.d3?'Düz haritaya geç':'3 boyutlu haritaya geç')}
+function d3Set(on){S.d3=on;store.set('d3',on?'1':'0');d3UI();d3Look();if(S.nav){S.nav.follow=true;map.easeTo({pitch:S.d3?55:0,duration:600});return}
+ const z=map.getZoom();map.easeTo({pitch:tilt(),zoom:on&&document.body.dataset.view==='home'?Math.max(z,16):z,duration:600})}
 map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
  map.addSource('r',{type:'geojson',data:EMPTY});const dk=S.theme==='dark';
  for(const l of map.getStyle().layers){const sl=l['source-layer'],P=(k,v)=>map.setPaintProperty(l.id,k,v);
-  if(l.type==='fill-extrusion'){map.removeLayer(l.id);continue} // 3B binalar yolu kapatıyor
+  if(l.type==='fill-extrusion'){map.removeLayer(l.id);continue} // kendi bina katmanımız aşağıda
   if(!dk)continue;
   if(l.type==='background')P('background-color','#1a2128');
   else if(l.type==='fill')P('fill-color',sl==='water'?'#123049':sl==='building'?'#222b34':/park|wood|grass/.test(l.id+sl)?'#1c2b26':'#1d252d');
   else if(l.type==='line'&&/transportation/.test(sl))P('line-color',/casing/.test(l.id)?'#141a20':/motorway|trunk|major|primary/.test(l.id)?'#64748a':'#435062');
   else if(l.type==='symbol'){P('text-color','#d3dde6');P('text-halo-color','#12181e');P('text-halo-width',1.4)}}
+ const sym=map.getStyle().layers.find(l=>l.type==='symbol')?.id;if(map.getSource('openmaptiles'))map.addLayer({id:'b3',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,filter:['!',['has','hide_3d']],paint:{'fill-extrusion-color':dk?'#4d5f70':'#d9dde0'}},sym);d3Look();
  const L=(id,on,color,w)=>map.addLayer({id,type:'line',source:'r',filter:['==',['get','on'],on],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],11,w*.7,17,w*1.5]}});
  L('alt',false,dk?'#66727d':'#8d99a5',6);L('edge',true,dk?'#0a1420':'#fff',12);L('on',true,dk?'#5aa2ff':'#1467e0',8);L('jam','jam',dk?'#ff5a4d':'#d1261c',8);
  draw();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)});
@@ -88,7 +98,7 @@ const origin=()=>S.manual||S.pos;
 function setDest(c,name,o){if(S.adding){addStop(c,name);return}const k=S.saving;S.stops=o?.stops||[];S.via=o?.via||null;
  if(k){S.saving=null;const P=load('places',{});P[k]={c,n:k==='home'?'Ev':'İş'};save('places',P);name=P[k].n;msg(name+' kaydedildi.')}
  S.dest=c;S.destName=name||'Seçilen nokta';S.userMode=o?.mode||null;$('q').value=name||'';$('destName').textContent=S.destName;flag.setLngLat(c).addTo(map);if(!k)remember(c,name);plan()}
-function goHome(){S.req++;S.stops=[];S.adding=false;S.via=null;stopsUI();S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:15,bearing:0,pitch:0})}
+function goHome(){S.req++;S.stops=[];S.adding=false;S.via=null;stopsUI();S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:S.d3?16:15,bearing:0,pitch:tilt()})}
 map.on('click',e=>{if(S.nav)return;const c=e.lngLat.toArray();show('results',false);
  if(S.picking){S.picking=false;S.manual=c;startFlag.setLngLat(c).addTo(map);msg('');if(S.dest)plan();return}
  setDest(c)});
@@ -131,12 +141,13 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
 // ---- konum
 function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);if(first){setTimeout(hzSync,1500);resume()}if(S.nav&&!S.sim)store.set('navOn',Date.now());
  if(S.nav)logFix(S.pos,c.speed||0);onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
- if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}}
+ if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:S.d3?16:15,pitch:tilt()})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
 function startWatch(){if(N){N.startLocation();return}
  if(!navigator.geolocation||S.watch!=null)return;
  S.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords),e=>{if(e.code===1){navigator.geolocation.clearWatch(S.watch);S.watch=null}onPosErr(e.code)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
-$('locate').onclick=()=>{if(S.nav){S.nav.follow=true;return}if(S.pos){S.manual=null;startFlag.remove();map.flyTo({center:S.pos,zoom:16});if(S.dest)plan()}else startWatch()};
+$('d3Btn').onclick=()=>d3Set(!S.d3);d3UI();
+$('locate').onclick=()=>{if(S.nav){S.nav.follow=true;return}if(S.pos){S.manual=null;startFlag.remove();map.flyTo({center:S.pos,zoom:16,pitch:tilt()});if(S.dest)plan()}else startWatch()};
 map.on('dragstart',()=>{if(S.nav)S.nav.follow=false});
 
 // ---- sürüş
@@ -149,7 +160,7 @@ const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:fal
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Açık alana çıkıp biraz bekle.');return}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
- if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
+ if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();d3Look();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
@@ -161,7 +172,7 @@ const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses aç
 $('stop').onclick=()=>{const t=end();if(t)msg(t)};
 $('mute').onclick=()=>{S.mute=!S.mute;muteUI();if(S.mute)hush()};
 function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
- view('plan');msg('');const sum=endLog();
+ view('plan');msg('');d3Look();const sum=endLog();
  if(S.manual)startFlag.setLngLat(S.manual).addTo(map);
  if(S.pos)me.setLngLat(S.pos).addTo(map);else me.remove();sheet();draw();fit();return sum}
 function onFix(p,speed,heading,acc){
@@ -173,7 +184,7 @@ function onFix(p,speed,heading,acc){
  if(q.d>limit){me.setLngLat(p);if(++n.off>=3)reroute(p,moving?heading:null)}
  else{n.off=0;n.i=q.i;n.at=q.at;me.setLngLat(q.q)}
  n.hd=moving?heading:n.hd??bearing(r.line[n.i],r.line[n.i+1]);me.setRotation(n.hd);
- if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:50,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:900,easing:t=>t});
+ if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:S.d3?55:0,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:900,easing:t=>t});
  speedLimit(n,speed*3.6);
  n.p=p;hzWarn(p,n,speed);stopCheck(p,n);fuelCheck(n);wayRide(n);
  const left=r.len-n.at;

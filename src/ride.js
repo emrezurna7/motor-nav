@@ -47,7 +47,7 @@ async function wayWx(r,at0=0){const n=Math.min(10,Math.max(2,Math.ceil((r.len-at
 let wayT;function wayUI(){clearTimeout(wayT);const r=S.routes[S.mode],id=S.req;if(!r){show('way',false);return}
  const put=t=>{$('way').textContent=t||'Yol boyunca yağmur beklenmiyor.';$('way').classList.toggle('bad',!!t);show('way',true);sheet()};
  if(r.wx!=null){put(r.wx);return}show('way',false);
- wayT=setTimeout(async()=>{try{r.wx=wayWarn(await wayWx(r));if(id===S.req&&S.routes[S.mode]===r)put(r.wx)}catch{}},700)}
+ wayT=setTimeout(async()=>{try{r.wx=wayWarn(await wayWx(r));if(id===S.req&&S.routes[S.mode]===r)put(r.wx)}catch{if(id===S.req&&S.routes[S.mode]===r){put('');$('way').textContent='Yol boyunca hava bilgisi alınamadı.'}}},700)}
 async function wayRide(n){if(S.sim||Date.now()-(S.wayAt||0)<12e5)return;S.wayAt=Date.now();try{const t=wayWarn(await wayWx(n.r,n.at));if(t&&S.nav&&S.waySaid!==t.replace(/^.*civarı |\(.*$/g,'')){S.waySaid=t.replace(/^.*civarı |\(.*$/g,'');msg(t,9000);say(t.replace(/ km/g,' kilometre').replace(/ \(.*\)/,''))}}catch{}}
 // ---- sürüş menüsü
 $('navMore').onclick=()=>{show('navSend',T.on&&T.links.size>0);$('navGroup').textContent=T.on?'Grup ekranı':'Grup kur veya katıl';show('navMenu',true)};
