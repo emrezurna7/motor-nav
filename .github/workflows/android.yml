@@ -2,7 +2,7 @@ name: Android testi
 on:
   push:
     branches: [main]
-    paths: ['android/**', 'src/**', 'index.html', 'ucret.json', 'test/android.js', 'test/android-ekran.js', 'test/gosterge.js', 'jsqr.js', '.github/workflows/android.yml']
+    paths: ['android/**', 'src/**', 'index.html', 'ucret.json', 'test/android.js', 'test/android-ekran.js', 'test/android-guncelle.js', 'test/gosterge.js', 'jsqr.js', '.github/workflows/android.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +26,11 @@ jobs:
         run: |
           keytool -genkeypair -keystore "$RUNNER_TEMP/t.jks" -storepass testtest -alias estnavi -keyalg RSA -validity 30 -dname CN=test
           cd android && EST_KEYSTORE="$RUNNER_TEMP/t.jks" EST_PASS=testtest gradle -q assembleRelease
+          O=app/build/outputs/apk/release/app-release.apk; cp $O "$RUNNER_TEMP/v1.apk"
+          V=$(sed -n 's/.*versionCode \([0-9]*\).*/\1/p' app/build.gradle); sed -i "s/versionCode $V/versionCode $((V+1))/" app/build.gradle
+          EST_KEYSTORE="$RUNNER_TEMP/t.jks" EST_PASS=testtest gradle -q assembleRelease; cp $O "$RUNNER_TEMP/v2.apk"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/k.jks" -storepass testtest -alias estnavi -keyalg RSA -validity 30 -dname CN=kotu
+          EST_KEYSTORE="$RUNNER_TEMP/k.jks" EST_PASS=testtest gradle -q assembleRelease; cp $O "$RUNNER_TEMP/kotu.apk"
       - name: Hızlandırmayı aç
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -39,9 +44,10 @@ jobs:
           profile: pixel_5
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: |
-            adb install -r android/app/build/outputs/apk/release/app-release.apk
+            adb install -r ${{ runner.temp }}/v1.apk
             node test/android-ekran.js
             node test/android.js
+            node test/android-guncelle.js ${{ runner.temp }}/v2.apk ${{ runner.temp }}/kotu.apk
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: 'ekran-${{ matrix.api }}', path: shots, retention-days: 7 }

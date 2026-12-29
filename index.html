@@ -129,6 +129,7 @@ body:not([data-view=home]) #tabs{display:none}
 #plan:not(.open) #from,#plan:not(.open) #tollL,#plan:not(.open) #addStop,#plan:not(.open) #setT,#plan:not(.open) #way:not(.bad),#plan:not(.open) #yolP{display:none}#plan .head h2{font-size:22px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #odaR h3{margin:10px 0 2px}#odaR p,#odaY p{margin:4px 0;color:var(--dim)}#odaR .row{margin:8px 0}#odaY summary{padding:10px 0;font-weight:700;color:var(--acc)}#odaY .row{flex-wrap:wrap;margin-bottom:8px}
 #odaR .row .main,#offer .row .main{margin:0}#offer .row+.row{margin-top:10px}@media(max-width:420px){#fabs{gap:8px}#talkBtn.live{padding-inline:12px}}
+#surumNote{width:100%;margin-top:12px;justify-content:flex-start;background:var(--acc);color:var(--on)}#surumL{margin:12px 0;padding-left:20px;font-size:17px;line-height:1.45}#surumL li{margin:6px 0}
 </style></head>
 <body data-view="home">
 <svg hidden><defs>
@@ -187,6 +188,7 @@ body:not([data-view=home]) #tabs{display:none}
  <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true"></button>
  <div id="quick"></div>
  <div id="more">
+  <button id="surumNote" hidden></button>
   <button id="bikeNote" hidden></button>
   <div id="wx" hidden></div>
   <div id="recent" hidden></div>
@@ -266,6 +268,7 @@ body:not([data-view=home]) #tabs{display:none}
 <section id="rides" class="panel page tabp" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
 <section id="rotalar" class="panel page tabp" aria-label="Rotalarım" hidden><header class="head"><h2>Rotalarım</h2><button id="rotalarX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="rotalarBody"></div></section>
 <section id="detay" class="panel" aria-label="Rota ayrıntıları" hidden><header class="head"><h2>Rota ayrıntıları</h2><button id="detayX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="detayBody"></div></section>
+<section id="surum" class="panel" role="dialog" aria-labelledby="surumH" hidden><header class="head"><h2 id="surumH"></h2><button id="surumX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><ul id="surumL"></ul><p id="surumP" role="status"></p><button id="surumGo" class="main">Güncelle</button></section>
 <section id="ucret" class="panel page" aria-label="Köprü ve otoyol ücretleri" hidden><header class="head"><button id="ucretX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Geçiş ücretleri</h2></header><div id="ucretBody"></div></section>
 <section id="rapor" class="panel page" aria-label="Sürüş raporu" hidden><header class="head"><button id="raporX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="raporH">Sürüş raporu</h2></header><div id="raporBody"></div></section>
 <section id="bike" class="panel page tabp" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
@@ -1115,7 +1118,7 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(aramaSira(q,c,j))}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['surum','ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 'use strict';
 // Arama: il ve ilçeler telefonda durur (internetsiz, yazım hatasına dayanıklı); adres ve işletmeler servisten gelir.
 // Sıra: adı tutan il/ilçe, yazılanı içeren servis sonuçları, yazım hatası düzeltilmiş il/ilçe, kalanlar.
@@ -1701,8 +1704,24 @@ function turBox(){const B=el('div'),k=el('select'),d=el('select'),r=el('div','ro
  s.setAttribute('role','group');s.setAttribute('aria-label','Tur türü');for(const x in TT_){const b=btn(TT_[x],()=>{kind=x;store.set('turTip',x);for(const q of s.children)q.setAttribute('aria-pressed',q===b)});b.setAttribute('aria-pressed',x===kind);s.append(b)}
  const g=btn('Rota öner',()=>{store.set('turKm',k.value);turlar(+k.value,d.value,kind)},'main'),z=el('div');g.id='turGo';z.id='tSug';B.className='tbox';B.append(el('p',0,'Bulunduğun yerden çıkar, başka yollardan geçip aynı yere döner. Sana üç farklı rota önerir.'),s,r,g,z);return B}
 'use strict';
+// Güncelleme (yalnızca APK): surum.json yeni sürümü söyler, indirip kurmayı telefon tarafı yapar. Sürüşte haber verilmez.
+const SURUM={"kod":11,"ad":"1.8"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
+const suOk=x=>!!x&&Number.isInteger(x.kod)&&x.kod>0&&/^[\d.]{1,12}$/.test(x.ad)&&/^[0-9a-f]{64}$/.test(x.sha)&&Array.isArray(x.yeni);
+const suYeni=()=>{const x=load('surum',null)?.x;return N?.update&&suOk(x)&&x.kod>SURUM.kod?x:null};
+const SU={is:'',t:0};
+function suNot(){const x=suYeni();show('surumNote',!!x);if(x)ico($('surumNote'),'dl','Yeni sürüm hazır: '+x.ad);sheet()}
+function suSayfa(){const x=suYeni();if(!x)return;$('surumH').textContent='EST Navi '+x.ad+' hazır';$('surumL').replaceChildren(...x.yeni.slice(0,8).map(t=>el('li',0,String(t).slice(0,160))));if(!SU.is)$('surumP').textContent='Kayıtların ve odaların silinmez.'+(x.mb?' '+x.mb+' MB.':'');$('surumGo').disabled=!!SU.is;show('surum',true)}
+async function suBak(elle){if(!N?.update)return;const c=load('surum',{});if(elle||Date.now()-(c.at||0)>216e5||c.at>Date.now()){if(elle)msg('Yeni sürüm aranıyor…',0);try{const x=await getJSON(SURL,{cache:'no-cache'},8000);if(suOk(x))save('surum',{...load('surum',{}),at:Date.now(),x});if(elle)msg('')}catch{if(elle){msg('Güncelleme bilgisi alınamadı. İnternetini kontrol et.');return}}}
+ suNot();const x=suYeni();if(elle){if(x)suSayfa();else msg('En yeni sürümü kullanıyorsun: '+SURUM.ad+'.');return}
+ if(x&&load('surum',{}).gor!==x.kod&&!S.nav&&!S.free&&!T.on&&document.body.dataset.view==='home'&&PAGES.every(k=>$(k).hidden)&&$('sos').hidden&&$('offer').hidden){save('surum',{...load('surum',{}),gor:x.kod});suSayfa()}} // kendiliğinden bir kez açılır, sonra yalnızca düğme durur
+$('surumNote').onclick=suSayfa;$('surumX').onclick=()=>show('surum',false);
+$('surumGo').onclick=()=>{const x=suYeni();if(!x||SU.is)return;if(S.nav||S.free){msg('Önce sürüşü bitir, sonra güncelle.');return}if(T.on&&!confirm('Güncellerken grup konuşman kapanır. Devam edilsin mi?'))return;SU.is='basla';$('surumGo').disabled=true;$('surumP').textContent='Hazırlanıyor…';N.update(x.kod,x.sha)};
+__est.surum=(s,t)=>{SU.is=s==='iniyor'||s==='kuruluyor'?s:'';$('surumGo').disabled=!!SU.is;
+ $('surumP').textContent=s==='iniyor'?'İndiriliyor, %'+t:s==='kuruluyor'?'Kuruluyor. Uygulama kapanabilir, bitince yeniden aç.':s==='izin'?'Açılan ekranda “Bu kaynaktan izin ver” seçeneğini aç, sonra geri dön.':s==='onay'?'Android sorunca “Güncelle” veya “Yükle”ye dokun.':t};
+if(N?.update){suNot();setTimeout(suBak,4000);setInterval(()=>{if(!document.hidden)suBak()},18e5)}
+'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli
-const PAGES=['ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
+const PAGES=['surum','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
 const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
@@ -1721,6 +1740,7 @@ const MN=[
  ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk',goSet('gorunum')],
  ['Uygulama','traffic','Canlı trafik ve hız',()=>CFG.key?'Canlı trafik açık':'Canlı trafik kapalı','tomtom anahtar arac arasi serit hiz siniri tavan sakin gelismis',goSet('trafik')],
  ['Uygulama','dl','İnternetsiz harita','Bir bölgeyi önceden indir','cevrimdisi indir offline',goSet('harita')],
+ ...(N?.update?[['Uygulama','dl','Güncelleme',()=>'Sürüm '+SURUM.ad+(suYeni()?', yeni sürüm var: '+suYeni().ad:''),'surum yeni guncelle versiyon indir',()=>suBak(true)]]:[]),
  ['Uygulama','trash','Kayıtlar','Geçmişi veya ev ve işi sil','temizle sil gizlilik',goSet('kayit')],
  ['','rec','Hedefsiz sürüş kaydı','','serbest gezinti kaydet basla',goMap(()=>msg('Alttaki "Kayda al" düğmesine dokununca başlar.'))],['','fuel','Yakındaki benzinlikler','','benzin yakit istasyon',goMap(()=>fuel())],['','warn','Tehlike bildir','','kaza yag cukur cevirme bildir',goMap(()=>$('hzBtn').click())],
  ['','route','Tur öner','Virajlı, deniz veya doğa manzaralı','olustur gidis donus halka gezi sahil orman kiyi',()=>$('rotaBtn').click()],['','star','Favori rotalar','','kayitli kaydedilen',()=>$('rotaBtn').click()],['','file','GPX dosyası aç','','ice aktar rota dosya',()=>$('rotaBtn').click()],['','curve','Haritada virajlı yollar','','kivrimli kesif',goLay('vkBtn')],['','bump','Haritada yol kalitesi','','bozuk asfalt kasis cukur',goLay('ykBtn')],['','cube','3 boyutlu harita','','3d 2d bina duz',goMap(()=>show('katman',true))],

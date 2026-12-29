@@ -1,0 +1,16 @@
+// Güncelleme bildirimi: yeni sürüm bulunur, bir kez kendiliğinden açılır, sürüşte açılmaz, bozuk bilgi yok sayılır, web sürümünde hiç çıkmaz
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert');const O=process.env.OUT;
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[],h={'access-control-allow-origin':'*'};let J=null,n=0;
+const mk=async apk=>{const p=await(await b.newContext({viewport:{width:390,height:844}})).newPage();p.on('pageerror',e=>errs.push(e.message));if(apk)await p.addInitScript(()=>{window.L=[];window.EstNative=new Proxy({},{get:(t,k)=>k==='then'?undefined:(...a)=>{L.push([k,...a])}})});
+ await p.route('**/*',r=>{const u=r.request().url();if(u.includes('localhost'))return r.continue();if(u.endsWith('surum.json')){n++;return J?r.fulfill({headers:h,json:J}):r.abort()}r.fulfill({headers:h,json:{version:8,sources:{},layers:[]}})});await p.goto('http://localhost:'+srv.address().port);return p};
+const ad=await(await mk(true)).evaluate(()=>SURUM),iyi={kod:ad.kod+1,ad:'9.9',sha:'a'.repeat(64),mb:.7,yeni:['Oda <b>','Arama']};
+assert.equal(ad.kod,+/versionCode (\d+)/.exec(fs.readFileSync(__dirname+'/../android/app/build.gradle','utf8'))[1]);
+const [p,w,s]=await Promise.all([(J=iyi,mk(true)),mk(false),mk(true)]);await s.evaluate(()=>{S.nav={};});
+await p.waitForSelector('#surum:not([hidden])',{timeout:9000});assert.match(await p.textContent('#surum'),/EST Navi 9\.9 hazır.*Oda <b>/s);if(O)await p.screenshot({path:O+'/su1.png'});
+await p.waitForTimeout(600);assert.equal(await s.isHidden('#surum'),true,'sürüşte açıldı');assert.equal(await w.evaluate(()=>$('surumNote').hidden&&$('surum').hidden),true);
+await p.click('#surumGo');assert.deepEqual(await p.evaluate(()=>L.filter(x=>x[0]==='update')),[['update',iyi.kod,iyi.sha]]);await p.evaluate(()=>__est.surum('iniyor','45'));assert.match(await p.textContent('#surumP'),/%45/);assert(await p.isDisabled('#surumGo'));if(O)await p.screenshot({path:O+'/su2.png'});
+await p.evaluate(()=>__est.surum('hata','İndirilemedi.'));assert(await p.isEnabled('#surumGo'));await p.click('#surumX');if(O)await p.screenshot({path:O+'/su3.png'});
+// yeniden açılınca panel kendiliğinden çıkmaz, düğme durur; 6 saat dolmadan yeniden sorulmaz; menüden bakılır
+const k=n;await p.reload();await p.waitForTimeout(5000);assert(await p.isHidden('#surum')&&await p.isVisible('#surumNote'));assert.equal(n,k);await p.click('#menuBtn');await p.click('#menuBody >> text="Güncelleme"');await p.waitForSelector('#surum:not([hidden])');assert.equal(n,k+1);await p.click('#surumX');await p.click('#tabMap');
+for(const x of[{...iyi,sha:'x'},{...iyi,ad:'<b>'},{...iyi,kod:'99'},{...iyi,yeni:5},{...iyi,kod:ad.kod}]){J=x;await p.evaluate(()=>save('surum',{}));await p.evaluate(()=>suBak(true));assert(await p.isHidden('#surum')&&await p.isHidden('#surumNote'),JSON.stringify(x))}assert.match(await p.textContent('#msg'),/En yeni sürümü kullanıyorsun/);
+J=null;await p.evaluate(()=>suBak(true));assert.match(await p.textContent('#msg'),/alınamadı/);assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

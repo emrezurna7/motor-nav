@@ -51,6 +51,7 @@ public class RemindReceiver extends BroadcastReceiver {
         }
         String a = i.getAction(); // yeniden başlatma veya güncelleme alarmları siler
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) return;
+        if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) post(c, "surum", "EST Navi güncellendi", "Açmak için dokun.");
         for (java.util.Map.Entry<String, ?> e : prefs(c).getAll().entrySet()) {
             String[] p = String.valueOf(e.getValue()).split(SEP, 3);
             if (p.length == 3) set(c, e.getKey(), Long.parseLong(p[0]), p[1], p[2]);

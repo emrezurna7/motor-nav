@@ -91,6 +91,7 @@ public class MainActivity extends Activity implements LocationListener {
         String p = u.getPath() == null ? "" : u.getPath();
         String f = p.startsWith(BASE) ? p.substring(BASE.length()) : "?";
         if (f.isEmpty()) f = "index.html";
+        if (f.equals("surum.json") || f.equals("ucret.json")) return null; // güncel hali internetten
         try {
             if (f.contains("/") || f.contains("?")) throw new FileNotFoundException();
             String m = f.endsWith(".js") ? "text/javascript" : f.endsWith(".html") ? "text/html" : f.endsWith(".png") ? "image/png" : "application/manifest+json";
@@ -128,6 +129,7 @@ public class MainActivity extends Activity implements LocationListener {
     private byte[] savingBytes;
     @Override protected void onActivityResult(int code, int result, Intent d) {
         super.onActivityResult(code, result, d);
+        if (code == Updater.ASK) { updater.asked(); return; }
         Uri u = result == RESULT_OK && d != null ? d.getData() : null;
         if (code == PICK && picked != null) { picked.onReceiveValue(u == null ? null : new Uri[]{u}); picked = null; }
         if (code == SAVE && savingBytes != null) {
@@ -164,6 +166,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (code == LOC) { if (canLocate()) startLoc(); else js("err(1)"); }
     }
 
+    private final Updater updater = new Updater(this, (s, t) -> js("surum('" + s + "'," + org.json.JSONObject.quote(t) + ")"));
     // ---- motorun ekranı
     private Dash dash;
     private String dashRaw;
@@ -399,7 +402,7 @@ public class MainActivity extends Activity implements LocationListener {
         web.evaluateJavascript("!!(window.__est&&__est.back&&__est.back())", v -> { if (!"true".equals(v)) moveTaskToBack(true); });
     }
     @Override protected void onDestroy() {
-        dashStop(); stopLoc(); feel(false); ui.removeCallbacks(sosStep); quiet(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
+        updater.close(); dashStop(); stopLoc(); feel(false); ui.removeCallbacks(sosStep); quiet(); if (talk) unroute(); audio.unregisterAudioDeviceCallback(devices);
         stopService(new Intent(this, RideService.class));
         tts.shutdown(); tts = null; WebView w = web; web = null; if (w != null) w.destroy(); super.onDestroy();
     }
@@ -424,6 +427,7 @@ public class MainActivity extends Activity implements LocationListener {
             try { if (kind.equals("durum")) Dash.paint.state(a); else if (kind.equals("rota")) Dash.paint.route(a); else if (kind.equals("karo")) Dash.paint.tile(x, y, a); else Dash.paint.margin = Math.max(0, Math.min(25, x)); }
             catch (org.json.JSONException e) { android.util.Log.w("EST", "ekran verisi", e); }
         }
+        @JavascriptInterface public void update(int code, String sha) { ui.post(() -> updater.start(code, sha)); }
         @JavascriptInterface public String dashLog() { return Dash.logs(); }
         @JavascriptInterface public void shareLog() { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Dash.logs()), "Kaydı gönder"))); }
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }

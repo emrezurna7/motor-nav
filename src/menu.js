@@ -1,6 +1,6 @@
 'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli
-const PAGES=['ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
+const PAGES=['surum','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
 const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
@@ -19,6 +19,7 @@ const MN=[
  ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk',goSet('gorunum')],
  ['Uygulama','traffic','Canlı trafik ve hız',()=>CFG.key?'Canlı trafik açık':'Canlı trafik kapalı','tomtom anahtar arac arasi serit hiz siniri tavan sakin gelismis',goSet('trafik')],
  ['Uygulama','dl','İnternetsiz harita','Bir bölgeyi önceden indir','cevrimdisi indir offline',goSet('harita')],
+ ...(N?.update?[['Uygulama','dl','Güncelleme',()=>'Sürüm '+SURUM.ad+(suYeni()?', yeni sürüm var: '+suYeni().ad:''),'surum yeni guncelle versiyon indir',()=>suBak(true)]]:[]),
  ['Uygulama','trash','Kayıtlar','Geçmişi veya ev ve işi sil','temizle sil gizlilik',goSet('kayit')],
  ['','rec','Hedefsiz sürüş kaydı','','serbest gezinti kaydet basla',goMap(()=>msg('Alttaki "Kayda al" düğmesine dokununca başlar.'))],['','fuel','Yakındaki benzinlikler','','benzin yakit istasyon',goMap(()=>fuel())],['','warn','Tehlike bildir','','kaza yag cukur cevirme bildir',goMap(()=>$('hzBtn').click())],
  ['','route','Tur öner','Virajlı, deniz veya doğa manzaralı','olustur gidis donus halka gezi sahil orman kiyi',()=>$('rotaBtn').click()],['','star','Favori rotalar','','kayitli kaydedilen',()=>$('rotaBtn').click()],['','file','GPX dosyası aç','','ice aktar rota dosya',()=>$('rotaBtn').click()],['','curve','Haritada virajlı yollar','','kivrimli kesif',goLay('vkBtn')],['','bump','Haritada yol kalitesi','','bozuk asfalt kasis cukur',goLay('ykBtn')],['','cube','3 boyutlu harita','','3d 2d bina duz',goMap(()=>show('katman',true))],

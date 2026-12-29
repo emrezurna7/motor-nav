@@ -53,6 +53,9 @@ Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık 
 
 Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
 
+## 1.8: Uygulama içi güncelleme
+`surum.json` yeni sürümü duyurur, `indir/` herkese açık indirme sayfasıdır. APK (`Updater.java`) dosyayı indirir, SHA-256 özetini denetler, Android kurar; imza farklıysa Android reddeder. Yayınlama: sürümü `build.gradle` içinde artır, push et, Android testi geçince imzalı APK ile `node yayinla.js <apk> "yenilik"…` çalıştır ve yeniden push et. Testler: `test/surum.js`, `test/android-guncelle.js`.
+
 ## 1.7.2: Hava durumu
 ICON (`icon_seamless`): Türkiye ve Avrupa'da ICON-EU, dışında ICON Global; Open-Meteo üzerinden. ICON görüş mesafesi vermediğinden görüş ve sis `best_match`ten tamamlanır (`wxBir`, `src/home.js`).
 
