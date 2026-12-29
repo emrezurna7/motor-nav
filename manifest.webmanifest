@@ -1,2 +1,2 @@
-{"name":"Motor Navigasyon","short_name":"Motor Nav","lang":"tr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#14171a","theme_color":"#14171a",
+{"name":"EST Navi","short_name":"EST Navi","lang":"tr","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#14171a","theme_color":"#14171a",
 "icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}

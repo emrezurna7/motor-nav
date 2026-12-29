@@ -57,7 +57,7 @@ $('nick').value=store.get('nick');$('micBtn').onclick=$('micNav').onclick=toggle
 $('talkBtn').onclick=()=>{show('talk',$('talk').hidden)};$('talkX').onclick=()=>show('talk',false);
 $('mk').onclick=()=>joinGroup(newCode());$('join').onsubmit=e=>{e.preventDefault();joinGroup($('codeIn').value)};
 $('leave').onclick=leaveGroup;$('micSel').onchange=e=>{store.set('mic',e.target.value);setMic().catch(()=>msg('Bu mikrofon açılamadı.'))};
-$('share').onclick=async()=>{const web=location.protocol==='https:',url=location.origin+location.pathname+'#g='+T.code,text='Motor grubu kodu: '+T.code;
+$('share').onclick=async()=>{const web=location.protocol==='https:',url=location.origin+location.pathname+'#g='+T.code,text='EST Navi grup kodu: '+T.code;
  try{if(navigator.share)await navigator.share(web?{text,url}:{text});else{await navigator.clipboard.writeText(web?text+' '+url:text);msg('Davet kopyalandı.')}}catch{}};
 navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(T.on)setMic().catch(()=>{})}); // interkom takılıp çıkınca
 {const g=/#g=([A-Z0-9]{8})/i.exec(location.hash);if(g){$('codeIn').value=g[1].toUpperCase();show('talk',true)}}

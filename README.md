@@ -1,4 +1,4 @@
-# Motor Navigasyon
+# EST Navi
 
 Motosiklet için web navigasyonu: araç arası geçişe göre süre ve rota, motosiklet hız sınırı uyarısı, sesli grup sohbeti.
 
