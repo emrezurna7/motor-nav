@@ -1,0 +1,18 @@
+// Gezilecek yerler: her ilde yer var, konumlar ilin çevresinde; şehir dışı rotada öneri çıkar, yakında çıkmaz; mola ve git çalışır.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert'),O=process.env.OUT,h={'access-control-allow-origin':'*'};
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[];
+const p=await(await b.newContext({viewport:{width:390,height:844},permissions:['geolocation'],geolocation:{longitude:28.86,latitude:41.045}})).newPage();p.on('pageerror',e=>errs.push(e.message));await p.clock.install({time:new Date('2026-12-29T12:00:00+03:00')});
+await p.route('**/*',r=>r.request().url().includes('localhost')?r.continue():r.request().url().includes('openfreemap')?r.fulfill({headers:h,json:{version:8,sources:{},layers:[]}}):r.abort());
+await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction(()=>S.pos);const shot=n=>O&&p.screenshot({path:O+'/g'+n+'.png'});
+// düz çizgiyle sahte rota; servis kullanılmaz
+await p.evaluate(()=>{fetchRoute=async(m,f,t)=>{const P=[f,...S.stops.map(s=>s.c),t],line=[P[0]];for(let i=1;i<P.length;i++)for(let k=1;k<=20;k++)line.push([P[i-1][0]+(P[i][0]-P[i-1][0])*k/20,P[i-1][1]+(P[i][1]-P[i-1][1])*k/20]);const cum=[0];for(let i=1;i<line.length;i++)cum.push(cum[i-1]+dist(line[i-1],line[i]));const len=cum[cum.length-1];return{line,cum,len,time:len/20,toll:false,ferry:false,man:[{type:4,instruction:'Ulaştın',at:len,begin_shape_index:line.length-1}],stops:S.stops.map(s=>({...s,at:0}))}}});
+const V=await p.evaluate(()=>({n:GEZ.length,az:ILLER.filter(i=>!GEZ.some(g=>g[5]===i[0])).map(i=>i[0]),ad:[...new Set(GEZ.map(g=>g[5]))].filter(x=>!ILLER.some(i=>i[0]===x)),uzak:GEZ.filter(g=>{const m=ILLER.find(i=>i[0]===g[5]);return!m||Math.min(dist([m[1],m[2]],[g[1],g[2]]),...m[3].map(d=>dist([d[1],d[2]],[g[1],g[2]])))>4e4}).map(g=>g[0]),tek:GEZ.length-new Set(GEZ.map(g=>g[0]+g[5])).size,bos:ILLER.filter(i=>gezBul([i[1],i[2]]).L.length<3).map(i=>i[0])}));console.log(V);assert(V.n>280);for(const k of['az','ad','uzak','bos'])assert.deepEqual(V[k],[],k);assert.equal(V.tek,0);
+const go=async(c,n)=>{await p.evaluate(([c,n])=>setDest(c,n),[c,n]);await p.waitForFunction(()=>!$('go').disabled)};
+await go([26.41,40.15],'Çanakkale');assert.match(await p.textContent('#gezN'),/^Çanakkale çevresinde gez/);assert(await p.isVisible('#gezN'));await shot(1);
+await p.click('#gezN');const T=await p.textContent('#gezB');assert.match(T,/Troya/);assert.match(T,/Homeros/);await shot(2);
+await p.click('.gz:has-text("Troya") button:has-text("Mola ekle")');await p.waitForFunction(()=>!$('go').disabled&&S.stops.length===1);assert.equal(await p.evaluate(()=>S.stops[0].n+'|'+S.destName),'Troya Antik Kenti|Çanakkale');assert(await p.isHidden('#gez'));
+await p.click('#gezN');await p.click('.gz:has-text("Conkbayırı") button:has-text("Buraya git")');await p.waitForFunction(()=>!$('go').disabled&&S.destName==='Conkbayırı');
+await go([42.0,40.9],'Artvin yakını');await p.click('#gezN');assert.match(await p.textContent('#gezB'),/Kışın yolu karlı/);assert(await p.evaluate(()=>__est.back())&&await p.isHidden('#gez'));
+await go([28.98,41.01],'Yakın yer');assert(await p.isHidden('#gezN'),'şehir içinde çıkmamalı');await go([23.73,37.98],'Atina');assert(await p.isHidden('#gezN'),'yurt dışında çıkmamalı');
+assert.equal(await p.evaluate(()=>gezBul([27.43,37.03]).ad+gezBul([27.43,37.03]).L[0].n),'BodrumBodrum Kalesi');
+assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,6 +1,6 @@
 'use strict';
 // Alt sekmeler, Menü sayfası (arama ile her özelliğe ulaşma) ve harita görünümü paneli
-const PAGES=['surum','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
+const PAGES=['surum','gez','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
 const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';

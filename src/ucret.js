@@ -41,6 +41,14 @@ const tlT=x=>Math.round(x).toLocaleString('tr-TR')+'\u00a0TL',pT=v=>v==null?'':S
 const ucTag=r=>{if(r.uc||!r.toll){const s=ucSum(r);if(s.v)return', geçiş yaklaşık '+tlT(s.v)}return r.toll?', ücretli':''};
 // Plan ekranı: ücretli rotaların tutarı kartlara gelir
 async function ucCards(){const id=S.req;for(const r of Object.values(S.routes))if(r.toll&&!r.uc&&!r.ucP&&!r.ucErr){try{await ucGroups(r)}catch{r.ucErr=true}if(id!==S.req||S.nav)return;if(r.uc)cards()}}
+// Ücretli yoldan kaçarken: ücretli yol belirgin kısaysa farkı göster, tek dokunuşla geçilsin
+async function tollTip(from){show('tollN',false);if(!$('toll').checked||S.fixed)return;const id=S.req,R=Object.entries(S.routes),live=R.some(([k])=>k[0]==='t');
+ const b=R.map(x=>x[1]).filter(r=>!r.curvy&&!r.noLive).sort((a,b)=>a.time-b.time)[0];if(!b||b.len<15e3)return;
+ try{const r=live?(await ttFetch(from,S.dest,{...ttOpt(),noToll:false,traffic:true}))[0]:await fetchRoute(MODES[1],from,S.dest,null,null,false);
+  const ok=()=>id===S.req&&!S.nav&&$('toll').checked,d=b.time-r.time;if(!ok()||!r.toll||d<Math.max(300,b.time*.05))return;
+  const put=()=>{const B=el('button',0,'Ücretli yolu aç');B.onclick=()=>{$('toll').checked=false;$('toll').onchange()};
+   $('tollN').replaceChildren(el('span',0,'Ücretli yolla '+fT(r.time)+', '+fT(d)+' daha kısa'+ucTag(r).replace(', ücretli','')+'.'),B);show('tollN',true);sheet()};
+  put();fit();await ucGroups(r);if(ok())put()}catch{}}
 // ---- düzeltilebilir satır
 function ucRow(it,ch){const w=el('div','ucr'),e=elGet(it),f=field(it.t+(it.n>1?' (tek geçiş, rotada '+it.n+' geçiş var)':''),pT(e??it.auto),{placeholder:'Tutarı yaz (TL)'}),h=el('small'),b=btn('Otomatiğe dön',()=>{elSet(it,null);f.i.value=pT(it.auto);ui();ch()}),ok=x=>x>=0&&x<1e5;
  const ui=()=>{const m=elGet(it)!=null;h.textContent=m?'Senin yazdığın tutar.':it.auto==null?'Otomatik tutar yok, elle yaz.':it.g?'Otomatik tahmin.':'Otomatik.';b.hidden=!m||it.auto==null;w.classList.toggle('el',m)};

@@ -69,10 +69,10 @@ const fT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' dk':Math.floor
 // ---- servisler
 async function getJSON(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
-async function fetchRoute(m,from,to,heading,via){
+async function fetchRoute(m,from,to,heading,via,noToll=$('toll').checked){
  const pt={lon:from[0],lat:from[1]},st=S.stops.slice();if(st.length)via=null;
 if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
- const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500,search_filter:{min_road_class:'tertiary'}}]:[]),...st.map(s=>({lon:s.c[0],lat:s.c[1],type:'break'})),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers'};
+ const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500,search_filter:{min_road_class:'tertiary'}}]:[]),...st.map(s=>({lon:s.c[0],lat:s.c[1],type:'break'})),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,use_tolls:noToll?0:.5}},language:'tr-TR',units:'kilometers'};
  const j=await getJSON(API.route+'?json='+encodeURIComponent(JSON.stringify(body)));
  const line=[],cum=[],man=[],stops=[];j.trip.legs.forEach((leg,k)=>{const o=line.length;for(const p of decode(leg.shape)){cum.push(line.length?cum[cum.length-1]+dist(line[line.length-1],p):0);line.push(p)}
   for(const x of leg.maneuvers){const m={...x,begin_shape_index:x.begin_shape_index+o,at:cum[x.begin_shape_index+o]};if(k<st.length&&x.type>=4&&x.type<=6){m.instruction='Mola: '+st[k].n;m.verbal_pre_transition_instruction=m.verbal_transition_alert_instruction='Mola yeri, '+st[k].n}man.push(m)}
@@ -103,7 +103,8 @@ map.on('click',e=>{if(S.nav)return;const c=e.lngLat.toArray();show('results',fal
  if(S.picking){S.picking=false;S.manual=c;startFlag.setLngLat(c).addTo(map);msg('');if(S.dest)plan();return}
  setDest(c)});
 $('pickStart').onclick=()=>{S.picking=true;msg('Başlangıç noktasına haritada dokun.',0)};
-$('toll').onchange=()=>S.dest&&plan();
+$('toll').checked=store.get('toll')!=='1';
+$('toll').onchange=()=>{store.set('toll',$('toll').checked?'':'1');if(S.dest)plan()};
 async function plan(){
  if(S.fixed){showFixed();return} // tur, GPX veya favori: çizgi değişmez
  const id=++S.req;S.routes={};view('plan');cards(true);draw();
@@ -113,7 +114,7 @@ async function plan(){
  if(CFG.key){try{const L=await trafficRoutes(from,S.dest,ttOpt());if(id!==S.req)return;
    L.slice(0,3).forEach((r,i)=>{r.name=i?(i+1)+'. seçenek':'Motora en iyi';S.routes['t'+i]=r});S.mode='t0';cards();draw();fit();
    try{const v=await fetchRoute(CURVY,from,S.dest,null,S.via);v.via=S.stops.length?null:S.via;v.curvy=curviness(v).deg;const m=await curvyLive(v,from,S.dest);if(id!==S.req)return;S.routes.viraj=m;if(S.userMode==='viraj')S.mode='viraj'}catch{}
-   if(id!==S.req)return;cards();draw();fit();msg('');return}
+   if(id!==S.req)return;cards();draw();fit();msg('');tollTip(from);return}
   catch(e){if(id!==S.req)return;err=0;S.noLive=CFG.key!=='ortak'&&/HTTP 40[13]/.test(e.message)?'TomTom anahtarı kabul edilmedi. Süreler trafiksiz.':'Canlı trafik alınamadı. Süreler trafiksiz.'}}
  else S.noLive='';
  if(!MODES.some(m=>m.id===S.mode))S.mode='ara';
@@ -123,15 +124,15 @@ async function plan(){
  if(!Object.keys(S.routes).length){const r=await savedRoute(from,S.dest);if(id!==S.req)return;if(r){S.routes.kayit=r;S.mode='kayit';cards();draw();fit();msg('İnternet yok. Telefonda kayıtlı rotan açıldı.');return}}
  const ids=Object.keys(S.routes).sort((a,b)=>S.routes[a].time-S.routes[b].time);
  if(ids.length)S.mode=S.routes[S.userMode]?S.userMode:ids[0];
- cards();draw();fit();msg(err===MODES.length?'Rota bulunamadı. Noktayı bir yola yaklaştır veya biraz sonra dene.':S.noLive)}
+ cards();draw();fit();msg(err===MODES.length?'Rota bulunamadı. Noktayı bir yola yaklaştır veya biraz sonra dene.':S.noLive);if(ids.length)tollTip(from)}
 const ttOpt=()=>({stops:S.stops.slice(),key:CFG.key,style:CFG.style,noToll:$('toll').checked});
-function cards(loading){const live=Object.keys(S.routes).some(k=>k[0]==='t');
+function cards(loading){if(loading)show('tollN',false);const live=Object.keys(S.routes).some(k=>k[0]==='t');
  $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Canlı trafiği aç';
  const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.ozel?[{id:'ozel',name:'Rota'}]:S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:S.routes.manzara?[...MODES,{id:'manzara',name:'Manzaralı'}]:MODES;$('cards').classList.toggle('two',list.length%2===0);$('cards').classList.toggle('one',list.length===1);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
   const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+ucTag(r)+(r.noLive?', trafiksiz süre':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
   b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw();if(m.id==='viraj'&&!loading)curvyMore()};return b}));
- const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;show('addStop',!S.fixed);show('setT',!S.fixed);show('tollL',!S.fixed);show('pickStart',!S.fixed);show('detayBtn',ok);if(ok)wayUI();else show('way',false);yolPlan(ok);if(ok)ucCards();stopsUI()}
+ const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;show('addStop',!S.fixed);show('setT',!S.fixed);show('tollL',!S.fixed);show('pickStart',!S.fixed);show('detayBtn',ok);if(ok)wayUI();else show('way',false);yolPlan(ok);gezTip();if(ok)ucCards();stopsUI()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
  const f=S.nav?[ft(S.nav.r,true)]:Object.entries(S.routes).map(([k,r])=>ft(r,k===S.mode)),a=S.nav?S.nav.r:S.routes[S.mode];
  for(const s of a?.jams||[])if(s.car-s.moto>1)f.push(ft({line:a.line.slice(s.i,s.j+1)},'jam'));

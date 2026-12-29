@@ -74,6 +74,8 @@
  <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
  <div id="cards" role="group" aria-label="Rota tipi"></div>
  <label id="tollL" class="sw"><span>Ücretli yoldan kaçın</span><input type="checkbox" id="toll" checked></label>
+ <div id="tollN" role="status" hidden></div>
+ <button id="gezN" hidden></button>
  <p id="way" role="status" hidden></p>
  <p id="yolP" hidden></p>
  <div id="yolN" hidden></div>
@@ -143,6 +145,7 @@
 <section id="detay" class="panel" aria-label="Rota ayrıntıları" hidden><header class="head"><h2>Rota ayrıntıları</h2><button id="detayX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="detayBody"></div></section>
 <section id="surum" class="panel" role="dialog" aria-labelledby="surumH" hidden><header class="head"><h2 id="surumH"></h2><button id="surumX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><ul id="surumL"></ul><p id="surumP" role="status"></p><button id="surumGo" class="main">Güncelle</button></section>
 <section id="ucret" class="panel page" aria-label="Köprü ve otoyol ücretleri" hidden><header class="head"><button id="ucretX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Geçiş ücretleri</h2></header><div id="ucretBody"></div></section>
+<section id="gez" class="panel page" aria-label="Gezilecek yerler" hidden><header class="head"><button id="gezX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="gezH">Gezilecek yerler</h2></header><div id="gezB"></div></section>
 <section id="rapor" class="panel page" aria-label="Sürüş raporu" hidden><header class="head"><button id="raporX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="raporH">Sürüş raporu</h2></header><div id="raporBody"></div></section>
 <section id="bike" class="panel page tabp" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
 <section id="ekran" class="panel page" aria-label="Motor ekranı" hidden><header class="head"><button id="ekX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Motor ekranı</h2></header>
