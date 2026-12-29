@@ -1,0 +1,24 @@
+rules_version = '2';
+// Tehlike bildirimleri. Her telefon anonim hesapla en çok 20 kayıt tutabilir; başkasının kaydını yalnızca "artık yok" diye oylayabilir.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /hz/{id} {
+      function own() { return request.auth != null && id.matches(request.auth.uid + '_(1?[0-9])'); }
+      function valid(d) {
+        return d.keys().hasOnly(['i','k','x','y','c','t','no']) && d.keys().hasAll(['i','k','x','y','c','t','no'])
+          && d.i is string && d.i.matches('[a-z0-9]{8,16}')
+          && d.k in ['cukur','micir','yag','buz','kaza','calisma']
+          && d.x is number && d.x >= -180 && d.x <= 180 && d.y is number && d.y >= -85 && d.y <= 85
+          && d.c is string && d.c.matches('[0-9]{1,5}/[0-9]{1,4}/[0-9]{1,4}')
+          && d.t == request.time && d.no == [];
+      }
+      allow read: if request.auth != null;
+      allow create: if own() && valid(request.resource.data);
+      allow update: if (own() && valid(request.resource.data))
+        || (request.auth != null && !(request.auth.uid in resource.data.no) && resource.data.no.size() < 5
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['no'])
+          && request.resource.data.no == resource.data.no.concat([request.auth.uid]));
+      allow delete: if own();
+    }
+  }
+}

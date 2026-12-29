@@ -35,8 +35,8 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 #msg{z-index:8;top:calc(84px + env(safe-area-inset-top));left:12px;right:12px;padding:14px 18px 12px;border-radius:16px;font-weight:600}
 [data-view=nav] #msg{top:calc(var(--turn,130px) + 22px + env(safe-area-inset-top))}
 .sheet{left:0;right:0;bottom:0;border-radius:24px 24px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-#fabs{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(var(--sheet,0px) + 14px);display:flex;justify-content:space-between;pointer-events:none}
-#fabs button{pointer-events:auto;height:56px;background:var(--bg);box-shadow:var(--shade);border-radius:18px}#locate{width:56px;color:var(--acc)}#talkBtn.live{background:var(--ok);color:var(--bg)}
+#fabs{position:absolute;z-index:4;left:12px;right:12px;bottom:calc(var(--sheet,0px) + 14px);display:flex;gap:10px;pointer-events:none}
+#fabs button{pointer-events:auto;height:56px;background:var(--bg);box-shadow:var(--shade);border-radius:18px}#hzBtn{display:flex;align-items:center;gap:8px}#locate{margin-left:auto;width:56px;color:var(--acc)}#talkBtn.live{background:var(--ok);color:var(--bg)}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--sheet,0px) + 74px)}[data-theme=dark] .maplibregl-ctrl-attrib{background:rgba(22,27,32,.85);color:#fff}[data-theme=dark] .maplibregl-ctrl-attrib a{color:#fff}
 #home{padding-top:0;max-height:62vh;overflow:auto}
 #grip{width:100%;min-height:28px;background:none;padding:0;border-radius:0}#grip::after{content:"";width:44px;height:5px;border-radius:9px;background:var(--line)}
@@ -48,7 +48,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 #from{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--dim)}#from button{min-height:44px;font-size:15px;flex:none;color:var(--fg)}
 #cards{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 4px}
 #cards button{padding:12px 10px 10px;display:block;text-align:left;font-size:15px;font-weight:600;border:2px solid transparent;align-self:stretch}
-#cards b{display:block;font-size:24px;line-height:1.15;font-weight:800;white-space:nowrap}#cards small{display:block;color:var(--dim);font-weight:500;font-size:14px}
+#cards b{display:block;font-size:24px;line-height:1.15;font-weight:800;white-space:nowrap}#cards b.long{font-size:18px;line-height:1.5}#cards small{display:block;color:var(--dim);font-weight:500;font-size:14px}
 #cards [aria-pressed=true]{border-color:var(--acc);background:var(--bg)}
 .sw{display:flex;align-items:center;justify-content:space-between;min-height:50px;margin:0}.sw input{appearance:none;width:52px;height:32px;margin:0;border-radius:20px;background:var(--line);position:relative;cursor:pointer}.sw input::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.sw input:checked{background:var(--acc)}.sw input:checked::after{left:24px}
 .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-bottom:8px}.links button{min-height:44px;padding:0;background:none;color:var(--acc);font-size:16px;text-align:left}#cards.two{grid-template-columns:1fr 1fr}#plan .main{flex:2;font-size:21px}
@@ -69,6 +69,8 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 #sos{position:absolute;z-index:20;top:0;right:0;bottom:0;left:0;background:#b3160d;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:24px;text-align:center;overflow:auto}#sos h2{font-size:38px}#sosN{font-size:120px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}#sosN:empty{display:none}#sos p{font-size:19px}
 #sos button,#sos a{width:100%;min-height:64px;font-size:21px;background:rgba(0,0,0,.28);color:#fff;border-radius:16px}#sos a{display:grid;place-items:center;font-weight:700;text-decoration:none;margin-bottom:12px}#sos #sosNo{min-height:120px;font-size:28px;background:#fff;color:#8c0f08}
 #alert{z-index:15;border-top:10px solid var(--red)}#alert p{margin:8px 0 12px;font-size:18px}#alert .row{margin-top:10px}
+.hz{width:36px;height:36px;min-height:0;padding:0;border-radius:10px;background:#ffc21a;border:2px solid #14181c;display:grid;place-items:center;cursor:pointer}.hz svg,#hzGrid svg{fill:none;stroke:#14181c;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}.hz svg{width:24px;height:24px}
+#hzGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}#hzGrid button{min-height:92px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:18px;background:#ffc21a;color:#14181c;border-radius:16px}#hzGrid svg{width:36px;height:36px}#hzInfo p{margin:8px 0 14px;font-size:18px}
 #offGo{width:100%}#offState{font-weight:700;margin:8px 0}#offState:empty{display:none}#netOff{position:absolute;z-index:3;left:50%;transform:translateX(-50%);top:calc(84px + env(safe-area-inset-top));padding:7px 14px 5px;border-radius:12px;background:#101418;color:#fff;font-size:15px;font-weight:700}[data-view=nav] #netOff{top:calc(var(--turn,130px) + 22px + env(safe-area-inset-top))}
 @media(orientation:landscape) and (max-height:520px){.sheet,#talk,#turn{right:auto;width:min(440px,54vw)}.sheet{border-radius:0 24px 0 0;max-height:100vh;overflow:auto}#turn .now{min-height:0;padding-block:6px}#arrow{width:56px;height:56px}#dist{font-size:36px}#road{font-size:18px}#then{display:none}#search,#results{left:calc(min(440px,54vw) + 12px)}#msg,[data-view=nav] #msg{left:calc(min(440px,54vw) + 12px);top:12px}[data-view=home] #msg,[data-view=plan] #msg{top:84px}#fabs{left:calc(min(440px,54vw) + 12px);bottom:12px}.maplibregl-ctrl-bottom-right{bottom:74px}#home,#plan{max-height:100vh}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -77,6 +79,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 <svg hidden><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
 <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
@@ -96,7 +99,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 <div id="netOff" hidden>İnternet yok</div>
 <section id="turn" hidden><div class="now"><svg id="arrow" viewBox="0 0 48 48" aria-hidden="true"></svg><div><div id="dist"></div><div id="road"></div></div></div><div id="then" hidden></div></section>
 <div id="msg" role="status" hidden></div>
-<div id="fabs"><button id="talkBtn"></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
+<div id="fabs"><button id="talkBtn"></button><button id="hzBtn"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
 <section id="home" class="sheet">
  <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true"></button>
  <div id="quick"></div>
@@ -161,6 +164,8 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 <section id="rides" class="panel" aria-label="Sürüşlerim" hidden><header class="head"><h2>Sürüşlerim</h2><button id="ridesX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="ridesBody"></div></section>
 <section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
+<section id="hzNew" class="panel" aria-label="Tehlike bildir" hidden><header class="head"><h2>Yolda ne var?</h2><button id="hzNewX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hzGrid"></div></section>
+<section id="hzInfo" class="panel" role="dialog" aria-labelledby="hzT" hidden><h2 id="hzT"></h2><p id="hzP"></p><div class="row"><button id="hzGone"></button><button id="hzInfoX">Kapat</button></div></section>
 <section id="alert" class="panel" role="alertdialog" aria-labelledby="alertT" hidden><h2 id="alertT"></h2><p id="alertP"></p><button id="alertGo" class="main">Yanına git</button><div class="row"><button id="alert112" class="danger">112’yi ara</button><button id="alertX">Kapat</button></div></section>
 <script>/**
  * MapLibre GL JS
@@ -331,9 +336,13 @@ function offUI(t){if(t!=null)$('offState').textContent=t;ico($('offGo'),OFF.job?
 async function placeName(c){try{const j=await getJSON('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=tr&lat='+c[1].toFixed(3)+'&lon='+c[0].toFixed(3),{},6000);const a=j.address||{};return a.town||a.city||a.county||a.province||j.name||'Bölge'}catch{return 'Bölge'}}
 // ---- gidilen rota: yol çevresi ve tarif telefonda kalsın
 const LAST='https://est-navi/son-rota';
+async function keepRoute(r){if(OFF.ok&&!S.sim)await offPut('off-yol',LAST,new Response(JSON.stringify({r:{...r,lim:[],limTo:0,jams:[],curvy:0},dest:S.dest,name:S.destName})))}
 async function saveRoute(r,dest,name){if(!OFF.ok||OFF.busy)return;OFF.busy=true;try{await caches.delete('off-yol');
   await offPut('off-yol',LAST,new Response(JSON.stringify({r:{...r,lim:[],limTo:0,jams:[],curvy:0},dest,name})));await saveBase();const L=tilesAlong(r.line);if(L.length<4000)await saveTiles('off-yol',L,{stop:''})}catch{}finally{OFF.busy=false}}
 async function savedRoute(from,to){try{const h=await caches.match(LAST);if(!h)return null;const j=await h.json();if(dist(j.dest,to)>60||project(from,j.r,0,Infinity).d>300)return null;return j.r}catch{return null}}
+// Android uygulamayı sürüş ortasında kapatırsa, 20 dakika içinde açılınca kaldığı yerden devam et
+async function resume(){const t=+store.get('navOn');if(!t||S.nav||S.dest)return;store.set('navOn','');if(Date.now()-t>12e5)return;
+ try{const j=await(await caches.match(LAST)).json();if(S.nav||S.dest||project(S.pos,j.r,0,Infinity).d>2000)return;S.dest=j.dest;S.destName=j.name;$('q').value=j.name||'';$('destName').textContent=j.name||'';flag.setLngLat(j.dest).addTo(map);S.routes={kayit:j.r};S.mode='kayit';cards();begin(false);msg('Yarım kalan sürüşüne devam ediliyor.')}catch{}}
 function offInit(){if(!OFF.ok){$('offGo').disabled=true;$('offState').textContent='Bu tarayıcı harita indirmeyi desteklemiyor.';return}
  offUI();$('offGo').onclick=async()=>{if(OFF.job){OFF.job.stop='dur';return}const c=S.pos||map.getCenter().toArray();if(load('areas',[]).some(a=>dist(a.c,c)<3000)&&!confirm('Bu çevre zaten indirilmiş. Güncel haliyle bir daha indirilsin mi?'))return;$('offGo').disabled=true;const n=await placeName(c);$('offGo').disabled=false;saveArea(c,20,n)};
  const net=()=>show('netOff',!navigator.onLine);addEventListener('online',()=>{net();if(S.dest&&!S.nav&&!$('plan').hidden)plan()});addEventListener('offline',net);net();
@@ -454,7 +463,7 @@ function cards(loading){$('demo').hidden=false;const live=Object.keys(S.routes).
  $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Araç arası hesabı için canlı trafiği aç';
  const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:S.routes.viraj?[...MODES,CURVY]:MODES;$('cards').classList.toggle('two',list.length===4);show('curvy',!loading&&!S.routes.viraj&&!S.routes.kayit&&!!Object.keys(S.routes).length);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
-  const t=document.createElement('b'),s=document.createElement('small');t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
+  const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
   b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw()};return b}));
  const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=$('demo').disabled=!ok;sheet()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
@@ -465,7 +474,7 @@ function fit(){const all=Object.values(S.routes).flatMap(r=>r.line);if(!all.leng
  const wide=innerWidth>innerHeight&&innerHeight<=520;map.fitBounds(b,wide?{padding:{top:90,left:Math.min(440,innerWidth*.54)+30,right:30,bottom:30},maxZoom:16,bearing:0,pitch:0}:{padding:{top:110,left:40,right:40,bottom:$('plan').offsetHeight+30},maxZoom:16,bearing:0,pitch:0})}
 
 // ---- konum
-function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);
+function onPos(c){if(S.sim)return;if($('msg').textContent.startsWith('GPS'))msg('');const first=!S.pos;S.pos=[c.longitude,c.latitude];S.spd=c.speed||0;if(c.heading!=null&&!Number.isNaN(c.heading)&&S.spd>1.5)S.hd=Math.round(c.heading);sendPos();sosFix(S.spd);if(first){setTimeout(hzSync,1500);resume()}if(S.nav&&!S.sim)store.set('navOn',Date.now());
  if(S.nav)logFix(S.pos,c.speed||0);onFix(S.pos,c.speed||0,c.heading,c.accuracy);if(first)weather();
  if(first&&!S.nav){if(S.dest&&!S.manual)plan();else if(!S.dest)map.jumpTo({center:S.pos,zoom:15})}}
 function onPosErr(code){msg(code===1?'Konum izni yok. Rotayı görmek için başlangıcı haritadan seçebilirsin.':'GPS sinyali bekleniyor…')}
@@ -485,7 +494,7 @@ const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:fal
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Rotayı “Önizle” ile izleyebilirsin.');return}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
- if(!sim){motionOk();if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
+ if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
   S.sim=setInterval(()=>{at=Math.min(r.len,at+v*(window.SIM_X||1));while(i<r.line.length-2&&r.cum[i+1]<at)i++;
@@ -496,7 +505,7 @@ $('demo').onclick=()=>begin(true);$('go').onclick=()=>begin(false);
 const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses açık');muteUI();
 $('stop').onclick=()=>{const t=end();if(t)msg(t)};
 $('mute').onclick=()=>{S.mute=!S.mute;muteUI();if(S.mute)hush()};
-function end(){clearInterval(S.sim);S.sim=null;S.nav=null;if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
+function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');if(!T.on){S.wake?.release?.();S.wake=null}if(N)N.setActive(false,T.on);$('limit').hidden=true;$('speed').classList.remove('over');hush();document.body.classList.remove('navving');
  view('plan');msg('');const sum=endLog();
  if(S.manual)startFlag.setLngLat(S.manual).addTo(map);
  if(S.pos)me.setLngLat(S.pos).addTo(map);else me.remove();sheet();draw();fit();return sum}
@@ -511,6 +520,7 @@ function onFix(p,speed,heading,acc){
  n.hd=moving?heading:n.hd??bearing(r.line[n.i],r.line[n.i+1]);me.setRotation(n.hd);
  if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:50,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:900,easing:t=>t});
  speedLimit(n,speed*3.6);
+ hzWarn(p,n,speed);
  const left=r.len-n.at;
  if(left<25&&q.d<=limit){const sim=!!S.sim,t=end();say('Hedefine ulaştın.');if(!sim)goHome();msg('Hedefine ulaştın. '+t,9000);return}
  const k=r.man.findIndex((m,i)=>i>0&&m.at>n.at+3),m=r.man[k]||r.man[r.man.length-1],d=Math.max(0,m.at-n.at);
@@ -528,7 +538,7 @@ async function reroute(p,heading){const n=S.nav;if(n.busy||Date.now()-n.last<100
  try{let r;const cv=S.mode==='viraj';if(cv){let v=n.r.via;if(v&&project(v,n.r,0,Infinity).at<n.at+500)v=null;r=await fetchRoute(CURVY,p,S.dest,heading,v);r.via=v;r.name='Virajlı'}else if(CFG.key)try{[r]=await trafficRoutes(p,S.dest,{...ttOpt(),heading});r.name='Motora en iyi'}catch{}
   if(!r){S.mode=MODES.some(m=>m.id===S.mode)?S.mode:'ara';r=await fetchRoute(MODES.find(m=>m.id===S.mode),p,S.dest,heading)}else S.mode=cv?'viraj':'t0';
   if(S.nav!==n)return;
-  const f=n.follow;S.nav=newNav(r);S.nav.follow=f;S.nav.last=n.last;S.routes={[S.mode]:r};cards();draw();msg('')}
+  const f=n.follow;S.nav=newNav(r);S.nav.follow=f;S.nav.last=n.last;S.routes={[S.mode]:r};keepRoute(r);cards();draw();msg('')}
  catch{if(S.nav===n)msg(navigator.onLine?'Yeni rota alınamadı, tekrar denenecek.':'İnternet yok, yeni rota alınamıyor. Mavi çizgiye dön.')}finally{n.busy=false}}
 // Sürerken 3 dakikada bir trafiği yeniden ölç; 2 dakikadan fazla kazandıran yol varsa geç.
 async function refresh(p,heading){const n=S.nav;if(n.busy)return;n.busy=true;n.fresh=Date.now();
@@ -537,7 +547,7 @@ async function refresh(p,heading){const n=S.nav;if(n.busy)return;n.busy=true;n.f
   if(!sw&&best!==cur&&gain<=120){swap(n,cur);return}
   swap(n,best);if(sw){const t='Motorla '+fT(gain).replace('dk','dakika')+' kazandıran yola geçildi.';msg(t);say(t)}
  }catch{}finally{n.busy=false}}
-function swap(n,r){r.name='Motora en iyi';const x=newNav(r);x.follow=n.follow;x.last=n.last;S.nav=x;S.mode='t0';S.routes={t0:r};cards();draw()}
+function swap(n,r){r.name='Motora en iyi';const x=newNav(r);x.follow=n.follow;x.last=n.last;S.nav=x;S.mode='t0';S.routes={t0:r};keepRoute(r);cards();draw()}
 {const ro=new ResizeObserver(sheet);for(const x of['home','plan','nav','turn'])ro.observe($(x))}
 const ANG={9:45,10:90,11:135,12:180,13:180,14:-135,15:-90,16:-45,18:45,19:-45,20:45,21:-45,23:30,24:-30,37:30,38:-30};
 function arrow(t){const st='fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"';let h;
@@ -650,7 +660,7 @@ const onMsg={ // gelen ileti türleri
 function link(c,name){const id=c.peer;T.links.get(id)?.close();T.links.set(id,c);c.fname=String(name||'Sürücü').slice(0,20);
  c.on('data',d=>{if(d&&typeof d==='object'&&T.links.get(id)===c&&Object.hasOwn(onMsg,d.f))onMsg[d.f](id,d)});
  const gone=()=>{if(T.links.get(id)===c){T.links.delete(id);forget(id);fList()}};c.on('close',gone);c.on('error',gone);
- const hi=()=>{fSent=0;sendPos()};c.open?hi():c.on('open',hi)}
+ const hi=()=>{fSent=0;sendPos();hzHello(c)};c.open?hi():c.on('open',hi)}
 function toAll(d){let n=0;for(const c of T.links.values())if(c.open){c.send(d);n++}return n}
 function sendPos(){if(!T.on||!S.pos||!shares()||Date.now()-fSent<2500)return;fSent=Date.now();toAll({f:'pos',p:S.pos.map(x=>+x.toFixed(5)),h:S.hd??null,v:Math.round((S.spd||0)*3.6)})}
 setInterval(sendPos,5000);
@@ -857,8 +867,61 @@ $('planX').onclick=()=>goHome();
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(j)}catch{}},450)};
 // Android geri tuşu: önce açık paneli kapat
-window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
+window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}for(const id of['hzNew','hzInfo','rides','set','talk','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){goHome();return true}return false};
 talkUI();quick();recents();tip();rideBtn();theme();offInit();
+'use strict';
+// Tehlike bildirme. Kayıt önce telefona, sonra gruba, FB doluysa herkese açık veritabanına gider.
+const FB={project:'',key:'',db:'https://firestore.googleapis.com',auth:'https://identitytoolkit.googleapis.com'}; // Firebase web bilgisi; gizli değildir, koruma firestore.rules içinde
+const HZ={cukur:['Çukur',14,'M3 13h4c1 7 9 7 10 0h4'],micir:['Mıcır',7,'M6 17h.1M10 13h.1M12 18h.1M15 14h.1M18 18h.1M12 9h.1'],yag:['Yağ',1,'M12 5c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z'],
+ buz:['Buz',.5,'M12 4v16M5 8l14 8M19 8L5 16'],kaza:['Kaza',.125,'M6 6l12 12M18 6L6 18'],calisma:['Yol çalışması',14,'M5 20h14M8 20l4-15 4 15M9.5 14h5']};
+const H={L:new Map(),cell:'',t:0,busy:false,hide:new Set(load('hzHide',[]))};
+const DAY=864e5,week=t=>Math.floor(t/DAY/7),cellOf=(p,t)=>week(t)+'/'+tx(p[0],10)+'/'+ty(p[1],10);
+const live=h=>Date.now()-h.t<HZ[h.k][1]*DAY&&!H.hide.has(h.i);
+const okHz=h=>h&&typeof h.i==='string'&&/^[a-z0-9]{8,16}$/.test(h.i)&&typeof h.k==='string'&&Object.hasOwn(HZ,h.k)&&okPos(h.p)&&Number.isFinite(h.t)&&h.t<Date.now()+6e5;
+function hzAdd(h){if(!okHz(h)||!live(h))return false;const o=H.L.get(h.i);if(o){if(h.doc)o.doc=h.doc;return false}if(H.L.size>=600)return false;H.L.set(h.i,h);return true}
+function hzKeep(){save('hz',[...H.L.values()].filter(h=>h.mine&&live(h)).map(({i,k,p,t,mine,doc})=>({i,k,p,t,mine,doc})))}
+function hzDraw(){const c=S.pos||map.getCenter().toArray();for(const[id,h]of H.L)if(!live(h)){h.m?.remove();H.L.delete(id)}
+ [...H.L.values()].map(h=>[dist(c,h.p),h]).sort((a,b)=>a[0]-b[0]).forEach(([d,h],i)=>{if(i<80&&d<40000){if(!h.m){const e=el('button','hz');e.setAttribute('aria-label',HZ[h.k][0]);e.innerHTML='<svg viewBox="0 0 24 24"><path d="'+HZ[h.k][2]+'"/></svg>';e.onclick=ev=>{ev.stopPropagation();hzOpen(h)};h.m=new maplibregl.Marker({element:e}).setLngLat(h.p)}h.m.addTo(map)}else h.m?.remove()})}
+const since=t=>{const m=Math.round((Date.now()-t)/6e4);return m<2?'az önce':m<60?m+' dk önce':m<1440?Math.round(m/60)+' saat önce':Math.round(m/1440)+' gün önce'};
+function hzOpen(h){$('hzT').textContent=HZ[h.k][0];$('hzP').textContent=(h.mine?'Sen bildirdin, ':'Bildirildi, ')+since(h.t)+'.';$('hzGone').textContent=h.mine?'Bildirimi sil':'Artık yok';$('hzGone').onclick=()=>{hzGone(h);show('hzInfo',false)};show('hzInfo',true)}
+function hzHide(id){H.hide.add(id);save('hzHide',[...H.hide].slice(-300));H.L.get(id)?.m?.remove();H.L.delete(id);hzKeep()}
+function hzGone(h){hzHide(h.i);toAll({f:'hzno',i:h.i});if(h.doc)hzVote(h).catch(()=>{});msg(h.mine?'Bildirimin silindi.':'Teşekkürler, haritandan kaldırıldı.')}
+function hzReport(k){show('hzNew',false);if(!S.pos){msg('Konumun bilinmeden bildirim yapılamaz.');return}
+ const h={i:[...crypto.getRandomValues(new Uint8Array(12))].map(x=>'abcdefghijklmnopqrstuvwxyz012345'[x%32]).join(''),k,p:S.pos.map(x=>+x.toFixed(5)),t:Date.now(),mine:1,told:true};
+ hzAdd(h);hzKeep();hzDraw();const g=toAll({f:'hz',l:[hzOut(h)]});msg(HZ[k][0]+' bildirildi'+(FB.project?'.':g?', gruptaki '+g+' kişi görecek.':'. Şimdilik yalnızca sen ve grubun görebilir.'));hzSync(true)}
+const hzOut=h=>({i:h.i,k:h.k,p:h.p,t:h.t});
+onMsg.hz=(id,d)=>{if(!Array.isArray(d.l))return;let n=0;for(const h of d.l.slice(0,30))if(okHz(h)&&hzAdd(hzOut(h)))n++;if(n)hzDraw()};
+onMsg.hzno=(id,d)=>{const h=typeof d.i==='string'&&H.L.get(d.i);if(h&&!h.mine)hzHide(h.i)};
+const hzHello=c=>{const l=[...H.L.values()].filter(h=>h.mine&&live(h)).slice(-30).map(hzOut);if(l.length)c.send({f:'hz',l})};
+// ---- sürerken uyarı
+function hzWarn(p,n,speed){if(!H.L.size)return;const r=n.r,ahead=Math.max(300,speed*15);
+ for(const h of H.L.values()){if(h.told===n||h.told===true||!live(h)||dist(p,h.p)>ahead*1.1)continue;
+  const q=project(h.p,r,n.i-1,n.i+120),d=q.at-n.at;if(q.d>30||d<30||d>ahead)continue;
+  h.told=n;const t=fD(d)+' sonra '+HZ[h.k][0].toLocaleLowerCase('tr')+' bildirilmiş.';msg(t,7000);say(t.replace(' m ',' metre ').replace(' km ',' kilometre '));return}}
+// ---- herkese açık veritabanı (Firestore REST)
+const hzDocs=()=>'projects/'+FB.project+'/databases/(default)/documents';
+async function hzPost(u,body,tok){return getJSON(u,{method:'POST',headers:{'content-type':'application/json',...(tok?{authorization:'Bearer '+tok}:{})},body:JSON.stringify(body)},12000)}
+async function hzUser(){let a=load('hzUser',null);if(a&&a.exp>Date.now()+6e4)return a;
+ if(a&&Date.now()-a.born<7*DAY&&a.r){try{const c=new URLSearchParams({grant_type:'refresh_token',refresh_token:a.r}),j=await getJSON((FB.tok||'https://securetoken.googleapis.com')+'/v1/token?key='+FB.key,{method:'POST',body:c});a={...a,tok:j.id_token,r:j.refresh_token,exp:Date.now()+j.expires_in*1000};save('hzUser',a);return a}catch(e){if(!/HTTP 40/.test(e.message))throw e}}
+ const j=await hzPost(FB.auth+'/v1/accounts:signUp?key='+FB.key,{returnSecureToken:true}); // hesap haftada bir yenilenir, bildirimler uzun süre tek kişiye bağlanamaz
+ a={id:j.localId,tok:j.idToken,r:j.refreshToken,exp:Date.now()+j.expiresIn*1000,born:Date.now(),slot:0};save('hzUser',a);return a}
+async function hzUp(h){const a=await hzUser(),doc=hzDocs()+'/hz/'+a.id+'_'+a.slot%20;
+ await hzPost(FB.db+'/v1/'+hzDocs()+':commit',{writes:[{update:{name:doc,fields:{i:{stringValue:h.i},k:{stringValue:h.k},x:{doubleValue:h.p[0]},y:{doubleValue:h.p[1]},c:{stringValue:cellOf(h.p,Date.now())},no:{arrayValue:{}}}},updateTransforms:[{fieldPath:'t',setToServerValue:'REQUEST_TIME'}]}]},a.tok);
+ save('hzUser',{...a,slot:a.slot+1});h.doc=doc;hzKeep()}
+async function hzVote(h){const a=await hzUser(),mine=h.doc.startsWith(hzDocs()+'/hz/'+a.id+'_');
+ await hzPost(FB.db+'/v1/'+hzDocs()+':commit',{writes:[mine?{delete:h.doc}:{update:{name:h.doc,fields:{}},updateMask:{fieldPaths:[]},updateTransforms:[{fieldPath:'no',appendMissingElements:{values:[{stringValue:a.id}]}}],currentDocument:{exists:true}}]},a.tok)}
+async function hzSync(now){if(!FB.project||H.busy||!S.pos||S.sim)return;const x=tx(S.pos[0],10),y=ty(S.pos[1],10),cell=x+'/'+y;if(!now&&cell===H.cell&&Date.now()-H.t<3e5)return;
+ H.busy=true;H.t=Date.now();H.cell=cell;try{
+  for(const h of H.L.values())if(h.mine&&!h.doc&&live(h))await hzUp(h);
+  const a=await hzUser(),w=week(Date.now()),V=[];for(let k=0;k<3;k++)for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)V.push({stringValue:(w-k)+'/'+(x+i)+'/'+(y+j)});
+  const R=await hzPost(FB.db+'/v1/'+hzDocs()+':runQuery',{structuredQuery:{from:[{collectionId:'hz'}],where:{fieldFilter:{field:{fieldPath:'c'},op:'IN',value:{arrayValue:{values:V}}}},limit:300}},a.tok);
+  const seen=new Set();for(const{document:d}of R){if(!d)continue;const f=d.fields,no=f.no?.arrayValue?.values||[],h={i:f.i?.stringValue,k:f.k?.stringValue,p:[+(f.x?.doubleValue??f.x?.integerValue),+(f.y?.doubleValue??f.y?.integerValue)],t:Date.parse(f.t?.timestampValue),doc:d.name,pub:1};
+   if(!okHz(h)||no.length>=2)continue;seen.add(h.i);hzAdd(h)}
+  for(const[id,h]of H.L)if(h.pub&&!seen.has(id)){h.m?.remove();H.L.delete(id)}hzDraw()
+ }catch{H.t=Date.now()-24e4}finally{H.busy=false}}
+$('hzGrid').replaceChildren(...Object.entries(HZ).map(([k,[n,,d]])=>{const b=el('button');b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';b.append(n);b.onclick=()=>hzReport(k);return b}));
+$('hzBtn').onclick=()=>show('hzNew',true);$('hzNewX').onclick=()=>show('hzNew',false);$('hzInfoX').onclick=()=>show('hzInfo',false);
+for(const h of load('hz',[]))hzAdd(h);hzDraw();setInterval(()=>{hzDraw();hzSync()},3e4);
 
 startWatch();</script>
 </body></html>

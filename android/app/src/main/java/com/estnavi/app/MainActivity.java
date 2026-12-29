@@ -239,7 +239,7 @@ public class MainActivity extends Activity implements LocationListener {
     private final Runnable sosStep = new Runnable() {
         @Override public void run() {
             js("sosTick(" + sosLeft + ")");
-            if (sosLeft-- <= 0) { quiet(); if (!sosPhone.isEmpty()) sms(sosPhone, sosText); return; }
+            if (sosLeft-- <= 0) { quiet(); SosReceiver.disarm(MainActivity.this); if (!sosPhone.isEmpty()) sms(sosPhone, sosText); return; }
             try { if (tone == null) tone = new ToneGenerator(AudioManager.STREAM_ALARM, 100); tone.startTone(ToneGenerator.TONE_CDMA_EMERGENCY_RINGBACK, 500); } catch (RuntimeException ignored) {}
             getSystemService(Vibrator.class).vibrate(VibrationEffect.createOneShot(400, 255));
             ui.postDelayed(this, 1000);
@@ -248,6 +248,7 @@ public class MainActivity extends Activity implements LocationListener {
     @SuppressWarnings("deprecation")
     private void sosStart(int sec, String phone, String text) {
         ui.removeCallbacks(sosStep); sosLeft = sec; sosPhone = phone; sosText = text;
+        SosReceiver.arm(this, sec, phone, text);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(true); setTurnScreenOn(true); }
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         android.app.NotificationManager nm = getSystemService(android.app.NotificationManager.class);
@@ -262,7 +263,7 @@ public class MainActivity extends Activity implements LocationListener {
         getSystemService(android.app.NotificationManager.class).cancel(2);
     }
     private void sosCancel() {
-        ui.removeCallbacks(sosStep); quiet(); sosPhone = "";
+        ui.removeCallbacks(sosStep); quiet(); sosPhone = ""; SosReceiver.disarm(this);
         if (Build.VERSION.SDK_INT >= 27) { setShowWhenLocked(false); setTurnScreenOn(false); }
         if (!nav) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
@@ -275,13 +276,7 @@ public class MainActivity extends Activity implements LocationListener {
                 @Override public void onReceive(Context c, Intent i) { js(getResultCode() == RESULT_OK ? "sosSent('ok')" : "sosSent('fail')"); try { unregisterReceiver(this); } catch (RuntimeException ignored) {} }
             };
             if (Build.VERSION.SDK_INT >= 33) registerReceiver(r, new IntentFilter(act), Context.RECEIVER_NOT_EXPORTED); else registerReceiver(r, new IntentFilter(act));
-            android.telephony.SmsManager m = null;
-            if (Build.VERSION.SDK_INT >= 31) m = getSystemService(android.telephony.SmsManager.class);
-            if (m == null) m = android.telephony.SmsManager.getDefault();
-            ArrayList<String> parts = m.divideMessage(text);
-            ArrayList<android.app.PendingIntent> done = new ArrayList<>();
-            for (int i = 0; i < parts.size(); i++) done.add(i < parts.size() - 1 ? null : android.app.PendingIntent.getBroadcast(this, 3, new Intent(act).setPackage(getPackageName()), android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
-            m.sendMultipartTextMessage(to, null, parts, done, null);
+            SosReceiver.send(this, to, text, android.app.PendingIntent.getBroadcast(this, 3, new Intent(act).setPackage(getPackageName()), android.app.PendingIntent.FLAG_IMMUTABLE | android.app.PendingIntent.FLAG_UPDATE_CURRENT));
         } catch (RuntimeException e) { android.util.Log.w("EST", "sms", e); js("sosSent('fail')"); }
     }
 

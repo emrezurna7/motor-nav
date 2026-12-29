@@ -11,6 +11,7 @@ const geo=(lat,lon)=>adb('emu','geo','fix',String(lon),String(lat));
 const svc=()=>sh('dumpsys activity services com.estnavi.app');
 (async()=>{const api=+sh('getprop ro.build.version.sdk');console.log('Android API',api);
  for(const p of['SEND_SMS','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','RECORD_AUDIO',...(api>=31?['BLUETOOTH_CONNECT']:[]),...(api>=33?['POST_NOTIFICATIONS']:[])])sh('pm grant com.estnavi.app android.permission.'+p);
+ if(process.env.CI)sh('pm disable-user --user 0 com.google.android.gms'); // Play Hizmetleri kendini yenilerken uygulamayı da kapatabiliyor
  geo(40.9903,29.0253);sh('am start -W -n com.estnavi.app/.MainActivity');await connect();
  await until("document.readyState==='complete'&&typeof S!=='undefined'");console.log('UA',await ev('navigator.userAgent'));
  assert.equal(await ev('typeof EstNative'),'object');assert.equal(await ev('isSecureContext'),true);
@@ -30,6 +31,12 @@ const svc=()=>sh('dumpsys activity services com.estnavi.app');
  for(let i=0;i<14;i++){mv(line[k][1],line[k][0]+i*1e-7,0);await sleep(1000);if(await ev('Z.on')==='crash')break}
  assert.equal(await ev('Z.on'),'crash','kaza algılanmadı');shot('6-sos');sh('input keyevent SLEEP');await sleep(3000);
  await until("Z.on==='done'",40,'geri sayım');await until("!/gönderiliyor/.test($('sosP').textContent)",20,'SMS sonucu');console.log('sos:',await ev("$('sosP').textContent"));sh('input keyevent WAKEUP');sh('wm dismiss-keyguard');await sleep(1000);await ev("$('sosClose').click()");
+ // internet kesilince: gidilen yolun karoları telefondan gelmeli
+ await until('OFF.busy===false',60,'rota çevresi kaydı');sh('svc wifi disable');sh('svc data disable');await sleep(3000);console.log('internetsiz karo:',await ev("offLoad(tileUrl(14,tx(S.pos[0],14),ty(S.pos[1],14))).then(r=>r.arrayBuffer()).then(b=>b.byteLength)"));sh('svc wifi enable');sh('svc data enable');await until("fetch('https://tiles.openfreemap.org/styles/dark').then(r=>r.ok,()=>false)",40,'internet dönmedi');
+ // geri sayımda uygulama ölürse SMS yine gitmeli, açılınca sürüş sürmeli
+ adb('root');await sleep(3000);adb('wait-for-device');adb('logcat','-c');await connect();await ev("sos('manual');0");await sleep(2500);sh('kill -9 $(pidof com.estnavi.app)');await sleep(20000);
+ assert.match(adb('logcat','-d','-s','ESTSOS'),/yedek SMS/,'yedek SMS gitmedi');console.log('yedek SMS gitti');
+ const g2=setInterval(()=>{try{geo(line[k][1],line[k][0])}catch{}},1500);sh('am start -W -n com.estnavi.app/.MainActivity');await connect();await until("typeof S!=='undefined'&&!!S.nav",40,'sürüş devam etmedi');clearInterval(g2);console.log('sürüş geri geldi',await at());
  // mikrofon ve grup
  await ev("$('mk').click()");await until('T.on&&!!T.mic',20,'mikrofon');await until('T.peer&&T.peer.open',25,'grup sunucusu');await sleep(1500);d=svc();console.log('servis:',(d.match(/isForeground=.*/)||[''])[0]);
  const am=sh('dumpsys audio');console.log('ses modu:',(am.match(/MODE_IN_COMMUNICATION|mMode.*|Actual mode.*/)||[''])[0]);

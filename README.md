@@ -14,3 +14,17 @@ Servisler: OpenFreeMap, OpenStreetMap, Valhalla, Photon, Nominatim, TomTom, Peer
 ## Android uygulaması
 
 `android/` aynı sayfayı APK içine koyar; GPS, Türkçe seslendirme, interkom yönlendirmesi ve ekran kapalıyken çalışma telefonun kendi sisteminden gelir. Derleme (Android SDK 34 ve Gradle 8.9+ gerekir): `npm run build && cd android && gradle assembleRelease`. İmza için `EST_KEYSTORE` ve `EST_PASS` ortam değişkenleri verilir; imza anahtarı depoya konmaz.
+
+## Yeni özellikler (1.1)
+- **Arkadaşlar haritada:** konum yalnızca gruptaki telefonlara doğrudan gider, sunucuda saklanmaz.
+- **Kaza algılama ve SOS:** sert darbe ve ardından durma birlikte görülürse 30 saniye sayar; SMS yalnızca Android uygulamasında kendiliğinden gider.
+- **Virajlı rota**, **internetsiz harita**, **tehlike bildirme**.
+
+## Tehlike bildirimlerini herkese açma (Firebase)
+Kurulana kadar bildirimleri yalnızca bildiren ve grubu görür.
+1. console.firebase.google.com adresinde proje aç (ücretsiz Spark planı yeter).
+2. Authentication > Sign-in method bölümünde Anonymous'u aç.
+3. Firestore Database oluştur, Rules sekmesine `firestore.rules` içeriğini yapıştır ve yayınla.
+4. Project settings bölümünde web uygulaması ekle; `projectId` ve `apiKey` değerlerini `src/hazard.js` başındaki `FB` içine yaz.
+
+Test: `FIRESTORE_JAR=/yol/cloud-firestore-emulator.jar node test/hazard.js`

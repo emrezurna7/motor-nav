@@ -13,7 +13,9 @@ console.log('yol önbelleği',await p.evaluate(async()=>(await(await caches.open
 up=false;await c.setOffline(false);p=await open();await p.waitForFunction(()=>map.isStyleLoaded(),null,{timeout:20000});await p.evaluate(()=>map.jumpTo({center:[29.61,41.175],zoom:14.5}));await p.waitForTimeout(3000);
 const n=await labels(p);console.log('internetsiz çizilen nesne',n);assert(n>50);if(process.env.OUT)await p.screenshot({path:process.env.OUT+'/o1.png'});
 await p.evaluate(()=>setDest([29.63,41.14],'Köy'));await p.waitForSelector('#cards :text("Kayıtlı rota")',{timeout:20000});await p.waitForTimeout(1500);if(process.env.OUT)await p.screenshot({path:process.env.OUT+'/o2.png'});
-await p.click('#go');await p.waitForFunction(()=>$('road').textContent.length>3);await p.waitForTimeout(1500);console.log(await p.textContent('#road'));await p.evaluate(()=>end());
+await p.click('#go');await p.waitForFunction(()=>$('road').textContent.length>3);await p.waitForTimeout(1500);console.log(await p.textContent('#road'));
+// sürüş ortasında kapanıp açılınca devam etmeli; bitirince etmemeli
+await p.close();p=await open();await p.waitForFunction(()=>S.nav&&S.destName==='Köy',null,{timeout:10000});console.log('sürüş geri geldi');await p.evaluate(()=>end());await p.reload();await p.waitForFunction(()=>S.pos);await p.waitForTimeout(800);assert.equal(await p.evaluate(()=>S.nav),null);
 // bölge silinince karolar gitmeli, durdurulan indirme iz bırakmamalı
 await p.evaluate(async()=>{await dropArea(load('areas',[])[0].id)});up=true;
 await p.evaluate(async()=>{const x=saveArea([30.5,40.5],8,'Yarım');await new Promise(r=>setTimeout(r,1500));OFF.job.stop='dur';await x});

@@ -48,9 +48,13 @@ function offUI(t){if(t!=null)$('offState').textContent=t;ico($('offGo'),OFF.job?
 async function placeName(c){try{const j=await getJSON('https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=tr&lat='+c[1].toFixed(3)+'&lon='+c[0].toFixed(3),{},6000);const a=j.address||{};return a.town||a.city||a.county||a.province||j.name||'Bölge'}catch{return 'Bölge'}}
 // ---- gidilen rota: yol çevresi ve tarif telefonda kalsın
 const LAST='https://est-navi/son-rota';
+async function keepRoute(r){if(OFF.ok&&!S.sim)await offPut('off-yol',LAST,new Response(JSON.stringify({r:{...r,lim:[],limTo:0,jams:[],curvy:0},dest:S.dest,name:S.destName})))}
 async function saveRoute(r,dest,name){if(!OFF.ok||OFF.busy)return;OFF.busy=true;try{await caches.delete('off-yol');
   await offPut('off-yol',LAST,new Response(JSON.stringify({r:{...r,lim:[],limTo:0,jams:[],curvy:0},dest,name})));await saveBase();const L=tilesAlong(r.line);if(L.length<4000)await saveTiles('off-yol',L,{stop:''})}catch{}finally{OFF.busy=false}}
 async function savedRoute(from,to){try{const h=await caches.match(LAST);if(!h)return null;const j=await h.json();if(dist(j.dest,to)>60||project(from,j.r,0,Infinity).d>300)return null;return j.r}catch{return null}}
+// Android uygulamayı sürüş ortasında kapatırsa, 20 dakika içinde açılınca kaldığı yerden devam et
+async function resume(){const t=+store.get('navOn');if(!t||S.nav||S.dest)return;store.set('navOn','');if(Date.now()-t>12e5)return;
+ try{const j=await(await caches.match(LAST)).json();if(S.nav||S.dest||project(S.pos,j.r,0,Infinity).d>2000)return;S.dest=j.dest;S.destName=j.name;$('q').value=j.name||'';$('destName').textContent=j.name||'';flag.setLngLat(j.dest).addTo(map);S.routes={kayit:j.r};S.mode='kayit';cards();begin(false);msg('Yarım kalan sürüşüne devam ediliyor.')}catch{}}
 function offInit(){if(!OFF.ok){$('offGo').disabled=true;$('offState').textContent='Bu tarayıcı harita indirmeyi desteklemiyor.';return}
  offUI();$('offGo').onclick=async()=>{if(OFF.job){OFF.job.stop='dur';return}const c=S.pos||map.getCenter().toArray();if(load('areas',[]).some(a=>dist(a.c,c)<3000)&&!confirm('Bu çevre zaten indirilmiş. Güncel haliyle bir daha indirilsin mi?'))return;$('offGo').disabled=true;const n=await placeName(c);$('offGo').disabled=false;saveArea(c,20,n)};
  const net=()=>show('netOff',!navigator.onLine);addEventListener('online',()=>{net();if(S.dest&&!S.nav&&!$('plan').hidden)plan()});addEventListener('offline',net);net();
