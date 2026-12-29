@@ -93,7 +93,7 @@ Gölcük Tabiat Parkı|Gölcük Tabiat Parkı|40.65,31.63|Göl kıyısındaki ah
 Mudurnu|Mudurnu|40.46,31.21|Ahşap konaklar ve eski çarşısıyla sakin bir ilçe
 =Burdur
 Salda Gölü|Salda Gölü|37.55,29.68|Beyaz kumu ve turkuaz suyuyla ünlü. Kuma motorla girme
-Sagalassos|Sagalassos|37.68,30.52|Dağın yamacında, çeşmesinden hâlâ su akan antik kent
+Sagalassos|Sagalassos|37.68,30.52|Dağın yamacında, çeşmesinden hâlâ su akan antik kent. Ağlasun'dan yukarı çıkılır
 İnsuyu Mağarası|İnsuyu Mağarası|37.66,30.37|İçinde küçük göller olan, yazın serin mağara
 Kibyra|Kibyra|37.16,29.49|Medusa mozaiği ve büyük stadyumuyla sakin bir antik kent
 =Bursa
@@ -126,7 +126,7 @@ Güney Şelalesi|Güney Şelalesi|38.17,29.10|Yosunlu kayalardan süzülen serin
 Diyarbakır Surları|Keçi Burcu|37.91,40.24|Kilometrelerce uzanan bazalt surlar, UNESCO listesinde
 Hasanpaşa Hanı|Hasan Paşa Hanı|37.91,40.24|Kahvaltısıyla ünlü tarihi han
 On Gözlü Köprü|On Gözlü Köprü|37.89,40.23|Dicle üstünde bin yıllık köprü, akşam çayı için güzel
-Zerzevan Kalesi|Zerzevan Kalesi|37.61,40.50|Roma garnizonu, altında gizli Mithras tapınağı
+Zerzevan Kalesi|Zerzevan Kalesi|37.61,40.50|Roma garnizonu ve yer altındaki Mithras tapınağı
 =Düzce
 Güzeldere Şelalesi|Güzeldere Şelalesi|40.73,31.05|Yüksekten dökülen şelale, orman içinde kısa yürüyüş
 Akçakoca Ceneviz Kalesi|Ceneviz Kalesi Akçakoca|41.08,31.10|Uçurumun üstünde kale, altında plaj
@@ -182,8 +182,8 @@ Titus Tüneli|Titus Tüneli|36.12,35.93|Romalıların dağı elle oyarak açtı�
 Harbiye Şelalesi|Harbiye Şelalesi|36.13,36.14|Defne ağaçları arasında serin su. Deprem sonrası durumu sor
 Arsuz|Arsuz|36.41,35.89|Dağla deniz arasında sakin bir sahil ilçesi
 =Iğdır
-Tuzluca Tuz Mağarası|Tuzluca Tuz Mağaraları|40.05,43.66|Dağın içinde geniş tuz galerileri
-Harakani Kervansarayı|Iğdır Kervansarayı|39.85,44.10|Ağrı Dağı'na karşı duran taş kervansaray
+Tuzluca Tuz Mağarası|Tuzluca Tuz Mağaraları|40.05,43.66|Dağın içinde geniş tuz galerileri, ilçe merkezine yakın
+Ejder Kervansarayı|Ejder Kervansarayı|39.84,43.84|Eski ticaret yolunun üstünde kalan taş kervansaray
 =Isparta
 Eğirdir Gölü|Eğirdir|37.87,30.85|Dağla göl arasında, içinde yürüyerek geçilen ada olan ilçe
 Kovada Gölü|Kovada Gölü Milli Parkı|37.63,30.87|Orman içinde sessiz bir göl, yolu gölgeli
@@ -324,7 +324,7 @@ Perşembe Yaylası|Perşembe Yaylası|40.62,37.28|Menderes çizen dereleriyle ü
 =Osmaniye
 Karatepe Aslantaş|Karatepe Aslantaş|37.30,36.25|Geç Hitit kapı heykelleri, orman ve göl içinde açık hava müzesi
 Kastabala|Kastabala|37.17,36.19|Sütunlu caddesi ve tepede kalesi
-Toprakkale|Toprakkale Kalesi|37.05,36.14|Siyah bazalttan, ovaya hâkim kale
+Toprakkale|Toprakkale Kalesi|37.05,36.14|Siyah bazalttan, ovaya hâkim kale, ilçenin yanında
 =Rize
 Ayder Yaylası|Ayder Yaylası|40.95,41.10|Şelaleler, kaplıca ve yemyeşil yayla|k
 Zilkale|Zilkale|40.94,40.95|Fırtına Vadisi'nin üstünde ormanın içinde kale
@@ -343,12 +343,11 @@ Kızılırmak Deltası|Kızılırmak Deltası Kuş Cenneti|41.64,36.05|Kuşlar, 
 Amisos Tepesi|Amisos Tepesi|41.32,36.33|Kral mezarları ve deniz manzarası
 =Siirt
 Veysel Karani Türbesi|Veysel Karani Türbesi|38.17,41.78|Baykan yolunda çok ziyaret edilen türbe
-Delikli Taş|Delikli Taş|37.88,41.85|Botan Vadisi'ne bakan uçurum. Kenarına yaklaşma
+Botan Vadisi|Botan Vadisi|37.89,41.94|Botan Çayı'nın kıvrıldığı derin vadi, millî park
 Tillo|Tillo|37.95,42.01|Işığın türbeye vurduğu ünlü düzeneğiyle ilim beldesi
 =Sinop
 Sinop Tarihi Cezaevi|Sinop Cezaevi|42.03,35.15|Şiirlere konu olmuş eski kale hapishanesi
 Hamsilos Koyu|Hamsilos|42.06,35.04|Denizin ormanın içine girdiği dar koy
-İnceburun|İnceburun Feneri|42.10,34.95|Türkiye'nin en kuzey noktası, fener ve rüzgâr
 Erfelek Tatlıca Şelaleleri|Tatlıca Şelaleleri|41.82,34.78|Art arda dizili onlarca küçük şelale
 Gerze|Gerze|41.80,35.20|Sakin sahil ilçesi, deniz kıyısında çay
 =Sivas
@@ -357,7 +356,7 @@ Gök Medrese|Gök Medrese Sivas|39.74,37.02|Mavi çinili çifte minareleriyle Se
 Gökpınar Gölü|Gökpınar Gölü|38.66,37.30|Dibi görünen turkuaz göl, Gürün'e yakın
 Balıklı Kaplıca|Balıklı Kaplıca Kangal|39.34,37.47|Küçük balıkların yaşadığı ünlü ılık su
 =Şanlıurfa
-Göbeklitepe|Göbeklitepe|37.22,38.92|On bir bin yılı aşkın yaşıyla bilinen en eski tapınak alanı
+Göbeklitepe|Göbeklitepe|37.22,38.92|On bir bin yılı aşkın yaşıyla bilinen en eski anıtsal yapılardan
 Balıklıgöl|Balıklıgöl|37.15,38.78|Hz. İbrahim'in ateşe atıldığına inanılan yer, yanında çarşı
 Harran|Harran|36.86,39.03|Arı kovanı biçimli evler ve eski üniversite kalıntısı
 Halfeti|Halfeti|37.25,37.87|Yarısı suyun altında kalan eski ilçe, tekne turu yapılır
