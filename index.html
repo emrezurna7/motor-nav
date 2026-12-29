@@ -245,7 +245,7 @@ body:not([data-view=home]) #tabs{display:none}
  <div class="sec" data-s="uyari"><h3>Yol uyarıları</h3>
  <label class="sw"><span>Keskin viraj, eğim, kasis, bozuk ve dar yol</span><input type="checkbox" id="wYol"></label>
  <label class="sw"><span>Hız kamerası</span><input type="checkbox" id="wKam"></label>
- <p>Bilgiler gönüllülerin tuttuğu OpenStreetMap haritasından gelir, eksik olabilir. İl ve ilçe konumları: GeoNames (CC BY 4.0). Uyarı gelmemesi yolun güvenli olduğunu göstermez.</p>
+ <p>Bilgiler gönüllülerin tuttuğu OpenStreetMap haritasından gelir, eksik olabilir. İl ve ilçe konumları: GeoNames (CC BY 4.0). Hava: DWD ICON modeli, Open-Meteo üzerinden (CC BY 4.0). Uyarı gelmemesi yolun güvenli olduğunu göstermez.</p>
  </div>
  <div class="sec" data-s="gorunum"><h3>Görünüm</h3>
  <label class="sw"><span>Sürerken yatış açısını göster</span><input type="checkbox" id="leanOn"></label>
@@ -920,7 +920,7 @@ function wayWarn(L){ // her nokta: {at, t, h}; her durumun ilk görüldüğü ye
  return T.map(({x,w})=>(x.at<3000?S.nav?'Yakında':'Yola çıkınca':fD(x.at)+' sonra, saat '+new Date(x.t).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' civarı')+' '+w[1]+(w[1]==='yağmur'?' (%'+Math.round(x.h.precipitation_probability)+')':'')+(w[0]===8?' var.':' bekleniyor.')).join(' ')+(T.some(t=>t.w[2])?' Görüş düşer, yavaşla ve mesafeni artır.':'')}
 async function wayWx(r,at0=0){const n=Math.min(10,Math.max(2,Math.ceil((r.len-at0)/15000)+1)),P=[];for(let i=0;i<n;i++)P.push(at0+(r.len-at0)*i/(n-1));
  const k=P.map(a=>{const i=Math.max(0,r.cum.findIndex(c=>c>=a-1));return r.line[i]}),V=['temperature_2m','precipitation_probability','precipitation','weather_code','wind_gusts_10m','visibility'];
- let j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+k.map(p=>p[1].toFixed(2))+'&longitude='+k.map(p=>p[0].toFixed(2))+'&hourly='+V+'&forecast_days=3&timeformat=unixtime&timezone=UTC');if(!Array.isArray(j))j=[j];
+ let j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+k.map(p=>p[1].toFixed(2))+'&longitude='+k.map(p=>p[0].toFixed(2))+'&hourly='+V+'&forecast_days=3&timeformat=unixtime&timezone=UTC'+WXM);j=(Array.isArray(j)?j:[j]).map(wxBir);
  const now=Date.now();return P.map((a,i)=>{const t=now+Math.max(0,remain(r,at0)-remain(r,a))*1000,H=j[i].hourly,q=Math.max(0,H.time.findIndex(x=>x*1000+36e5>t));return{at:a-at0,t,h:Object.fromEntries(V.map(v=>[v,H[v]?.[q]??(v==='visibility'?1e5:0)]))}})}
 let wayT;function wayUI(){clearTimeout(wayT);const r=S.routes[S.mode],id=S.req;if(!r){show('way',false);return}
  const put=t=>{$('way').textContent=t||'Yol boyunca yağmur beklenmiyor.';$('way').classList.toggle('bad',!!t);show('way',true);sheet()};
@@ -1067,6 +1067,11 @@ let tipOff=0;function tip(){const t=TIPS[(dayNo()+tipOff)%TIPS.length];$('tipCat
 $('tipNext').onclick=()=>{tipOff++;tip()};
 // ---- hava
 const wxT={t:0};
+// Hava: Alman meteorolojisinin ICON modeli (Türkiye'de ICON-EU, Windy'deki ile aynı). ICON görüş mesafesi vermediği için görüş ve sis best_match'ten gelir.
+const WXM='&models=icon_seamless,best_match',sis=k=>k===45||k===48;
+function wxBir(j){const H=j.hourly||{},h={};for(const k in H){const v=k.replace(/_(icon_seamless|best_match)$/,'');if(h[v])continue;const a=H[v+'_icon_seamless'],b=H[v+'_best_match'];
+  h[v]=a||b?(a||b).map((x,i)=>v==='weather_code'&&sis(b?.[i])&&(x==null||x<=3)?b[i]:x??b?.[i]??null):H[k]}
+ const c=j.current;if(c){if(c.visibility==null)c.visibility=h.visibility?.[0]??undefined;const k=h.weather_code?.[0];if(sis(k)&&c.weather_code<=3)c.weather_code=k}return{...j,hourly:h}}
 function rideWx(c,rain){ // en ciddi durum öne çıkar
  const k=c.weather_code,g=c.wind_gusts_10m,t=c.temperature_2m;
  if(k>=95)return['Fırtına var, bekle',1];if(k>=71&&k<=77||k===85||k===86)return['Kar var, sürme',1];if(k===56||k===57||k===66||k===67)return['Buzlu yağmur, sürme',1];
@@ -1075,7 +1080,7 @@ function rideWx(c,rain){ // en ciddi durum öne çıkar
  if(g>=40)return['Yan rüzgâra dikkat',1];if(rain>=50)return['3 saat içinde yağmur olabilir',1];
  if(t<10)return['Soğuk, kalın giyin',0];if(t>=33)return['Çok sıcak, sık su iç',0];return['Sürüş için uygun',0]}
 async function weather(){const c=S.pos;if(!c||Date.now()-wxT.t<9e5)return;wxT.t=Date.now();
- try{const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=visibility,temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability&forecast_hours=3&timezone=auto');
+ try{const j=wxBir(await getJSON('https://api.open-meteo.com/v1/forecast?latitude='+c[1].toFixed(2)+'&longitude='+c[0].toFixed(2)+'&current=visibility,temperature_2m,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,is_day&hourly=precipitation_probability,visibility,weather_code&forecast_hours=3&timezone=auto'+WXM));
   const w=j.current,rain=Math.max(0,...j.hourly.precipitation_probability),[t,bad]=rideWx(w,rain);S.isDay=!!w.is_day;S.wet=w.precipitation>0||w.weather_code>=51;theme();
   const b=el('b',0,Math.round(w.temperature_2m)+'°'),d=el('div'),s=el('strong',bad?'bad':'',t);d.append(s,el('span',0,'Rüzgâr '+Math.round(w.wind_speed_10m)+' km/sa, yağmur %'+rain));$('wx').replaceChildren(b,d);show('wx',true);sheet()}
  catch{wxT.t=Date.now()-8e5}}
