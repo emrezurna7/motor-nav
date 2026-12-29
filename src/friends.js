@@ -22,7 +22,7 @@ function left(f){ // geride kalan: 1,5 km'den uzak, arkada ve 20 saniyedir öyle
  if(d<900){f.far=0;f.told=false;return}
  if(d<1500||turn<100){f.far=0;return}
  f.far=f.far||Date.now();if(!f.told&&Date.now()-f.far>20000){f.told=true;const t=f.name+' geride kaldı, arada '+fD(d)+' var.';msg(t,9000);say(t.replace(' km',' kilometre'))}}
-function fList(){const L=[...F.values()];$('fList').replaceChildren(...L.map(f=>{const r=el('div','ride'),d=el('div',0,f.name),b=el('button',0,'Yanına git'),lost=ago(f.t);
+function fList(){stopsUI();const L=[...F.values()];$('fList').replaceChildren(...L.map(f=>{const r=el('div','ride'),d=el('div',0,f.name),b=el('button',0,'Yanına git'),lost=ago(f.t);
   d.append(el('small',0,(S.pos?fD(dist(S.pos,f.p))+' uzakta':'')+(lost?', konumu eski':', '+f.v+' km/sa')));f.m?.getElement().classList.toggle('lost',lost);b.onclick=()=>{show('talk',false);if(S.nav)end();setDest(f.p,f.name)};r.append(d,b);return r}))}
 setInterval(()=>{if(F.size)fList()},10000);
 $('sharePos').checked=shares();$('sharePos').onchange=e=>{store.set('sharePos',e.target.checked?'1':'0');if(e.target.checked){fSent=0;sendPos()}else toAll({f:'off'})};

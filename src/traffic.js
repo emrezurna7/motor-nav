@@ -15,8 +15,8 @@ async function ttFetch(from,to,o){
  if(o.alts)q.set('maxAlternatives',o.alts);
  if(o.heading!=null)q.set('vehicleHeading',Math.round(o.heading)%360);
  const opt=o.points?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:o.points.map(p=>({latitude:p[1],longitude:p[0]}))})}:{};
- const j=await getJSON(TT+from[1]+','+from[0]+':'+to[1]+','+to[0]+'/json?'+q,opt);
- return j.routes.map(r=>ttRoute(r,o.style))}
+ const j=await getJSON(TT+[from,...(o.stops||[]).map(s=>s.c),to].map(p=>p[1]+','+p[0]).join(':')+'/json?'+q,opt);
+ return j.routes.map(x=>{const r=ttRoute(x,o.style);let k=0;r.stops=(o.stops||[]).map((s,i)=>{k+=x.legs[i].points.length;return{...s,at:r.cum[Math.min(k,r.cum.length)-1]}});return r})}
 function ttRoute(x,style){
  const line=x.legs.flatMap(l=>l.points.map(p=>[p.longitude,p.latitude])),cum=[0];
  for(let i=1;i<line.length;i++)cum[i]=cum[i-1]+dist(line[i-1],line[i]);
@@ -37,6 +37,7 @@ const thin=l=>{const n=Math.ceil(l.length/400);return l.filter((_,i)=>i%n===0||i
 // Araba navigasyonu sıkışık kısa yolu eler. Bu yüzden trafiği yok sayan rotayı ve
 // ara sokak rotasını da aday yapıp hepsini aynı canlı trafikle yeniden ölçüyoruz.
 async function trafficRoutes(from,to,o){
+ if(o.stops?.length)return ttFetch(from,to,{...o,traffic:true}); // molalı rotada TomTom başka seçenek vermez
  const main=ttFetch(from,to,{...o,traffic:true,alts:2});
  const measured=async(line,ref)=>{const [r]=await ttFetch(from,to,{...o,heading:null,traffic:true,points:thin(line)});
   if(Math.abs(r.len-ref)>ref*.15)throw new Error('eşleşmedi');return r};

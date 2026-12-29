@@ -28,3 +28,6 @@ Kurulana kadar bildirimleri yalnızca bildiren ve grubu görür.
 4. Project settings bölümünde web uygulaması ekle; `projectId` ve `apiKey` değerlerini `src/hazard.js` başındaki `FB` içine yaz.
 
 Test: `FIRESTORE_JAR=/yol/cloud-firestore-emulator.jar node test/hazard.js`
+
+## 1.2
+Sade sürüş ekranı ve ayarlar, mola noktası, rotayı gruba gönderme, yakıt menzili, yol boyunca hava uyarısı. "Otoyolsuz" ve "Virajlı" tek seçenekte birleşti.

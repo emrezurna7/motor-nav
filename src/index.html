@@ -8,6 +8,7 @@
 <svg hidden><defs>
 <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></symbol>
 <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
 <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3zM12 10v4M12 17h.01"/></symbol>
 <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
 <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></symbol>
@@ -44,12 +45,14 @@
  <div id="from"><span id="fromText"></span><button id="pickStart">Haritadan seç</button></div>
  <div id="cards" role="group" aria-label="Rota tipi"></div>
  <label id="tollL" class="sw"><span>Ücretli yoldan kaçın</span><input type="checkbox" id="toll" checked></label>
- <div class="links"><button id="curvy">Virajlı yol bul</button><button id="setT"></button></div>
- <div class="row"><button id="demo">Önizle</button><button id="go" class="main">Başla</button></div>
+ <p id="way" role="status" hidden></p>
+ <div id="stops"></div>
+ <div class="links"><button id="addStop">Mola ekle</button><button id="sendRide" hidden>Rotayı gruba gönder</button><button id="setT"></button></div>
+ <button id="go" class="main">Başla</button>
 </section>
 <section id="nav" class="sheet" hidden>
  <div class="dash"><div id="speed"><b>0</b><span>km/sa</span></div><div id="limit" aria-label="Hız sınırı" hidden></div><div id="eta"></div><button id="stop" class="ic" aria-label="Sürüşü bitir"><svg class="i"><use href="#i-x"/></svg></button></div>
- <div class="row"><button id="sosBtn" class="danger">SOS</button><button id="micNav" hidden></button><button id="mute"></button></div>
+ <div class="big"><button id="sosBtn" class="danger">SOS</button><button id="hzNav"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="micNav" hidden></button><button id="navMore"><svg class="i"><use href="#i-more"/></svg>Menü</button></div>
 </section>
 <section id="talk" class="panel" aria-label="Grup sohbeti" hidden>
  <header class="head"><h2>Grup sohbeti</h2><button id="talkX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
@@ -67,26 +70,30 @@
 </section>
 <section id="set" class="panel" aria-label="Ayarlar" hidden>
  <header class="head"><h2>Ayarlar</h2><button id="setX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header>
- <h3>Araç arası hesabı</h3>
- <label>TomTom API anahtarı<input id="key" type="password" autocomplete="off" placeholder="developer.tomtom.com"></label>
- <label>Geçiş hızı<select id="style"><option value="normal">Normal, en çok 35 km/sa</option><option value="sakin">Sakin, en çok 25 km/sa</option></select></label>
- <h3>Motosiklet hız tavanı (km/sa)</h3>
- <div class="four"><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></div>
- <h3>Görünüm</h3>
- <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
- <h3>İnternetsiz harita</h3>
- <p>Gittiğin rotanın çevresi kendiliğinden saklanır. İstersen bulunduğun çevreyi de önceden indir. İnternetsizken adres arama ve yeni rota çalışmaz.</p>
- <button id="offGo"></button><p id="offState" role="status"></p><div id="offList"></div>
  <h3>Acil durum</h3>
  <label class="sw"><span>Kazayı algıla</span><input type="checkbox" id="crash"></label>
  <label>Yakınının telefonu<input id="sosPhone" type="tel" autocomplete="off" placeholder="05xx xxx xx xx"></label>
  <p>Navigasyon açıkken sert darbeden sonra durup kalırsan 30 saniye sayar. İptal etmezsen yakınına SMS, gruba uyarı gider. Her kazayı yakalayamaz, 112’yi kendisi aramaz.</p>
  <button id="sosTest">Alarmı dene</button>
- <h3>Bakım hatırlatma</h3>
+ <h3>Yakıt ve bakım</h3>
+ <label>Dolu depoyla gittiğin yol (km)<input id="range" type="number" inputmode="numeric" placeholder="Kapalı"></label>
+ <p>Yakıt azalınca rotadaki ilk benzinliği söyler. Depoyu doldurunca Sürüşlerim ekranından bildir.</p>
  <label>Zincir yağlama aralığı (km)<input id="chain" type="number" inputmode="numeric" placeholder="Kapalı"></label>
+ <h3>İnternetsiz harita</h3>
+ <p>Gittiğin rotanın çevresi kendiliğinden saklanır. İstersen bulunduğun çevreyi de önceden indir. İnternetsizken adres arama ve yeni rota çalışmaz.</p>
+ <button id="offGo"></button><p id="offState" role="status"></p><div id="offList"></div>
+ <h3>Görünüm</h3>
+ <label>Tema<select id="theme"><option value="">Otomatik (gündüz açık, gece koyu)</option><option value="light">Her zaman açık</option><option value="dark">Her zaman koyu</option></select></label>
  <h3>Kayıtlar</h3>
  <p>Yalnızca bu telefonda durur.</p>
  <div class="row"><button id="clrPlaces">Ev ve işi sil</button><button id="clrHist">Geçmişi sil</button></div>
+ <details id="adv"><summary>Gelişmiş</summary>
+ <h3>Araç arası hesabı</h3>
+ <label>TomTom API anahtarı<input id="key" type="password" autocomplete="off" placeholder="developer.tomtom.com"></label>
+ <label>Geçiş hızı<select id="style"><option value="normal">Normal, en çok 35 km/sa</option><option value="sakin">Sakin, en çok 25 km/sa</option></select></label>
+ <h3>Motosiklet hız tavanı (km/sa)</h3>
+ <div class="four"><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></div>
+ </details>
  <button id="save" class="main">Kaydet</button>
  <p class="credit">Harita: OpenFreeMap, OpenStreetMap. Rota: Valhalla, TomTom. Arama: Photon, Nominatim. Hava: Open-Meteo.</p>
 </section>
@@ -95,6 +102,8 @@
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
 <section id="hzNew" class="panel" aria-label="Tehlike bildir" hidden><header class="head"><h2>Yolda ne var?</h2><button id="hzNewX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hzGrid"></div></section>
 <section id="hzInfo" class="panel" role="dialog" aria-labelledby="hzT" hidden><h2 id="hzT"></h2><p id="hzP"></p><div class="row"><button id="hzGone"></button><button id="hzInfoX">Kapat</button></div></section>
+<section id="navMenu" class="panel" aria-label="Sürüş menüsü" hidden><header class="head"><h2>Menü</h2><button id="navMenuX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div class="list"><button id="mute"></button><button id="navFuel">Benzinliğe uğra</button><button id="navGroup"></button><button id="navSend">Rotayı gruba gönder</button></div></section>
+<section id="offer" class="panel" role="dialog" aria-labelledby="offerT" hidden><h2 id="offerT"></h2><p id="offerP"></p><div class="row"><button id="offerX">Kapat</button><button id="offerGo" class="main">Katıl</button></div></section>
 <section id="alert" class="panel" role="alertdialog" aria-labelledby="alertT" hidden><h2 id="alertT"></h2><p id="alertP"></p><button id="alertGo" class="main">Yanına git</button><div class="row"><button id="alert112" class="danger">112’yi ara</button><button id="alertX">Kapat</button></div></section>
 <script>/*LIBJS*/</script><script>/*JS*/</script>
 </body></html>

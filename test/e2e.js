@@ -21,10 +21,10 @@ const O=process.env.OUT||'/tmp',L=[[29,41],[29,41.004],[29.005,41.004],[29.005,4
  await p.waitForTimeout(500);assert.equal(reqs.length,4,'reroute');
  await p.click('#stop');
  // hız sınırı: tabela 30, 50 km/sa ile uyarır; otoyolda tabela 120 olsa da motor tavanı
- await p.evaluate(()=>{window.SAID=[];const o=say;say=t=>{SAID.push(t)}});await p.click('#demo');await p.waitForSelector('#speed.over',{timeout:8000});await p.waitForTimeout(1200);
+ await p.evaluate(()=>{window.SAID=[];const o=say;say=t=>{SAID.push(t)}});await p.evaluate(()=>begin(true));await p.waitForSelector('#speed.over',{timeout:8000});await p.waitForTimeout(1200);
  assert.equal(await p.textContent('#limit'),'30');assert((await p.evaluate(()=>SAID)).some(x=>/sınırı 30/.test(x)));await p.screenshot({path:O+'/limit.png'});
  await p.evaluate(()=>{window.SIM_X=8});await p.waitForFunction(()=>document.getElementById('limit').textContent==='100',null,{timeout:9000});assert.equal(await p.locator('#speed.over').count(),0);
- await p.click('#stop');await p.click('#demo');
+ await p.click('#stop');await p.evaluate(()=>begin(true));
  await p.waitForSelector('#msg:has-text("ulaştın")',{timeout:60000});
  await p.setViewportSize({width:740,height:360});await p.waitForTimeout(900);await p.screenshot({path:O+'/land.png'});
  // canlı trafik: araba için yavaş ama kısa ve sıkışık yol motor için kazanmalı
@@ -34,7 +34,7 @@ const O=process.env.OUT||'/tmp',L=[[29,41],[29,41.004],[29.005,41.004],[29.005,4
  await p.route('**api.tomtom.com/**',r=>{const q=r.request(),u=new URL(q.url());if(q.method()==='OPTIONS')return r.fulfill({headers:{...cors,'access-control-allow-headers':'*'}});
   if(q.method()==='POST')posts++;const jam=q.method()==='POST'||u.searchParams.get('traffic')==='false';
   r.fulfill({headers:cors,json:{routes:[jam?tt(A,600,[{sectionType:'TRAFFIC',simpleCategory:'JAM',startPointIndex:0,endPointIndex:2,effectiveSpeedInKmh:6,delayInSeconds:400}]):tt(B,480,[])]}})});
- await p.click('#gear');await p.fill('#key','test');await p.click('#save');await p.waitForSelector('#go:enabled');await p.waitForSelector('#cards :text("Motora en iyi")');
- const card=await p.textContent('#cards button');console.log(card);assert.match(card,/arabayla 10 dk/);assert.equal(posts,2);assert.equal(await p.locator('#cards button').count(),2);
+ await p.click('#setT');await p.fill('#key','test');await p.click('#save');await p.waitForSelector('#go:enabled');await p.waitForSelector('#cards :text("Motora en iyi")');
+ const card=await p.textContent('#cards button');console.log(card);assert.match(card,/arabayla 10 dk/);assert.equal(posts,2);assert.equal(await p.locator('#cards button:has-text("Virajlı")').count(),1);
  await p.waitForTimeout(1200);await p.screenshot({path:O+'/traffic.png'});await p.click('#go');await p.waitForTimeout(800);console.log(await p.textContent('#eta'));
  assert.deepEqual(errs,[]);console.log('OK');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

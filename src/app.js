@@ -4,7 +4,7 @@ const API={style:'https://tiles.openfreemap.org/styles/liberty',dark:'https://ti
 const MODES=[
  {id:'ara',name:'Ara sokak',costing:'motor_scooter',opt:{use_primary:0,use_living_streets:1,service_penalty:0,service_factor:1,use_ferry:0,top_speed:90}},
  {id:'hizli',name:'En hızlı',costing:'motorcycle',opt:{use_highways:1,use_trails:0,use_ferry:.1}},
- {id:'otoyolsuz',name:'Otoyolsuz',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
+ {id:'viraj',name:'Virajlı',costing:'motorcycle',opt:{use_highways:0,use_trails:0,use_ferry:0}}];
 const store={get(k){try{return localStorage.getItem(k)||''}catch{return ''}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 const CFG={key:store.get('ttkey'),style:store.get('style')||'normal'};
 if(!Object.hasOwn)Object.hasOwn=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
@@ -13,7 +13,7 @@ if(!Element.prototype.replaceChildren)Element.prototype.replaceChildren=function
 const N=window.EstNative||null;
 window.__est={fix:(lat,lon,speed,heading,accuracy)=>onPos({latitude:lat,longitude:lon,speed,heading,accuracy}),err:c=>onPosErr(c),tts:on=>duck(on),msg:t=>msg(t,9000)};
 const $=id=>document.getElementById(id), show=(id,v)=>{$(id).hidden=!v};
-const S={pos:null,manual:null,dest:null,routes:{},mode:'ara',nav:null,picking:false,mute:false,req:0,watch:null,wake:null,sim:null};
+const S={stops:[],adding:false,via:null,pos:null,manual:null,dest:null,routes:{},mode:'ara',nav:null,picking:false,mute:false,req:0,watch:null,wake:null,sim:null};
 
 {const f=store.get('theme'),h=new Date().getHours();S.theme=f||(h>=7&&h<19?'light':'dark');document.documentElement.dataset.theme=S.theme}
 const map=new maplibregl.Map({container:'map',style:API[S.theme==='dark'?'dark':'style'],center:[29.0,41.03],zoom:11,transformRequest:u=>offReq(u),attributionControl:{compact:true}});
@@ -59,12 +59,14 @@ const fT=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' dk':Math.floor
 async function getJSON(url,opt={},ms=15000){const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);
  try{const r=await fetch(url,{...opt,signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(t)}}
 async function fetchRoute(m,from,to,heading,via){
- const pt={lon:from[0],lat:from[1]};if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
- const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500}]:[]),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers'};
+ const pt={lon:from[0],lat:from[1]},st=S.stops.slice();if(st.length)via=null;
+if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
+ const body={locations:[pt,...(via?[{lon:via[0],lat:via[1],type:'through',radius:1500}]:[]),...st.map(s=>({lon:s.c[0],lat:s.c[1],type:'break'})),{lon:to[0],lat:to[1]}],costing:m.costing,costing_options:{[m.costing]:{...m.opt,use_tolls:$('toll').checked?0:.5}},language:'tr-TR',units:'kilometers'};
  const j=await getJSON(API.route+'?json='+encodeURIComponent(JSON.stringify(body)));
- const leg=j.trip.legs[0],line=decode(leg.shape),cum=[0];
- for(let i=1;i<line.length;i++)cum[i]=cum[i-1]+dist(line[i-1],line[i]);
- return{line,cum,len:cum[cum.length-1],time:j.trip.summary.time,toll:j.trip.summary.has_toll,ferry:j.trip.summary.has_ferry,man:leg.maneuvers.map(x=>({...x,at:cum[x.begin_shape_index]}))}}
+ const line=[],cum=[],man=[],stops=[];j.trip.legs.forEach((leg,k)=>{const o=line.length;for(const p of decode(leg.shape)){cum.push(line.length?cum[cum.length-1]+dist(line[line.length-1],p):0);line.push(p)}
+  for(const x of leg.maneuvers){const m={...x,begin_shape_index:x.begin_shape_index+o,at:cum[x.begin_shape_index+o]};if(k<st.length&&x.type>=4&&x.type<=6){m.instruction='Mola: '+st[k].n;m.verbal_pre_transition_instruction=m.verbal_transition_alert_instruction='Mola yeri, '+st[k].n}man.push(m)}
+  if(k<st.length)stops.push({...st[k],at:cum[cum.length-1]})});
+ return{line,cum,len:cum[cum.length-1],time:j.trip.summary.time,toll:j.trip.summary.has_toll,ferry:j.trip.summary.has_ferry,man,stops}}
 
 const nomi=(q,c)=>getJSON('https://nominatim.openstreetmap.org/search?format=geojson&limit=6&addressdetails=1&accept-language=tr&q='+encodeURIComponent(q)+'&viewbox='+[c[0]-.7,c[1]+.5,c[0]+.7,c[1]-.5].map(x=>x.toFixed(2)))
  .then(j=>({features:j.features.map(f=>{const p=f.properties,a=p.address||{};return{geometry:f.geometry,properties:{name:p.name||p.display_name.split(',')[0],street:a.road,district:a.suburb||a.town,city:a.city||a.province,state:a.state}}})}));
@@ -83,10 +85,10 @@ $('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if
   if(!showPlaces(j))msg('Sonuç yok. İlçe veya şehir adını da ekle.');
  }catch{msg('Arama yapılamadı. İnternetini kontrol edip tekrar dene.')}};
 const origin=()=>S.manual||S.pos;
-function setDest(c,name){const k=S.saving;
+function setDest(c,name,o){if(S.adding){addStop(c,name);return}const k=S.saving;S.stops=o?.stops||[];S.via=o?.via||null;
  if(k){S.saving=null;const P=load('places',{});P[k]={c,n:k==='home'?'Ev':'İş'};save('places',P);name=P[k].n;msg(name+' kaydedildi.')}
- S.dest=c;S.destName=name||'Seçilen nokta';S.userMode=null;$('q').value=name||'';$('destName').textContent=S.destName;flag.setLngLat(c).addTo(map);if(!k)remember(c,name);plan()}
-function goHome(){S.req++;S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:15,bearing:0,pitch:0})}
+ S.dest=c;S.destName=name||'Seçilen nokta';S.userMode=o?.mode||null;$('q').value=name||'';$('destName').textContent=S.destName;flag.setLngLat(c).addTo(map);if(!k)remember(c,name);plan()}
+function goHome(){S.req++;S.stops=[];S.adding=false;S.via=null;stopsUI();S.dest=null;S.routes={};S.manual=null;S.picking=false;S.saving=null;$('q').value='';flag.remove();startFlag.remove();msg('');view('home');draw();if(S.pos)map.easeTo({center:S.pos,zoom:15,bearing:0,pitch:0})}
 map.on('click',e=>{if(S.nav)return;const c=e.lngLat.toArray();show('results',false);
  if(S.picking){S.picking=false;S.manual=c;startFlag.setLngLat(c).addTo(map);msg('');if(S.dest)plan();return}
  setDest(c)});
@@ -98,25 +100,27 @@ async function plan(){
  const from=origin();if(!from){msg('Konum izni ver veya başlangıcı haritadan seç.',0);cards();return}
  msg('Rotalar hesaplanıyor…',0);let err=0;
  if(CFG.key){try{const L=await trafficRoutes(from,S.dest,ttOpt());if(id!==S.req)return;
-   L.slice(0,3).forEach((r,i)=>{r.name=i?(i+1)+'. seçenek':'Motora en iyi';S.routes['t'+i]=r});S.mode='t0';cards();draw();fit();msg('');return}
+   L.slice(0,3).forEach((r,i)=>{r.name=i?(i+1)+'. seçenek':'Motora en iyi';S.routes['t'+i]=r});S.mode='t0';cards();draw();fit();
+   try{const v=await fetchRoute(CURVY,from,S.dest,null,S.via);v.name='Virajlı';v.via=S.stops.length?null:S.via;v.curvy=curviness(v).deg;if(id!==S.req)return;S.routes.viraj=v;if(S.userMode==='viraj')S.mode='viraj'}catch{}
+   if(id!==S.req)return;cards();draw();fit();msg('');return}
   catch(e){if(id!==S.req)return;err=0;S.noLive=/HTTP 40[13]/.test(e.message)?'TomTom anahtarı kabul edilmedi. Süreler trafiksiz.':'Canlı trafik alınamadı. Süreler trafiksiz.'}}
  else S.noLive='';
  if(!MODES.some(m=>m.id===S.mode))S.mode='ara';
  for(const m of MODES){ // ücretsiz sunucuyu yormamak için sırayla
-  try{const r=await fetchRoute(m,from,S.dest);if(id!==S.req)return;S.routes[m.id]=r;if(!S.routes[S.mode])S.mode=m.id}catch{err++}
+  try{const r=await fetchRoute(m,from,S.dest,null,m.id==='viraj'?S.via:null);if(m.id==='viraj'){r.via=S.stops.length?null:S.via;r.curvy=curviness(r).deg}if(id!==S.req)return;S.routes[m.id]=r;if(!S.routes[S.mode])S.mode=m.id}catch{err++}
   if(id!==S.req)return;cards(true);draw()}
  if(!Object.keys(S.routes).length){const r=await savedRoute(from,S.dest);if(id!==S.req)return;if(r){S.routes.kayit=r;S.mode='kayit';cards();draw();fit();msg('İnternet yok. Telefonda kayıtlı rotan açıldı.');return}}
  const ids=Object.keys(S.routes).sort((a,b)=>S.routes[a].time-S.routes[b].time);
  if(ids.length)S.mode=S.routes[S.userMode]?S.userMode:ids[0];
  cards();draw();fit();msg(err===MODES.length?'Rota bulunamadı. Noktayı bir yola yaklaştır veya biraz sonra dene.':S.noLive)}
-const ttOpt=()=>({key:CFG.key,style:CFG.style,noToll:$('toll').checked});
-function cards(loading){$('demo').hidden=false;const live=Object.keys(S.routes).some(k=>k[0]==='t');
- $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Araç arası hesabı için canlı trafiği aç';
- const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:S.routes.viraj?[...MODES,CURVY]:MODES;$('cards').classList.toggle('two',list.length===4);show('curvy',!loading&&!S.routes.viraj&&!S.routes.kayit&&!!Object.keys(S.routes).length);
+const ttOpt=()=>({stops:S.stops.slice(),key:CFG.key,style:CFG.style,noToll:$('toll').checked});
+function cards(loading){const live=Object.keys(S.routes).some(k=>k[0]==='t');
+ $('setT').textContent=live?'Canlı trafik açık':CFG.key?'Trafik ayarları':'Canlı trafiği aç';
+ const list=live?Object.entries(S.routes).map(([id,r])=>({id,name:r.name})):S.routes.kayit?[{id:'kayit',name:'Kayıtlı rota'}]:MODES;$('cards').classList.toggle('two',list.length===4);
  $('cards').replaceChildren(...list.map(m=>{const r=S.routes[m.id],b=document.createElement('button');
   const t=document.createElement('b'),s=document.createElement('small');t.className=r&&r.time>=3600?'long':'';t.textContent=r?fT(r.time):loading?'…':'Yok';s.textContent=r?fD(r.len)+(r.ferry?', vapurlu':'')+(r.toll?', ücretli':'')+(r.car?', arabayla '+fT(r.car):'')+(r.curvy?', '+(r.curvy>=250?'çok virajlı':r.curvy>=120?'virajlı':'az virajlı'):''):'';
-  b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw()};return b}));
- const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=$('demo').disabled=!ok;sheet()}
+  b.append(m.name,t,s);b.disabled=!r;b.setAttribute('aria-pressed',m.id===S.mode&&!!r);b.onclick=()=>{S.mode=S.userMode=m.id;cards(loading);draw();if(m.id==='viraj'&&!loading)curvyMore()};return b}));
+ const ok=!!S.routes[S.mode]&&!loading;$('go').disabled=!ok;$('addStop').disabled=!ok;if(ok)wayUI();else show('way',false);stopsUI()}
 function draw(){const ft=(r,on)=>({type:'Feature',properties:{on},geometry:{type:'LineString',coordinates:r.line}});
  const f=S.nav?[ft(S.nav.r,true)]:Object.entries(S.routes).map(([k,r])=>ft(r,k===S.mode)),a=S.nav?S.nav.r:S.routes[S.mode];
  for(const s of a?.jams||[])if(s.car-s.moto>1)f.push(ft({line:a.line.slice(s.i,s.j+1)},'jam'));
@@ -143,7 +147,7 @@ async function wake(){if(N){N.setActive(!!S.nav,T.on);return}try{S.wake=await na
 document.addEventListener('visibilitychange',()=>{if((S.nav||T.on)&&!document.hidden)wake()});
 const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:false,last:0,hd:null});
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
- if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Rotayı “Önizle” ile izleyebilirsin.');return}
+ if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Açık alana çıkıp biraz bekle.');return}
  S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
  if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');msg('');draw();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
@@ -152,7 +156,7 @@ function begin(sim){const r=S.routes[S.mode];if(!r)return;
    const a=r.line[i],b=r.line[i+1],t=(at-r.cum[i])/((r.cum[i+1]-r.cum[i])||1);
    onFix([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],v,bearing(a,b),5)},1000)}
  else onFix(S.pos,0,null,5)}
-$('demo').onclick=()=>begin(true);$('go').onclick=()=>begin(false);
+$('go').onclick=()=>begin(false);
 const muteUI=()=>ico($('mute'),S.mute?'mute':'vol',S.mute?'Ses kapalı':'Ses açık');muteUI();
 $('stop').onclick=()=>{const t=end();if(t)msg(t)};
 $('mute').onclick=()=>{S.mute=!S.mute;muteUI();if(S.mute)hush()};
@@ -171,7 +175,7 @@ function onFix(p,speed,heading,acc){
  n.hd=moving?heading:n.hd??bearing(r.line[n.i],r.line[n.i+1]);me.setRotation(n.hd);
  if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:50,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:900,easing:t=>t});
  speedLimit(n,speed*3.6);
- hzWarn(p,n,speed);
+ n.p=p;hzWarn(p,n,speed);stopCheck(p,n);fuelCheck(n);wayRide(n);
  const left=r.len-n.at;
  if(left<25&&q.d<=limit){const sim=!!S.sim,t=end();say('Hedefine ulaştın.');if(!sim)goHome();msg('Hedefine ulaştın. '+t,9000);return}
  const k=r.man.findIndex((m,i)=>i>0&&m.at>n.at+3),m=r.man[k]||r.man[r.man.length-1],d=Math.max(0,m.at-n.at);
@@ -182,10 +186,10 @@ function onFix(p,speed,heading,acc){
  else if(d<=far&&d>near&&!sd){n.said[k]='far';say(fD(d).replace(' km',' kilometre').replace(' m',' metre')+' sonra. '+(m.verbal_transition_alert_instruction||m.instruction))}
  const jam=(r.jams||[]).find(s=>s.from>n.at&&s.from-n.at<Math.max(300,speed*15)&&s.to-s.from>100&&!s.said);
  if(jam&&d>near+80){jam.said=true;const t=fD(jam.from-n.at)+' sonra trafik sıkışık, yavaşla.';msg(t);if(!speaking())say(t)}
- if(CFG.key&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
+ if(CFG.key&&!S.stops.length&&S.mode!=='viraj'&&!S.sim&&Date.now()-n.fresh>180000)refresh(p,moving?heading:null);
  const sec=remain(r,n.at),e=$('eta'),s=document.createElement('small');s.textContent=fT(sec)+', '+fD(left);
  e.replaceChildren(new Date(Date.now()+sec*1000).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),s)}
-async function reroute(p,heading){const n=S.nav;if(n.busy||Date.now()-n.last<10000)return;n.busy=true;n.last=Date.now();msg(navigator.onLine?'Rotadan çıktın, yenisi hesaplanıyor…':'İnternet yok, yeni rota alınamıyor. Mavi çizgiye dön.',0);
+async function reroute(p,heading,why){const n=S.nav;if(n.busy||Date.now()-n.last<10000)return;n.busy=true;n.last=Date.now();msg(why||(navigator.onLine?'Rotadan çıktın, yenisi hesaplanıyor…':'İnternet yok, yeni rota alınamıyor. Mavi çizgiye dön.'),0);
  try{let r;const cv=S.mode==='viraj';if(cv){let v=n.r.via;if(v&&project(v,n.r,0,Infinity).at<n.at+500)v=null;r=await fetchRoute(CURVY,p,S.dest,heading,v);r.via=v;r.name='Virajlı'}else if(CFG.key)try{[r]=await trafficRoutes(p,S.dest,{...ttOpt(),heading});r.name='Motora en iyi'}catch{}
   if(!r){S.mode=MODES.some(m=>m.id===S.mode)?S.mode:'ara';r=await fetchRoute(MODES.find(m=>m.id===S.mode),p,S.dest,heading)}else S.mode=cv?'viraj':'t0';
   if(S.nav!==n)return;
