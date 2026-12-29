@@ -2,8 +2,8 @@
 // Yalnızca uygulamanın kullandığı rota isteğini geçirir; konum kaydetmez.
 const ORIGINS = ['https://emrezurna7.github.io'];
 const PATH = /^\/r\/(-?\d{1,2}(\.\d{1,15})?,-?\d{1,3}(\.\d{1,15})?)(:-?\d{1,2}(\.\d{1,15})?,-?\d{1,3}(\.\d{1,15})?){1,6}\/json$/;
-const PARAMS = { traffic: /^(true|false)$/, avoid: /^tollRoads$/, maxAlternatives: /^[12]$/, vehicleHeading: /^\d{1,3}$/ };
-const FIXED = { travelMode: 'car', routeType: 'fastest', instructionsType: 'text', language: 'tr-TR', computeTravelTimeFor: 'all', sectionType: 'traffic' };
+const PARAMS = { traffic: /^(true|false)$/, maxAlternatives: /^[12]$/, vehicleHeading: /^\d{1,3}$/ };
+const FIXED = { travelMode: 'car', routeType: 'fastest', instructionsType: 'text', language: 'tr-TR', computeTravelTimeFor: 'all' };
 const PER_MINUTE = 20, PER_HOUR = 150; // bir bağlantı için; bir rota en çok 5 istek
 const hits = new Map(); // her Cloudflare merkezinde ayrı sayılır: kaba ama ücretsiz bir fren
 
@@ -28,6 +28,8 @@ export default {
     if (tooMany(req.headers.get('CF-Connecting-IP') || '?', Date.now())) return no(429, 'cok istek');
     const q = new URLSearchParams({ ...FIXED, key: env.TOMTOM_KEY });
     for (const k in PARAMS) { const v = url.searchParams.get(k); if (v !== null) { if (!PARAMS[k].test(v)) return no(400, 'gecersiz'); q.set(k, v); } }
+    for (const s of ['traffic', 'ferry', 'tollRoad']) q.append('sectionType', s);
+    for (const a of new Set(url.searchParams.getAll('avoid'))) { if (!['tollRoads', 'ferries'].includes(a)) return no(400, 'gecersiz'); q.append('avoid', a); }
     const init = { method: req.method };
     if (req.method === 'POST') {
       const text = await req.text(); let pts;

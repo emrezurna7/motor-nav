@@ -1,0 +1,15 @@
+// Gerçek TomTom trafiğiyle: TTKEY=... node test/traffic-live.js (anahtar depoya yazılmaz)
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert'),O=process.env.OUT,K=process.env.TTKEY;if(!K)throw new Error('TTKEY gerekli');
+(async()=>{const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[];
+const c=await b.newContext({viewport:{width:390,height:844},permissions:['geolocation'],geolocation:{longitude:29.0253,latitude:40.9903}}),p=await c.newPage();let req=0;const bad=[];p.on('pageerror',e=>errs.push(e.message));p.on('response',async r=>{if(r.url().includes('api.tomtom')){req++;if(!r.ok())bad.push(r.status()+' '+r.request().method()+' '+(await r.text().catch(()=>'')).slice(0,200).split(K).join('***'))}});
+await p.addInitScript(k=>{localStorage.ttkey=k;localStorage.theme='light'},K);await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction(()=>S.pos);
+const ready=()=>p.waitForFunction(()=>!$('go').disabled&&S.routes.t0&&S.routes.viraj&&!/hesaplanıyor/.test($('msg').textContent),null,{timeout:45000});
+const chk=()=>p.evaluate(()=>Object.entries(S.routes).filter(([k])=>k!=='x').map(([k,r])=>({k,km:+(r.len/1000).toFixed(1),moto:Math.round(r.time/60),araba:Math.round((r.car||r.time)/60),jam:(r.jams||[]).length,jamKm:+((r.jams||[]).reduce((t,j)=>t+j.to-j.from,0)/1000).toFixed(1),vapur:!!r.ferry,ucret:!!r.toll,trafiksiz:!!r.noLive,sira:r.man.every((m,i,a)=>!i||m.at>=a[i-1].at),stops:(r.stops||[]).length})));
+for(const[c2,n]of[[[28.985,41.037],'Taksim'],[[29.15,40.93],'Kartal']]){req=0;await p.evaluate(([c,n])=>setDest(c,n),[c2,n]);await ready();const R=await chk();console.log(n,'istek',req);console.table(R);for(const r of R){assert(r.moto<=r.araba&&r.moto>=r.araba*.2);assert(r.sira);assert(!r.vapur)}if(n==='Taksim'){assert.equal(await p.textContent('#setT'),'Canlı trafik açık');await p.waitForTimeout(3000);if(O)await p.screenshot({path:O+'/t1.png'})}else break}
+// mola
+await p.evaluate(()=>addStop([29.0846,40.9736],'Mola yeri'));await p.waitForTimeout(500);await ready();const m=(await chk())[0];console.log('molalı',m);assert.equal(m.stops,1);
+// sürüş, 3 dakikalık tazeleme, rotadan sapma
+await p.evaluate(()=>{S.stops=[];return plan()});await ready();await p.evaluate(()=>{window.SAID=[];say=t=>SAID.push(t);begin(true)});await p.waitForTimeout(5000);if(O)await p.screenshot({path:O+'/t2.png'});
+req=0;const f=await p.evaluate(async()=>{const n=S.nav,b=n.fresh;await refresh(n.p,n.hd);return[n===S.nav,Math.round(n.r.time/60),Math.round(S.nav.r.time/60),$('msg').textContent]});console.log('tazeleme',f,'istek',req);
+await p.evaluate(async()=>{S.nav.last=0;await reroute([29.03,40.993],90)});console.log('sapma',await p.evaluate(()=>[S.mode,Math.round(S.nav.r.len),SAID.slice(0,4)]));
+console.log('hatalı yanıt',bad);assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(String(e.stack||e).split(K).join('***'));process.exit(1)});

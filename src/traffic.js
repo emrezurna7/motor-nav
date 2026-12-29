@@ -10,7 +10,8 @@ const TT='https://api.tomtom.com/routing/1/calculateRoute/',ORTAK=''; // ORTAK: 
 const TTYPE={TURN_RIGHT:10,SHARP_RIGHT:11,BEAR_RIGHT:9,KEEP_RIGHT:23,TURN_LEFT:15,SHARP_LEFT:14,BEAR_LEFT:16,KEEP_LEFT:24,MAKE_UTURN:13,TRY_MAKE_UTURN:13,TAKE_EXIT:20,MOTORWAY_EXIT_RIGHT:20,MOTORWAY_EXIT_LEFT:21,ARRIVE:4,ARRIVE_LEFT:6,ARRIVE_RIGHT:5};
 async function ttFetch(from,to,o){
  const q=new URLSearchParams({...(o.key==='ortak'?{}:{key:o.key}),traffic:o.traffic,travelMode:'car',routeType:'fastest',instructionsType:'text',language:'tr-TR',computeTravelTimeFor:'all'});
- q.append('sectionType','traffic');
+ for(const s of['traffic','ferry','tollRoad'])q.append('sectionType',s);
+ q.append('avoid','ferries');
  if(o.noToll)q.append('avoid','tollRoads');
  if(o.alts)q.set('maxAlternatives',o.alts);
  if(o.heading!=null)q.set('vehicleHeading',Math.round(o.heading)%360);
@@ -27,13 +28,17 @@ function ttRoute(x,style){
   const c=v>0?L/(v/3.6):L/(50/3.6)+(s.delayInSeconds||0);
   return{from:a,to:b,i:s.startPointIndex,j:s.endPointIndex,car:c,moto:motoTime(L,c,s.simpleCategory,style)}});
  const gain=Math.min(jams.reduce((t,s)=>t+s.car-s.moto,0),car*.8);
- return{line,cum,len,car,time:car-gain,jams,man:(x.guidance?.instructions||[]).map(m=>({type:/^ROUNDABOUT/.test(m.maneuver)?26:TTYPE[m.maneuver]||8,instruction:m.message,begin_shape_index:m.pointIndex,at:cum[Math.min(m.pointIndex,cum.length-1)]}))}}
+ const has=t=>(x.sections||[]).some(s=>s.sectionType===t);
+ return{line,cum,len,ferry:has('FERRY')||has('FERRY_ROUTE'),toll:has('TOLL_ROAD')||has('TOLL'),car,time:car-gain,jams,man:(x.guidance?.instructions||[]).map(m=>({type:/^ROUNDABOUT/.test(m.maneuver)?26:TTYPE[m.maneuver]||8,instruction:m.message,begin_shape_index:m.pointIndex,at:cum[Math.min(m.pointIndex,cum.length-1)]}))}}
 function remain(r,at){ // kalan motor süresi: sıkışık ve açık kesimler ayrı
  const J=r.jams||[],jl=J.reduce((t,s)=>t+s.to-s.from,0),jt=J.reduce((t,s)=>t+s.moto,0);
  if(!jl||jl>=r.len||jt>=r.time)return r.time*(1-at/r.len);
  let l=0,t=0;for(const s of J){const k=Math.max(0,s.to-Math.max(at,s.from));l+=k;t+=s.moto*k/(s.to-s.from)}
  return t+(r.time-jt)*Math.max(0,r.len-at-l)/(r.len-jl)}
 const thin=l=>{const n=Math.ceil(l.length/400);return l.filter((_,i)=>i%n===0||i===l.length-1)};
+// Virajlı yolun şeklini koruyup süresini canlı trafikle ölç; olmazsa trafiksiz olduğunu yaz
+async function curvyLive(v,from,to){const keep={name:'Virajlı',via:v.via,curvy:v.curvy,tried:v.tried};
+ try{if(S.stops.length)throw 0;const [r]=await ttFetch(from,to,{...ttOpt(),traffic:true,points:thin(v.line)});if(Math.abs(r.len-v.len)>v.len*.1)throw 0;return Object.assign(r,keep)}catch{return Object.assign(v,keep,{noLive:true})}}
 // Araba navigasyonu sıkışık kısa yolu eler. Bu yüzden trafiği yok sayan rotayı ve
 // ara sokak rotasını da aday yapıp hepsini aynı canlı trafikle yeniden ölçüyoruz.
 async function trafficRoutes(from,to,o){
@@ -46,7 +51,9 @@ async function trafficRoutes(from,to,o){
  const cur=o.current?measured(o.current.line,o.current.len).then(r=>(r.current=true,r)):Promise.reject();
  const res=await Promise.allSettled([main,free,side,cur]);
  if(res[0].status==='rejected')throw res[0].reason;
- const all=res.flatMap(x=>x.status==='fulfilled'?x.value:[]).sort((a,b)=>a.time-b.time),out=[];
+ let all=res.flatMap(x=>x.status==='fulfilled'?x.value:[]).sort((a,b)=>a.time-b.time);const out=[];
+ if(all.some(r=>!r.ferry))all=all.filter(r=>!r.ferry||r.current); // iskelede bekleme süreye katılmıyor
+ {const best=Math.min(...all.map(r=>r.time));all=all.filter(r=>r.current||r.time<=best*1.6)} // çok dolanan seçenekler
  for(const r of all){const same=out.find(z=>Math.abs(z.len-r.len)<Math.max(40,r.len*.01)&&project(r.line[r.line.length>>1],z,0,Infinity).d<40);
   if(same){same.current=same.current||r.current}else out.push(r)}
  return out}

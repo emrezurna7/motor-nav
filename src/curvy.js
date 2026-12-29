@@ -20,5 +20,6 @@ async function findCurvy(from,to,base,on){
  const fast=Math.min(...L.map(r=>r.time));return L.filter(r=>r===base||r.time<=fast*1.8&&r.back<.06).sort((a,b)=>score(b)-score(a))[0]}
 // "Virajlı" seçilince daha virajlı yolu ara; molalı ve kısa rotada ilk yol kalır
 async function curvyMore(){const r=S.routes.viraj,from=origin(),id=S.req;if(!r||r.tried||!from||S.stops.length||S.via||dist(from,S.dest)<8000)return;r.tried=true;
- const b=await findCurvy(from,S.dest,r,(i,n)=>{if(id!==S.req)return false;msg('Daha virajlı yol aranıyor, '+i+' / '+n,0)});
- if(id!==S.req)return;b.tried=true;b.name='Virajlı';S.routes.viraj=b;cards();draw();fit();msg(b===r?'':'Daha virajlı bir yol bulundu.')}
+ let b=await findCurvy(from,S.dest,r,(i,n)=>{if(id!==S.req)return false;msg('Daha virajlı yol aranıyor, '+i+' / '+n,0)});const same=b===r;
+ if(id===S.req&&CFG.key&&S.routes.t0&&!same){b.tried=true;b=await curvyLive(b,from,S.dest)}
+ if(id!==S.req)return;b.tried=true;b.name='Virajlı';S.routes.viraj=b;cards();draw();fit();msg(same?'':'Daha virajlı bir yol bulundu.')}

@@ -35,6 +35,6 @@ const O=process.env.OUT||'/tmp',L=[[29,41],[29,41.004],[29.005,41.004],[29.005,4
   if(q.method()==='POST')posts++;const jam=q.method()==='POST'||u.searchParams.get('traffic')==='false';
   r.fulfill({headers:cors,json:{routes:[jam?tt(A,600,[{sectionType:'TRAFFIC',simpleCategory:'JAM',startPointIndex:0,endPointIndex:2,effectiveSpeedInKmh:6,delayInSeconds:400}]):tt(B,480,[])]}})});
  await p.click('#setT');await p.fill('#key','test');await p.click('#save');await p.waitForSelector('#go:enabled');await p.waitForSelector('#cards :text("Motora en iyi")');
- const card=await p.textContent('#cards button');console.log(card);assert.match(card,/arabayla 10 dk/);assert.equal(posts,2);assert.equal(await p.locator('#cards button:has-text("Virajlı")').count(),1);
+ const card=await p.textContent('#cards button');console.log(card);assert.match(card,/arabayla 10 dk/);assert.equal(posts,3);assert.equal(await p.locator('#cards button:has-text("Virajlı")').count(),1);
  await p.waitForTimeout(1200);await p.screenshot({path:O+'/traffic.png'});await p.click('#go');await p.waitForTimeout(800);console.log(await p.textContent('#eta'));
  assert.deepEqual(errs,[]);console.log('OK');await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

@@ -37,3 +37,6 @@ Sade sürüş ekranı ve ayarlar, mola noktası, rotayı gruba gönderme, yakıt
 
 ## 1.3
 3 boyutlu harita: binalar yükseklikleriyle görünür, 2D/3D düğmesiyle değişir.
+
+## 1.4
+Canlı trafik gerçek TomTom anahtarıyla denendi: vapurlu ve çok dolanan rotalar elenir, Virajlı süresi de canlı trafikle ölçülür. Deneme: `TTKEY=... node test/traffic-live.js`
