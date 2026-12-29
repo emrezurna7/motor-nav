@@ -97,7 +97,7 @@ final class DashPaint {
         if (!s.has) { text(c, "Konum bekleniyor", l, t0, r - l, b - t0, u * .08f, ink, 2, false); c.restore(); return; }
         float want = s.kmh > 80 ? .55f : s.kmh > 45 ? .8f : 1.15f; zoom += (want - zoom) * .05f;
         float px = zoom * u / 512f * (float) (40075016.7 / WORLD * Math.cos(Math.toRadians(s.lat))); // birim başına piksel
-        float ax = (l + r) / 2, ay = t0 + (b - t0) * .72f, d = u / 512f;
+        float ax = (l + r) / 2, ay = t0 + (b - (s.warn.isEmpty() ? 0 : u * .145f) - t0) * .72f, d = u / 512f;
         c.save(); c.translate(ax, ay); c.rotate(-ch); c.scale(px, px);
         int ox = (int) (cx / 4096), oy = (int) (cy / 4096); double ex = cx - ox * 4096.0, ey = cy - oy * 4096.0;
         p.setStyle(Paint.Style.FILL);

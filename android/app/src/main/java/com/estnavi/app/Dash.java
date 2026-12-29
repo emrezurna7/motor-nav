@@ -73,10 +73,10 @@ final class Dash implements DashLink.Host {
         for (int tries = 0; on; ) {
             if (l.conns() == 0 && System.currentTimeMillis() - l.lastClosed > 1000) {
                 if (++tries > 6) throw new DashWifi.Fail(seen ? "Motorla bağlantı koptu." : "Motorun ağına girildi ama ekran yanıt vermedi. Motorda MotoPlay ekranını kapatıp aç, QR’ı yeniden okut.");
-                if (l.frames > 0) say("ara", "Bağlantı koptu, yeniden deneniyor…");
+                shown = false; if (l.frames > 0) say("ara", "Bağlantı koptu, yeniden deneniyor…");
                 boolean ok = poke(l, bike, tries);
                 for (int i = 0; i < (ok ? 16 : 4) && on && l.conns() == 0; i++) DashWifi.nap(500);
-                if (ok && l.conns() > 0) say("ara", "Motor yanıt verdi, görüntü hazırlanıyor…");
+                if (ok && l.conns() > 0 && !shown) say("ara", "Motor yanıt verdi, görüntü hazırlanıyor…");
                 continue;
             }
             if (l.frames > 0 && System.currentTimeMillis() - l.lastFrame < 5000) tries = 0;
