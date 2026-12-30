@@ -39,7 +39,7 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 #fabs button{pointer-events:auto;height:56px;background:var(--bg);box-shadow:var(--shade);border-radius:18px}#hzBtn{display:flex;align-items:center;gap:8px}#katBtn{margin-left:auto;width:56px;color:var(--acc)}#locate{width:56px;color:var(--acc)}#talkBtn.live{background:var(--ok);color:var(--bg)}
 .maplibregl-ctrl-bottom-right{bottom:calc(var(--sheet,0px) + 74px)}[data-theme=dark] .maplibregl-ctrl-attrib{background:rgba(22,27,32,.85);color:#fff}[data-theme=dark] .maplibregl-ctrl-attrib a{color:#fff}
 #home{padding-top:0;max-height:62vh;overflow:auto}
-#grip{width:100%;min-height:28px;background:none;padding:0;border-radius:0}#grip::after{content:"";width:44px;height:5px;border-radius:9px;background:var(--line)}
+#grip{width:100%;min-height:36px;touch-action:none;cursor:grab;background:none;padding:0;border-radius:0}#grip::after{content:"";width:44px;height:5px;border-radius:9px;background:var(--line)}
 #quick{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:10px}#quick button{height:60px;padding:2px 8px 0}#quick .i{color:var(--acc)}
 #wx{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:0 16px;margin-top:18px}#wx b{font-size:44px;line-height:1;font-weight:800;letter-spacing:-.02em}#wx strong{display:block;font-size:18px}#wx .bad{color:var(--red)}[data-theme=dark] #wx .bad{color:#ff9c93}#wx span{color:var(--dim)}
 #tip{margin-top:18px;padding:12px 16px 16px;border-radius:18px;background:var(--sign);color:#fff}
@@ -94,9 +94,9 @@ label{display:block;margin:0 0 12px;font-weight:600}label>input:not([type=checkb
 
 /* sekmeler */
 :root{--tabs:calc(66px + env(safe-area-inset-bottom))}
-#tabs{position:absolute;z-index:8;left:0;right:0;bottom:0;height:var(--tabs);padding:0 4px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(5,1fr);background:var(--bg);border-top:1px solid var(--line)}
+#tabs{position:absolute;z-index:8;left:0;right:0;bottom:0;height:var(--tabs);padding:0 4px env(safe-area-inset-bottom);display:grid;grid-template-columns:repeat(6,1fr);background:var(--bg);border-top:1px solid var(--line)}
 body:not([data-view=home]) #tabs{display:none}
-#tabs button{position:relative;flex-direction:column;gap:3px;min-height:0;height:65px;padding:0;border-radius:0;background:none;color:var(--dim);font-size:14px;font-weight:600}
+#tabs button{position:relative;flex-direction:column;gap:3px;min-height:0;height:65px;padding:0;border-radius:0;background:none;color:var(--dim);font-size:13px;font-weight:600}
 #tabs .i{width:52px;height:30px;padding:3px;border-radius:15px}#tabs [aria-current]{color:var(--acc);font-weight:800}#tabs [aria-current] .i{background:var(--acc);color:var(--on)}
 #tabs .dot::after{content:"";position:absolute;top:6px;left:calc(50% + 12px);width:11px;height:11px;border-radius:50%;background:var(--red);border:2px solid var(--bg);box-sizing:content-box}
 [data-view=home] #home{padding-bottom:calc(var(--tabs) + 12px)}
@@ -131,6 +131,7 @@ body:not([data-view=home]) #tabs{display:none}
 #odaR .row .main,#offer .row .main{margin:0}#offer .row+.row{margin-top:10px}@media(max-width:420px){#fabs{gap:8px}#talkBtn.live{padding-inline:12px}}
 #surumNote{width:100%;margin-top:12px;justify-content:flex-start;background:var(--acc);color:var(--on)}#surumL{margin:12px 0;padding-left:20px;font-size:17px;line-height:1.45}#surumL li{margin:6px 0}
 #msg button{display:block;margin:10px 0 2px;min-height:52px;padding:8px 20px}
+#quick,#quick button{touch-action:none}#home.cek{user-select:none;-webkit-user-select:none}@media(prefers-reduced-motion:reduce){#more{transition:none!important}}
 </style></head>
 <body data-view="home">
 <svg hidden><defs>
@@ -186,7 +187,7 @@ body:not([data-view=home]) #tabs{display:none}
 <div id="msg" role="status" hidden></div>
 <div id="fabs"><div id="legend" hidden></div><div id="lean" hidden><svg id="leanI" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13M8 7h8M12 16a2.5 2.5 0 1 0 .01 0"/></svg><b id="leanN"></b><span id="leanD"></span></div><button id="talkBtn"></button><button id="hzBtn"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="hmNav" hidden><svg class="i"><use href="#i-group"/></svg>Mesaj</button><button id="katBtn" class="ic" aria-label="Harita görünümü"><svg class="i"><use href="#i-layers"/></svg></button><button id="locate" class="ic" aria-label="Konumuma git"><svg class="i"><use href="#i-loc"/></svg></button></div>
 <section id="home" class="sheet">
- <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true"></button>
+ <button id="grip" aria-label="Paneli küçült veya büyüt" aria-expanded="true" aria-controls="more"></button>
  <div id="quick"></div>
  <div id="more">
   <button id="surumNote" hidden></button>
@@ -221,7 +222,7 @@ body:not([data-view=home]) #tabs{display:none}
  <div class="dash"><div id="speed"><b>0</b><span>km/sa</span></div><div id="limit" aria-label="Hız sınırı" hidden></div><div id="eta"></div><button id="stop" class="ic" aria-label="Sürüşü bitir"><svg class="i"><use href="#i-x"/></svg></button></div>
  <div class="big"><button id="sosBtn" class="danger">SOS</button><button id="hzNav"><svg class="i"><use href="#i-warn"/></svg>Bildir</button><button id="micNav" hidden></button><button id="navMore"><svg class="i"><use href="#i-more"/></svg>Menü</button></div>
 </section>
-<nav id="tabs" aria-label="Bölümler"><button id="tabMap"><svg class="i"><use href="#i-map"/></svg><span>Harita</span></button><button id="rotaBtn"><svg class="i"><use href="#i-route"/></svg><span>Rotalar</span></button><button id="ridesBtn"><svg class="i"><use href="#i-chart"/></svg><span>Sürüşler</span></button><button id="bikeBtn"><svg class="i"><use href="#i-moto"/></svg><span>Motorum</span></button><button id="menuBtn"><svg class="i"><use href="#i-more"/></svg><span>Menü</span></button></nav>
+<nav id="tabs" aria-label="Bölümler"><button id="tabMap"><svg class="i"><use href="#i-map"/></svg><span>Harita</span></button><button id="rotaBtn"><svg class="i"><use href="#i-route"/></svg><span>Rotalar</span></button><button id="ridesBtn"><svg class="i"><use href="#i-chart"/></svg><span>Sürüşler</span></button><button id="qrBtn"><svg class="i"><use href="#i-qr"/></svg><span>QR</span></button><button id="bikeBtn"><svg class="i"><use href="#i-moto"/></svg><span>Motorum</span></button><button id="menuBtn"><svg class="i"><use href="#i-more"/></svg><span>Menü</span></button></nav>
 <section id="menu" class="panel page" aria-label="Menü" hidden><header class="head"><h2>Menü</h2></header><form id="menuForm"><svg class="i"><use href="#i-search"/></svg><input id="mq" type="search" placeholder="Ne arıyorsun? Örneğin yakıt" aria-label="Menüde ara" autocomplete="off" enterkeyhint="search"></form><div id="menuBody"></div></section>
 <section id="katman" class="panel" aria-label="Harita görünümü" hidden><header class="head"><h2>Harita görünümü</h2><button id="katmanX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div class="tiles"><button id="d3Btn"><svg class="i"><use href="#i-cube"/></svg><span>3 boyutlu</span></button><button id="vkBtn"><svg class="i"><use href="#i-curve"/></svg><span>Virajlı yollar</span></button><button id="ykBtn"><svg class="i"><use href="#i-bump"/></svg><span>Yol kalitesi</span></button><button id="gunBtn"><svg class="i"><use href="#i-sun"/></svg><span>Güneş modu</span></button><button id="havaBtn"><svg class="i"><use href="#i-loc"/></svg><span>Hava</span></button><button id="pilBtn"><svg class="i"><use href="#i-dash"/></svg><span>Pil tasarrufu</span></button></div></section>
 <section id="talk" class="panel" aria-label="Grup sohbeti" hidden>
@@ -1156,7 +1157,21 @@ $('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('
  for(const k in CAPS)store.set('cap_'+k,$('cap_'+k).value);show('set',false);theme();rideBtn();if(S.dest&&!S.nav)plan();else msg('Kaydedildi.',2500)};
 $('clrPlaces').onclick=()=>{store.set('places','');msg('Ev ve iş adresi silindi.')};
 $('clrHist').onclick=()=>{if(!confirm('Son aramalar ve tüm sürüş kayıtları silinsin mi?'))return;{const b=bike(),k=kmNow(),f=appM()-(+store.get('tankAt')||0);save('bike',{...b,km:b.km==null?undefined:k,at:b.km==null?-k*1000:0});store.set('tankAt',-f)}for(const k of['recent','rides','odo','gun','stat','gez','gezP','gezC','rozet','board'])store.set(k,'');statInit();recents();rideBtn();msg('Geçmiş silindi.')};
-$('grip').onclick=()=>{const o=$('more').hidden;show('more',o);$('grip').setAttribute('aria-expanded',o);sheet()};
+// Panel parmağı izler: çizgiden ya da ev/iş sırasından yukarı çek açılır, aşağı çek kapanır. Dokunmak açmaz (klavye ve ekran okuyucu hariç).
+function gripSet(o){show('more',o);$('grip').setAttribute('aria-expanded',o);sheet()}
+{const H=$('home'),M=$('more'),G=$('grip');let d=null,yut=0,bitT;
+ const son=o=>{clearTimeout(bitT);M.style.cssText='';H.classList.remove('cek');gripSet(o)};
+ const basla=e=>{if(!e.isPrimary||e.button||!e.target.closest('#grip,#quick'))return;d={id:e.pointerId,y0:e.clientY,ys:[[e.timeStamp,e.clientY]],on:false}};
+ const oynat=e=>{if(!d||e.pointerId!==d.id)return;const dy=d.y0-e.clientY;
+  if(!d.on){if(Math.abs(dy)<6)return;clearTimeout(bitT);const h0=M.hidden?0:M.getBoundingClientRect().height;M.hidden=false;M.style.cssText='';d.tam=M.scrollHeight;d.h0=h0;d.y0=e.clientY;d.on=true;H.classList.add('cek');try{H.setPointerCapture(d.id)}catch{}M.style.cssText='overflow:hidden;height:'+h0+'px';return}
+  d.ys.push([e.timeStamp,e.clientY]);if(d.ys.length>6)d.ys.shift();d.h=Math.max(0,Math.min(d.tam,d.h0+dy));M.style.height=d.h+'px';M.style.opacity=Math.min(1,.25+d.h/d.tam)};
+ const birak=e=>{if(!d||e.pointerId!==d.id)return;const x=d;d=null;if(!x.on)return;yut=Date.now();
+  const L=x.ys.filter(p=>e.timeStamp-p[0]<120),a=L[0]||x.ys[x.ys.length-1],v=(a[1]-e.clientY)/Math.max(16,e.timeStamp-a[0]),h=x.h??x.h0, // v: px/ms, yukarı artı
+  esik=Math.min(56,x.tam*.3),o=v>.3?true:v<-.3?false:x.h0>0?x.h0-h<esik:h>esik; // yavaş çekişte bir parmak boyu yeter
+  M.style.transition='height .2s ease-out,opacity .2s';M.style.height=(o?x.tam:0)+'px';M.style.opacity=o?1:.25;bitT=setTimeout(()=>son(o),210)};
+ H.addEventListener('pointerdown',basla);H.addEventListener('pointermove',oynat);H.addEventListener('pointerup',birak);H.addEventListener('pointercancel',birak);
+ H.addEventListener('click',e=>{if(Date.now()-yut<350){e.preventDefault();e.stopPropagation()}},true); // çekerken ev/iş açılmasın
+ G.onclick=e=>{if(e.detail===0)gripSet(M.hidden)}}
 $('planX').onclick=()=>goHome();
 // ---- yazarken öneri
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
@@ -2054,7 +2069,8 @@ if(N?.update){suNot();setTimeout(suBak,4000);setInterval(()=>{if(!document.hidde
 const PAGES=['hazir','yakin','surum','gez','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
-const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
+$('qrBtn').onclick=()=>{ekOpen();if(ekOk()&&!EK.on)ekScan()}; // bağlıyken yalnızca durumu gösterir
+const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','qrBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
 const tabUI=()=>{const n=tabNow();for(const b of $('tabs').children)b.id===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 {const o=new MutationObserver(tabUI);for(const k of['menu','rotalar','rides','rapor','bike','set','ekran','ucret'])o.observe($(k),{attributes:true,attributeFilter:['hidden']})}tabUI();
 $('katBtn').onclick=()=>show('katman',true);$('katmanX').onclick=()=>show('katman',false);

@@ -63,6 +63,8 @@ Grup: sürerken durup 2 dakika kıpırdamayan arkadaş, yeniden yola çıkışı
 
 Gruba katılınca yöneticinin rotası kendiliğinden başlar; gruptayken yeni rota gelirse 10 saniye geri sayar (`odaBasla`, `odaTeklif`, test: `node test/odabas.js`). Başka yere giden, 12 saatten eski rota ve yönetici hariç. Mikrofon izni olmayan gruba sessiz girer.
 
+Alt çubukta QR düğmesi (motor ekranı). Ana panel çizgisi dokununca değil, parmakla çekince açılır kapanır (`gripSet`).
+
 ## 1.9.1: Gerçek motorun QR'ı
 
 450CL-C'nin gerçek ekranı: ters renkli, 49×49, en düşük hata düzeltme (L), model kodu 66660734, `action=73`. Karanlıkta parlayıp bulanıklaşınca hazır okuyucular QR'ı bulup içini yanlış okuyor. `src/qrzor.js` parlak kareyi bulur, ızgarayı sabit desenlere oturtur, bulanıklığı o desenlerden öğrenip geri alır. Kamera: arka kamera zorlanır, 2x yakınlaşır, parlaklığı kısar. Testteki `motor-*.jpg` görüntüleri yapaydır, bilgileri uydurmadır.

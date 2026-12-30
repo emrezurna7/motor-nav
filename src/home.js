@@ -65,7 +65,21 @@ $('save').onclick=()=>{const ph=$('sosPhone').value.replace(/[^\d+]/g,'');if($('
  for(const k in CAPS)store.set('cap_'+k,$('cap_'+k).value);show('set',false);theme();rideBtn();if(S.dest&&!S.nav)plan();else msg('Kaydedildi.',2500)};
 $('clrPlaces').onclick=()=>{store.set('places','');msg('Ev ve iş adresi silindi.')};
 $('clrHist').onclick=()=>{if(!confirm('Son aramalar ve tüm sürüş kayıtları silinsin mi?'))return;{const b=bike(),k=kmNow(),f=appM()-(+store.get('tankAt')||0);save('bike',{...b,km:b.km==null?undefined:k,at:b.km==null?-k*1000:0});store.set('tankAt',-f)}for(const k of['recent','rides','odo','gun','stat','gez','gezP','gezC','rozet','board'])store.set(k,'');statInit();recents();rideBtn();msg('Geçmiş silindi.')};
-$('grip').onclick=()=>{const o=$('more').hidden;show('more',o);$('grip').setAttribute('aria-expanded',o);sheet()};
+// Panel parmağı izler: çizgiden ya da ev/iş sırasından yukarı çek açılır, aşağı çek kapanır. Dokunmak açmaz (klavye ve ekran okuyucu hariç).
+function gripSet(o){show('more',o);$('grip').setAttribute('aria-expanded',o);sheet()}
+{const H=$('home'),M=$('more'),G=$('grip');let d=null,yut=0,bitT;
+ const son=o=>{clearTimeout(bitT);M.style.cssText='';H.classList.remove('cek');gripSet(o)};
+ const basla=e=>{if(!e.isPrimary||e.button||!e.target.closest('#grip,#quick'))return;d={id:e.pointerId,y0:e.clientY,ys:[[e.timeStamp,e.clientY]],on:false}};
+ const oynat=e=>{if(!d||e.pointerId!==d.id)return;const dy=d.y0-e.clientY;
+  if(!d.on){if(Math.abs(dy)<6)return;clearTimeout(bitT);const h0=M.hidden?0:M.getBoundingClientRect().height;M.hidden=false;M.style.cssText='';d.tam=M.scrollHeight;d.h0=h0;d.y0=e.clientY;d.on=true;H.classList.add('cek');try{H.setPointerCapture(d.id)}catch{}M.style.cssText='overflow:hidden;height:'+h0+'px';return}
+  d.ys.push([e.timeStamp,e.clientY]);if(d.ys.length>6)d.ys.shift();d.h=Math.max(0,Math.min(d.tam,d.h0+dy));M.style.height=d.h+'px';M.style.opacity=Math.min(1,.25+d.h/d.tam)};
+ const birak=e=>{if(!d||e.pointerId!==d.id)return;const x=d;d=null;if(!x.on)return;yut=Date.now();
+  const L=x.ys.filter(p=>e.timeStamp-p[0]<120),a=L[0]||x.ys[x.ys.length-1],v=(a[1]-e.clientY)/Math.max(16,e.timeStamp-a[0]),h=x.h??x.h0, // v: px/ms, yukarı artı
+  esik=Math.min(56,x.tam*.3),o=v>.3?true:v<-.3?false:x.h0>0?x.h0-h<esik:h>esik; // yavaş çekişte bir parmak boyu yeter
+  M.style.transition='height .2s ease-out,opacity .2s';M.style.height=(o?x.tam:0)+'px';M.style.opacity=o?1:.25;bitT=setTimeout(()=>son(o),210)};
+ H.addEventListener('pointerdown',basla);H.addEventListener('pointermove',oynat);H.addEventListener('pointerup',birak);H.addEventListener('pointercancel',birak);
+ H.addEventListener('click',e=>{if(Date.now()-yut<350){e.preventDefault();e.stopPropagation()}},true); // çekerken ev/iş açılmasın
+ G.onclick=e=>{if(e.detail===0)gripSet(M.hidden)}}
 $('planX').onclick=()=>goHome();
 // ---- yazarken öneri
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));

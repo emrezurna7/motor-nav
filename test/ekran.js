@@ -19,7 +19,7 @@ const line=P=>{let x=0,y=0;const o=[];P.forEach(([a,b],i)=>{if(i===0)o.push(9);i
 const feat=(t,tag,P,close)=>f(2,[...f(2,tag),...vi(3*8),t,...f(4,[...line(P),...(close?[15]:[])])]);
 const TILE=Buffer.from([...f(3,[...f(1,st('transportation')),...feat(2,[0,0],[[10,20],[300,20],[300,-50]]),...feat(2,[0,1],[[0,0],[5,5]]),...f(3,st('class')),...f(4,f(1,st('primary'))),...f(4,f(1,st('path'))),...vi(5*8),...vi(4096)]),...f(3,[...f(1,st('water')),...feat(3,[],[[0,0],[100,0],[100,100]],true),...vi(5*8),...vi(4096)])]);
 let p=await mk(true);const calls=k=>p.evaluate(k=>L.filter(x=>x[0]===k),k),txt=()=>p.textContent('#ekState');
-await p.evaluate(()=>__est.fix(41,29,0,null,5));await p.click('#menuBtn');await p.click('#menuBody .mn:has-text("Motor ekranı")');assert(await p.isVisible('#ekScan'));assert(await p.isHidden('#ekAgain'));assert(await p.isHidden('#ekWeb'));if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/ekran1.png'});
+await p.evaluate(()=>__est.fix(41,29,0,null,5));await p.click('#qrBtn');await p.waitForSelector('#tara:not([hidden])');await p.click('#taraX');await p.evaluate(()=>{$('ekState').textContent='';ekUI();closePages()});await p.click('#menuBtn');await p.click('#menuBody .mn:has-text("Motor ekranı")');assert(await p.isVisible('#ekScan'));assert(await p.isHidden('#ekAgain'));assert(await p.isHidden('#ekWeb'));if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/ekran1.png'});
 // bağlantı QR'ı olmayan fotoğraf
 await p.setInputFiles('#ekFile',path.join(dir,'baska.png'));await p.waitForFunction(()=>/uygulama indirme QR/.test(document.getElementById('ekState').textContent));assert.equal((await calls('dash')).length,0);
 // canlı kamera

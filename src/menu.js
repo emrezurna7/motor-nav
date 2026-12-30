@@ -3,7 +3,8 @@
 const PAGES=['hazir','yakin','surum','gez','ucret','ekran','rapor','detay','set','rotalar','bike','rides','menu','katman','talk','results'],closePages=()=>{for(const k of PAGES)show(k,false);$('q').blur()};
 $('tabs').addEventListener('click',e=>{if(e.target.closest('button'))closePages()},true); // önce açık sayfa kapanır, sonra düğmenin kendi işi çalışır
 $('tabMap').onclick=()=>rideBtn();
-const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','menuBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
+$('qrBtn').onclick=()=>{ekOpen();if(ekOk()&&!EK.on)ekScan()}; // bağlıyken yalnızca durumu gösterir
+const tabNow=()=>[['menu','menuBtn'],['rotalar','rotaBtn'],['rides','ridesBtn'],['rapor','ridesBtn'],['bike','bikeBtn'],['set','menuBtn'],['ekran','qrBtn'],['ucret','menuBtn']].find(x=>!$(x[0]).hidden)?.[1]||'tabMap';
 const tabUI=()=>{const n=tabNow();for(const b of $('tabs').children)b.id===n?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')};
 {const o=new MutationObserver(tabUI);for(const k of['menu','rotalar','rides','rapor','bike','set','ekran','ucret'])o.observe($(k),{attributes:true,attributeFilter:['hidden']})}tabUI();
 $('katBtn').onclick=()=>show('katman',true);$('katmanX').onclick=()=>show('katman',false);
