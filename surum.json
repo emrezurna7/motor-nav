@@ -1,15 +1,11 @@
 {
- "kod": 16,
- "ad": "1.9",
- "sha": "16801308f93420f416c017e923e22cf9416fa5569f87970f0956cb29f43ddee8",
+ "kod": 17,
+ "ad": "1.9.1",
+ "sha": "1628553e7205d5da1d238534dc90fcc90d94324ad193d08a805b16d86f5ffebb",
  "mb": 1.2,
  "yeni": [
-  "Motorun QR'ını çok daha iyi okuyan yeni kamera okuyucu",
-  "Yakında benzinlik, servis, lastikçi ve park bulma",
-  "Hazır güzel rotalar ve rotayı bağlantıyla paylaşma",
-  "Sürüş izini kaydetme ve GPX olarak alma",
-  "Kapalı yolları ve şehir içini dolanan rota",
-  "Yan rüzgâr uyarısı, haritada hava durumu ve pil tasarrufu",
-  "Grupta tek dokunuşla hazır mesaj"
+  "Parlak ve bulanık görünen motor ekranı QR'ını okuyan yeni okuyucu",
+  "QR okuturken arka kamera seçilir, kamera değiştirme düğmesi eklendi",
+  "QR kamerasında kendiliğinden yakınlaştırma ve parlaklık ayarı"
  ]
 }
