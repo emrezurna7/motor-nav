@@ -19,6 +19,18 @@ await d.evaluate(()=>{for(const x of[5,{f:'pos',p:['x',1]},{f:'pos',p:[999,1]},{
 await a.evaluate(()=>{window.SAID=[];say=t=>SAID.push(t);const line=[[29,41],[29,41.1]];S.dest=[29,41.1];S.nav=newNav({line,cum:[0,11119],len:11119,time:900,man:[{type:1,instruction:'a',at:0},{type:4,instruction:'b',at:11119}],lim:[],limTo:11119});S.nav.hd=0});
 await e.c.setGeolocation({longitude:29,latitude:40.973});await a.waitForFunction(()=>[...F.values()].some(f=>f.far));
 await a.evaluate(()=>{for(const f of F.values())if(f.far)f.far-=20000});await a.waitForFunction(()=>SAID.length,null,{timeout:12000});const said=await a.evaluate(()=>SAID);console.log(said);assert.match(said.join(),/^Ece geride kaldı, arada 3,0 kilometre var\.$/);
+// durdu: kısa duruşta susar, 2 dakikada söyler, bir kez; yola çıkınca haber verir
+const gel=(p,v)=>a.evaluate(([p,v])=>{SAID.length=0;const id=[...F.values()].find(f=>f.name==='Ece').id;onMsg.pos(id,{p,v,h:0});return[...SAID]},[p,v]),yasla=s=>a.evaluate(s=>{const z=IZ.get('Ece');z.st-=s*1000},s);
+await a.evaluate(()=>{F.forEach(f=>f.told=true);SAID=[]});await e.evaluate(()=>{sendPos=()=>{};fSent=9e15});
+assert.deepEqual(await gel([29,40.98],60),[]);assert.deepEqual(await gel([29,40.98],0),[]);await yasla(60);assert.deepEqual(await gel([29,40.98],0),[],'ışıkta uyarmamalı');await yasla(70);
+assert.deepEqual(await gel([29,40.98],0),['Ece durdu, 2,2 kilometre arkanda.']);assert.match(await a.textContent('#msg button'),/Yanına git/);if(process.env.OUT)await a.screenshot({path:process.env.OUT+'/durdu.png'});
+assert.equal(await a.evaluate(()=>ekState().w),'Ece durdu, 2,2 km arkanda.','motor ekranında düğme yazısı çıkmamalı');
+await yasla(300);assert.deepEqual(await gel([29,40.98],0),[]);assert.deepEqual(await gel([29,40.982],40),['Ece yola çıktı.']);
+// yanımda durduysa (birlikte mola) ya da varış yerindeyse susar
+await a.evaluate(()=>{IZ.get('Ece').de=0});for(const p of[[29,41.001],[29,41.1]]){await gel(p,40);await gel(p,0);await yasla(130);assert.deepEqual(await gel(p,0),[])}
+// haber yok: kendi internetim yeni geldiyse susar; sonra bir kez söyler, geri gelince bildirir
+await gel([29,40.98],50);const bak=()=>a.evaluate(()=>{SAID.length=0;izBak();return[...SAID]});await a.evaluate(()=>{IZ.get('Ece').t-=200000;IZ.get('Deniz').surdu=false;bagT=0});assert.deepEqual(await bak(),[]);await a.evaluate(()=>{bagT-=61000});
+const yk=await bak();console.log(yk);assert.match(yk.join(),/^Ece için 3 dakikadır haber yok, telefonu çekmiyor olabilir\. Son yeri 2,2 kilometre arkanda\.$/);assert.deepEqual(await bak(),[]);assert.deepEqual(await gel([29,40.98],50),['Ece yeniden bağlandı.']);
 await e.click('#sharePos');await Promise.all([seen(a,1),seen(d,1)]);await e.waitForTimeout(5500);assert.equal(await a.evaluate(()=>F.size),1,'kapatınca gitmemeli');
-await d.click('#leave');await seen(a,0);assert.equal(await d.evaluate(()=>F.size),0);
+await d.click('#leave');await seen(a,0);assert.equal(await a.evaluate(()=>IZ.size),0,'ayrılan ya da paylaşımı kapatan kayıp sayılmamalı');assert.equal(await d.evaluate(()=>F.size),0);
 assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

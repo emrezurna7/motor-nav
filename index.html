@@ -130,6 +130,7 @@ body:not([data-view=home]) #tabs{display:none}
 #odaR h3{margin:10px 0 2px}#odaR p,#odaY p{margin:4px 0;color:var(--dim)}#odaR .row{margin:8px 0}#odaY summary{padding:10px 0;font-weight:700;color:var(--acc)}#odaY .row{flex-wrap:wrap;margin-bottom:8px}
 #odaR .row .main,#offer .row .main{margin:0}#offer .row+.row{margin-top:10px}@media(max-width:420px){#fabs{gap:8px}#talkBtn.live{padding-inline:12px}}
 #surumNote{width:100%;margin-top:12px;justify-content:flex-start;background:var(--acc);color:var(--on)}#surumL{margin:12px 0;padding-left:20px;font-size:17px;line-height:1.45}#surumL li{margin:6px 0}
+#msg button{display:block;margin:10px 0 2px;min-height:52px;padding:8px 20px}
 </style></head>
 <body data-view="home">
 <svg hidden><defs>
@@ -235,6 +236,7 @@ body:not([data-view=home]) #tabs{display:none}
  <div id="talkOn" hidden><div id="odaR"></div><div id="odaY"></div><div id="code"></div><button id="share" class="main">Davet gönder</button>
   <label>Grubun adı<input id="odaAd" maxlength="24" autocomplete="off" placeholder="Örneğin Pazar Ekibi"></label>
   <label class="sw"><span>Konumumu grupla paylaş</span><input type="checkbox" id="sharePos"></label>
+  <label class="sw"><span>Yöneticinin rotası kendiliğinden başlasın</span><input type="checkbox" id="odaBas"></label>
   <label class="sw"><span>Uygulama açılınca gruba bağlan</span><input type="checkbox" id="odaOto"></label>
   <button id="hmTalk">Hazır mesaj gönder</button>
   <div id="fList"></div>
@@ -270,6 +272,7 @@ body:not([data-view=home]) #tabs{display:none}
  </div>
  <div class="sec" data-s="trafik" id="adv"><h3>Canlı trafik ve hız</h3>
  <label>Kendi TomTom anahtarın (isteğe bağlı)<input id="key" type="password" autocomplete="off" placeholder="developer.tomtom.com"></label>
+ <p>Anahtar aramada da kullanılır: daha çok sokak, kapı numarası ve işletme bulunur. Bunun için aradığın yazı TomTom’a gönderilir.</p>
  <label>Geçiş hızı<select id="style"><option value="normal">Normal, en çok 35 km/sa</option><option value="sakin">Sakin, en çok 25 km/sa</option></select></label>
  <h4>Motosiklet hız tavanı (km/sa)</h4>
  <div class="four"><label>Şehir içi<input id="cap_city" type="number" inputmode="numeric"></label><label>Çift yönlü<input id="cap_two" type="number" inputmode="numeric"></label><label>Bölünmüş<input id="cap_div" type="number" inputmode="numeric"></label><label>Otoyol<input id="cap_mway" type="number" inputmode="numeric"></label></div>
@@ -538,7 +541,7 @@ map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
  map.addSource('yk',{type:'geojson',data:EMPTY});map.addLayer({id:'yk',type:'line',source:'yk',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round'},paint:{'line-color':['match',['get','c'],1,dk?'#8a63b8':'#a986dc',2,dk?'#b48cf0':'#7a35c4',3,dk?'#e6d4ff':'#430a78','#f08c00'],'line-width':['interpolate',['linear'],['zoom'],10,2,17,7]}},'alt');map.addLayer({id:'ykp',type:'circle',source:'yk',filter:['==',['geometry-type'],'Point'],paint:{'circle-color':'#ffc21a','circle-stroke-color':'#14181c','circle-stroke-width':1.5,'circle-radius':['interpolate',['linear'],['zoom'],10,2,17,8]}},'alt');if(typeof ykDraw==='function')try{ykDraw()}catch{}
  draw();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)});
 let msgT;
-function msg(t,ms=6000){clearTimeout(msgT);$('msg').textContent=t;show('msg',!!t);if(t&&ms)msgT=setTimeout(()=>show('msg',false),ms)}
+function msg(t,ms=6000,ad,fn){clearTimeout(msgT);$('msg').textContent=t;if(ad){const b=el('button',0,ad);b.onclick=()=>{msg('');fn()};$('msg').append(b)}show('msg',!!t);if(t&&ms)msgT=setTimeout(()=>show('msg',false),ms)}
 function sheet(){const v=document.body.dataset.view,e=$(v);document.body.style.setProperty('--sheet',(e?e.offsetHeight:0)+'px');document.body.style.setProperty('--turn',$('turn').offsetHeight+'px')}
 function view(v){document.body.dataset.view=v;for(const x of['home','plan','nav'])show(x,x===v);show('turn',v==='nav');show('search',v!=='nav');if(v==='home')planOpen(false);if(v==='nav')show('results',false);sheet()}
 const ico=(e,id,t)=>{e.innerHTML='<svg class="i"><use href="#i-'+id+'"/></svg>'+(t?'<span>'+t+'</span>':'')};
@@ -575,17 +578,17 @@ if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
 const nomi=(q,c)=>getJSON('https://nominatim.openstreetmap.org/search?format=geojson&limit=6&addressdetails=1&accept-language=tr&q='+encodeURIComponent(q)+'&viewbox='+[c[0]-.7,c[1]+.5,c[0]+.7,c[1]-.5].map(x=>x.toFixed(2)))
  .then(j=>({features:j.features.map(f=>{const p=f.properties,a=p.address||{};return{geometry:f.geometry,properties:{name:p.name||p.display_name.split(',')[0],street:a.road,district:a.suburb||a.town,city:a.city||a.province,state:a.state,country:a.country,countrycode:a.country_code}}})}));
 const photon=(q,c,ms=5000)=>getJSON(API.geo+'?limit=6&q='+encodeURIComponent(q)+'&lat='+c[1].toFixed(2)+'&lon='+c[0].toFixed(2)+'&zoom=10&location_bias_scale=0.6',{},ms); // yakınlık ağır basmasın: uzaktaki şehir de bulunsun
-function showPlaces(j){const seen=new Set(),rows=[];
+function showPlaces(j,ek){const seen=new Set(),rows=[];
  for(const f of j.features){const p=f.properties,name=p.name||[p.street,p.housenumber].filter(Boolean).join(' '),sub=[...new Set([p.street,p.district,p.city,p.state,/^(TR|)$/i.test(p.countrycode||'')?'':p.country])].filter(x=>x&&x!==name).join(', ');
   if(!name||seen.has(name+sub))continue;seen.add(name+sub);
   rows.push(placeRow('search',name,sub,()=>{show('results',false);$('q').blur();setDest(f.geometry.coordinates,name)}))}
- listResults(rows);return rows.length}
+ if(ek)rows.push(ek);listResults(rows);return rows.length}
 
 // ---- planlama
 $('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;clearTimeout(sugT);$('q').blur();msg('Aranıyor…',0);
  try{const c=origin()||map.getCenter().toArray();
   const j=await yerAra(q,c);msg('');
-  if(!showPlaces(j))msg('Sonuç yok. İlçe veya şehir adını da ekle.');
+  if(!showPlaces(j,j.servis||j.tam?null:ilceSatir(q,c)))msg('Sonuç yok. İlçe veya şehir adını da ekle.');else if(!j.iyi&&!tomVar())msg('Tam bu adres açık haritada yok. Ayarlar > Canlı trafik ve hız kısmına TomTom anahtarı girersen daha çok sokak ve kapı numarası bulunur.',9000);
  }catch{msg('Arama yapılamadı. İnternetini kontrol edip tekrar dene.')}};
 const origin=()=>S.manual||S.pos;
 function setDest(c,name,o){if(!S.adding)S.fixed=null;if(S.adding){addStop(c,name);return}const k=S.saving;S.stops=o?.stops||[];S.via=o?.via||null;
@@ -763,20 +766,22 @@ function talkUI(t){const c=T.calls.size;$('talkState').textContent=t||(!T.on?'':
 const audioOpt=()=>({echoCancellation:true,noiseSuppression:true,autoGainControl:true,...(store.get('mic')?{deviceId:{ideal:store.get('mic')}}:{})});
 async function mics(){const s=$('micSel'),cur=store.get('mic');const d=(await navigator.mediaDevices.enumerateDevices()).filter(x=>x.kind==='audioinput'&&x.deviceId&&x.deviceId!=='default');
  s.replaceChildren(new Option('Telefonun seçtiği',''),...d.map((x,i)=>new Option(x.label||'Mikrofon '+(i+1),x.deviceId)));s.value=d.some(x=>x.deviceId===cur)?cur:''}
-async function setMic(){const m=await navigator.mediaDevices.getUserMedia({audio:audioOpt()});if(!T.on){m.getTracks().forEach(t=>t.stop());return}
+async function setMic(){const m=await navigator.mediaDevices.getUserMedia({audio:audioOpt()});T.sessiz=false;if(!T.on){m.getTracks().forEach(t=>t.stop());return}
  const old=T.mic;T.mic=m;const tr=m.getAudioTracks()[0];tr.enabled=!T.muted;
  tr.onended=()=>{if(T.on&&T.mic===m)setMic().catch(()=>talkUI('Mikrofon kesildi. Interkomu kontrol et.'))};
  for(const c of T.calls.values())c.call.peerConnection?.getSenders().find(s=>s.track?.kind==='audio')?.replaceTrack(tr);
  old?.getTracks().forEach(t=>{t.onended=null;t.stop()});await mics()}
+// Mikrofon yoksa ya da izin verilmediyse sessiz ses hattıyla girilir: konum, rota, mesaj ve arkadaşları duymak yine çalışır
+function sessizMic(){const A=window.AudioContext||window.webkitAudioContext,c=T.ac||(T.ac=new A());T.mic=c.createMediaStreamDestination().stream;T.sessiz=true;T.muted=true}
 async function joinGroup(code,auto){
  code=code.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length!==8){msg('Grup kodu 8 karakter olmalı.');return}
  if(T.on)return;
- if(!navigator.mediaDevices?.getUserMedia){msg('Konuşma için uygulama https adresinden açılmalı.');return}
+ if(!auto&&!N)try{speechSynthesis.speak(new SpeechSynthesisUtterance(' '))}catch{} // iPhone sesli tarife yalnızca dokunuştan sonra izin verir
  T.on=true;T.code=code;T.muted=!!auto;store.set('nick',$('nick').value.trim());talkUI('Mikrofon açılıyor…');
- try{await setMic()}catch{leaveGroup();msg('Mikrofon izni verilmedi veya mikrofon bulunamadı.');return}
- if(T.on){odaIn();connect();wake()}}
-function drop(){const p=T.peer;T.peer=T.host=null;T.gen++;p?.destroy();T.guests.clear();T.links.clear();for(const id of [...F.keys()])forget(id);fList();for(const id of [...T.calls.keys()])hang(id)}
-function leaveGroup(){T.on=false;clearTimeout(T.timer);T.try=0;drop();T.mic?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.mic=null;T.code=null;if(N)N.setActive(!!S.nav,false);if(!S.nav){S.wake?.release?.();S.wake=null}talkUI()}
+ try{await setMic()}catch{if(!T.on)return;try{sessizMic()}catch{leaveGroup();msg('Bu tarayıcıda gruba girilemiyor. Bağlantıyı Safari veya Chrome ile aç.',9000);return}msg('Mikrofon izni yok. Gruptasın ve arkadaşlarını duyarsın, ama onlar seni duymaz. Konuşmak için mikrofon düğmesine bas.',9000)}
+ if(T.on){odaIn();connect();wake();if(!auto)odaGir()}}
+function drop(ms){const p=T.peer;T.peer=T.host=null;T.gen++;ms?setTimeout(()=>p?.destroy(),ms):p?.destroy();T.guests.clear();T.links.clear();for(const id of [...F.keys()])forget(id);fList();for(const id of [...T.calls.keys()])hang(id)}
+function leaveGroup(ms){T.on=false;clearTimeout(T.timer);T.try=0;drop(ms);T.mic?.getTracks().forEach(t=>{t.onended=null;t.stop()});T.mic=null;T.code=null;if(N)N.setActive(!!S.nav,false);if(!S.nav){S.wake?.release?.();S.wake=null}talkUI()}
 function again(){if(!T.on)return;drop();clearTimeout(T.timer);talkUI('Bağlantı koptu, yeniden bağlanıyor…');
  T.timer=setTimeout(connect,Math.min(15000,800*2**T.try++)+Math.random()*1200)}
 // Sunucu bağlantısı kopsa da süren konuşma telefonlar arasındadır; onu kesmeden geri bağlan.
@@ -804,14 +809,14 @@ function hook(call,name){const id=call.peer;hang(id);let set=false;
 function hang(id){const x=T.calls.get(id);if(!x)return;T.calls.delete(id);x.audio.pause();x.audio.srcObject=null;x.call.close()}
 function duck(on){duck.on=on;for(const c of T.calls.values())c.audio.volume=on?.2:1} // yol tarifi okunurken arkadaşları kıs
 document.addEventListener('click',()=>{for(const c of T.calls.values())if(c.audio.paused)c.audio.play().catch(()=>{})});
-const toggleMic=()=>{T.muted=!T.muted;T.mic?.getAudioTracks().forEach(t=>t.enabled=!T.muted);talkUI()};
+const toggleMic=async()=>{if(T.sessiz){T.muted=false;try{await setMic()}catch{T.muted=true;msg('Mikrofon izni verilmedi. Telefonun ayarlarından bu site için mikrofona izin ver.',9000)}talkUI();return}T.muted=!T.muted;T.mic?.getAudioTracks().forEach(t=>t.enabled=!T.muted);talkUI()};
 $('nick').value=store.get('nick');$('micBtn').onclick=$('micNav').onclick=toggleMic;
 $('talkBtn').onclick=()=>{show('talk',$('talk').hidden)};$('talkX').onclick=()=>show('talk',false);
 $('mk').onclick=async()=>{await joinGroup(newCode());odaKur()};$('join').onsubmit=e=>{e.preventDefault();joinGroup($('codeIn').value)};
-$('leave').onclick=()=>{leaveGroup();odaOut()};$('micSel').onchange=e=>{store.set('mic',e.target.value);setMic().catch(()=>msg('Bu mikrofon açılamadı.'))};
+$('leave').onclick=()=>{toAll({f:'bye'});leaveGroup(150);odaOut()};$('micSel').onchange=e=>{store.set('mic',e.target.value);setMic().catch(()=>msg('Bu mikrofon açılamadı.'))};
 $('share').onclick=async()=>{const web=location.protocol==='https:',url=location.origin+location.pathname+'#g='+T.code,text=(odaNow()?.n?'"'+odaNow().n+'" grubuna gel. ':'')+'EST Navi grup kodu: '+T.code;
  try{if(N)N.share(web?text+' '+url:text);else if(navigator.share)await navigator.share(web?{text,url}:{text});else{await navigator.clipboard.writeText(web?text+' '+url:text);msg('Davet kopyalandı.')}}catch{}};
-navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(T.on)setMic().catch(()=>{})}); // interkom takılıp çıkınca
+navigator.mediaDevices?.addEventListener?.('devicechange',()=>{if(T.on&&!T.sessiz)setMic().catch(()=>{})}); // interkom takılıp çıkınca
 {const g=/#g=([A-Z0-9]{8})/i.exec(location.hash);if(g){$('codeIn').value=g[1].toUpperCase();show('talk',true)}}
 
 'use strict';
@@ -820,8 +825,9 @@ const F=new Map(),FCOL=['#c2410c','#7e22ce','#0f766e','#be185d','#4d7c0f','#a162
 const okPos=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=180&&Math.abs(p[1])<=85;
 const shares=()=>store.get('sharePos')!=='0';
 const onMsg={ // gelen ileti türleri
- pos(id,d){if(!okPos(d.p))return;const f=friend(id);f.p=d.p;f.h=Number.isFinite(d.h)?d.h:null;f.v=Number.isFinite(d.v)?d.v:0;f.t=Date.now();mark(f);left(f);fList()},
- off(id){forget(id);fList()}};
+ pos(id,d){if(!okPos(d.p))return;const f=friend(id);f.p=d.p;f.h=Number.isFinite(d.h)?d.h:null;f.v=Number.isFinite(d.v)?d.v:0;f.t=Date.now();mark(f);left(f);izGel(f);fList()},
+ off(id){IZ.delete(F.get(id)?.name);forget(id);fList()},
+ bye(id){IZ.delete(T.links.get(id)?.fname)}};
 function link(c,name){const id=c.peer;T.links.get(id)?.close();T.links.set(id,c);c.fname=String(name||'Sürücü').slice(0,20);
  c.on('data',d=>{if(d&&typeof d==='object'&&T.links.get(id)===c&&Object.hasOwn(onMsg,d.f))onMsg[d.f](id,d)});
  const gone=()=>{if(T.links.get(id)===c){T.links.delete(id);forget(id);fList()}};c.on('close',gone);c.on('error',gone);
@@ -842,6 +848,23 @@ function fList(){stopsUI();const L=[...F.values()];$('fList').replaceChildren(..
   d.append(el('small',0,(S.pos?fD(dist(S.pos,f.p))+' uzakta':'')+(lost?', konumu eski':', '+f.v+' km/sa')));f.m?.getElement().classList.toggle('lost',lost);b.onclick=()=>{show('talk',false);if(S.nav)end();setDest(f.p,f.name)};r.append(d,b);return r}))}
 setInterval(()=>{if(F.size)fList()},10000);
 $('sharePos').checked=shares();$('sharePos').onchange=e=>{store.set('sharePos',e.target.checked?'1':'0');if(e.target.checked){fSent=0;sendPos()}else toAll({f:'off'})};
+// Durdu / yola çıktı / haber yok. Kayıt ada göre tutulur: bağlantı kopup gelince kimlik değişir.
+const IZ=new Map(),DUR=12e4,YOK=18e4;let bagT=0;
+const izAktif=()=>(S.nav||S.free)&&!S.sim&&!!S.pos,yazO=t=>say(t.replace(/ km/g,' kilometre').replace(/(\d) m /g,'$1 metre '));
+function izNe(p){const d=dist(S.pos,p),h=S.nav?.hd??S.hd,a=h==null?90:Math.abs(((bearing(S.pos,p)-h+540)%360)-180);return fD(d)+(a>110?' arkanda':a<70?' ileride':' uzakta')}
+const izGit=(p,n)=>()=>{if(S.nav)end();setDest(p,n)};
+function izGel(f){const now=Date.now();let z=IZ.get(f.name);if(!z)IZ.set(f.name,z={p:f.p,st:now});
+ if(z.yok){z.yok=false;if(izAktif()){const t=f.name+' yeniden bağlandı.';msg(t,6000);yazO(t)}}
+ z.t=now;z.v=f.v;if(f.v>=20)z.surdu=true;
+ if(f.v>=8||dist(z.p,f.p)>60){z.p=f.p;z.st=now;if(z.dur&&f.v>=15){z.dur=false;if(izAktif()&&dist(S.pos,f.p)>300){const t=f.name+' yola çıktı.';msg(t,6000);yazO(t)}}return}
+ // durdu: sürüyordu, 2 dakikadır yerinde, yanımda değil ve varış yerinde değil
+ if(z.dur||!z.surdu||now-z.st<DUR||now-(z.de||0)<3e5||!izAktif()||izSus(f.p))return;
+ z.dur=true;z.de=now;const t=f.name+' durdu, '+izNe(f.p)+'.';msg(t,20000,'Yanına git',izGit(f.p,f.name));yazO(t)}
+const izSus=p=>dist(S.pos,p)<300||!!S.dest&&dist(S.dest,p)<400;
+function izBak(){const now=Date.now(),net=T.on&&navigator.onLine&&T.peer?.open&&!T.peer.disconnected;if(!T.on){IZ.clear();bagT=0;return}
+ if(!net){bagT=0;return}bagT=bagT||now;if(now-bagT<6e4||!izAktif())return; // kendi internetim yeni geldiyse herkesi kayıp sanma
+ for(const[n,z]of IZ){if(z.yok||!z.surdu||now-z.t<YOK||izSus(z.p))continue;z.yok=true;z.dur=false;const t=n+' için '+Math.round((now-z.t)/6e4)+' dakikadır haber yok, telefonu çekmiyor olabilir. Son yeri '+izNe(z.p)+'.';msg(t,20000,'Son yerine git',izGit(z.p,n));yazO(t)}}
+setInterval(izBak,10000);
 'use strict';
 // Kaza algılama: sürerken sert darbe + hemen ardından durup kalma. İkisi birden yoksa alarm vermez.
 const Z={hist:[],hit:null,on:null,timer:null,wa:null};
@@ -1137,7 +1160,7 @@ $('grip').onclick=()=>{const o=$('more').hidden;show('more',o);$('grip').setAttr
 $('planX').onclick=()=>goHome();
 // ---- yazarken öneri
 let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
- sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();try{const j=await photon(q,c,4000);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(aramaSira(q,c,j))}catch{}},450)};
+ sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();const r=await oneriAra(q,c);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(r,r.servis||r.tam?null:ilceSatir(q,c))},450)};
 // Android geri tuşu: önce açık paneli kapat
 window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['hazir','yakin','surum','gez','ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};
 'use strict';
@@ -1159,11 +1182,31 @@ function yerBul(q,c){ // {tam:[…], yakin:[…]}
   if(p<9)out.push({...y,p,d:c?dist(c,y.c):0})}
  out.sort((a,b)=>a.p-b.p||!!a.il-!!b.il||a.d-b.d);return{tam:out.filter(x=>x.p<3).slice(0,out.some(x=>x.p===0)?3:4),yakin:out.filter(x=>x.p>=3).slice(0,3)}}
 const yerF=y=>({geometry:{coordinates:y.c},properties:{name:y.n,state:y.il?y.il+' ilçesi':'İl'}});
-function aramaSira(q,c,j){const L=yerBul(q,c),W=katla(q).split(' '),S_=j?.features||[],uy=f=>{const p=f.properties,t=katla([p.name,p.street,p.district,p.city,p.state,p.country].join(' '));return W.every(w=>t.includes(w))},ayni=f=>[...L.tam,...(iyi.length?[]:L.yakin)].some(y=>katla(f.properties.name)===y.f&&dist(y.c,f.geometry.coordinates)<15000&&/^(city|town|district|county|state|administrative)?$/.test(f.properties.osm_value||''));
- const iyi=S_.filter(uy);return{features:[...L.tam.map(yerF),...iyi.filter(f=>!ayni(f)),...L.yakin.map(yerF),...S_.filter(f=>!uy(f)&&!ayni(f))].slice(0,8),iyi:L.tam.length+iyi.length+L.yakin.length}}
-// Enter: servis tutmayan şeyler döndürdüyse ikinci servise de sor
-async function yerAra(q,c){let j=null,err=null;try{j=await photon(q,c)}catch(e){err=e}let r=aramaSira(q,c,j);if(r.iyi&&!err)return r;
- try{const k=await nomi(q,c);r=aramaSira(q,c,{features:[...k.features,...(j?.features||[])]})}catch(e){if(!r.features.length)throw e}return r}
+// Kısaltmalar ve ekler aynı sayılır: "yeşil sok.", "yeşil sk", "Yeşil Sokağı". Aranan metinde "no" sözü atılır.
+const KIS=[[/^(sok|sk|sokak|sokagi|sokag)$/,'soka'],[/^(cad|cd|cadde|caddesi)$/,'cadde'],[/^(mah|mh|mahalle|mahallesi)$/,'mahalle'],[/^(blv|bul|bulv|bulvar|bulvari)$/,'bulvar']],kisa=s=>katla(s).split(' ').map(w=>KIS.find(k=>k[0].test(w))?.[1]||w);
+const yakinIlce=c=>YER.filter(y=>y.il&&dist(y.c,c)<15000).map(y=>y.n+' '+y.il).join(' '); // servis ilçeyi yazmasa da "kadıköy bahariye caddesi" tutsun
+function aramaSira(q,c,j){const L=yerBul(q,c),W=kisa(q).filter(w=>w&&w!=='no'),S_=(j?.features||[]).map(f=>{const p=f.properties;return{f,ad:kisa(p.name).join(' '),t:kisa([p.name,p.street,p.housenumber,p.district,p.city,p.county,p.state,p.country,p.tt?yakinIlce(f.geometry.coordinates):''].join(' ')).join(' ')}});
+ const tek=[];for(const x of S_)if(!tek.some(y=>y.ad===x.ad&&dist(y.f.geometry.coordinates,x.f.geometry.coordinates)<400))tek.push(x); // iki serviste de olan yer bir kez çıksın
+ const uy=x=>W.every(w=>/^\d{1,3}$/.test(w)?(' '+x.t+' ').includes(' '+w+' '):x.t.includes(w)),tamAd=x=>W.length>1&&W.every(w=>x.ad.includes(w)),iyi=tek.filter(uy),ayni=x=>[...L.tam,...(iyi.length?[]:L.yakin)].some(y=>katla(x.f.properties.name)===y.f&&dist(y.c,x.f.geometry.coordinates)<15000&&/^(city|town|district|county|state|administrative)?$/.test(x.f.properties.osm_value||''));
+ iyi.sort((a,b)=>tamAd(b)-tamAd(a));
+ return{features:[...L.tam.map(yerF),...iyi.filter(x=>!ayni(x)).map(x=>x.f),...L.yakin.map(yerF),...tek.filter(x=>!uy(x)&&!ayni(x)).map(x=>x.f)].slice(0,8),iyi:L.tam.length+iyi.length+L.yakin.length,tam:L.tam.length,servis:iyi.length}}
+// TomTom: sokak ve kapı numarasında açık haritadan çok daha dolu. Yalnızca anahtarı olan telefonda.
+const tomVar=()=>!!CFG.key&&CFG.key!=='ortak';
+const tomAra=(q,c,ms=6000)=>getJSON('https://api.tomtom.com/search/2/search/'+encodeURIComponent(q.replace(/[\/\\]/g,' '))+'.json?key='+CFG.key+'&language=tr-TR&limit=6&typeahead=true&idxSet=POI,PAD,Addr,Str,Geo&lat='+c[1].toFixed(2)+'&lon='+c[0].toFixed(2),{},ms)
+ .then(j=>({features:(j.results||[]).flatMap(r=>{const a=r.address||{},e=r.entryPoints?.find(x=>x.type==='main')?.position||r.position;if(!e||!Number.isFinite(e.lat)||!Number.isFinite(e.lon))return[];
+  const yol=[a.streetName,a.streetNumber].filter(Boolean).join(' '),poi=r.poi?.name,geo=r.type==='Geography',name=poi||yol||String(a.freeformAddress||'').split(',')[0];if(!name)return[];
+  return[{geometry:{coordinates:[e.lon,e.lat]},properties:{tt:1,name,street:poi?yol:'',district:geo?'':a.municipalitySecondarySubdivision,city:[a.municipalitySubdivision,a.municipality].filter(x=>x&&x!==name).join(', '),state:a.countrySubdivision===a.municipality?'':a.countrySubdivision,country:a.country,countrycode:a.countryCode,osm_value:geo?'administrative':r.type}}]})}));
+const birlestir=(...L)=>({features:L.flatMap(j=>j?.features||[])});
+// Yazarken: açık servis yazılanı bulamazsa (veya hiç yanıt vermezse) TomTom'a sorulur
+async function oneriAra(q,c){const j=await photon(q,c,4000).catch(()=>null);let r=aramaSira(q,c,j);if(r.servis||r.tam||!tomVar())return r;
+ const t=await tomAra(q,c,4000).catch(()=>null);return aramaSira(q,c,birlestir(t,j))}
+// Enter: anahtar varsa ikisine birden sor; yazılanı tutan yoksa Nominatim'e de
+async function yerAra(q,c){let err=null;const[t,j]=await Promise.all([tomVar()?tomAra(q,c).catch(()=>null):null,photon(q,c).catch(e=>{err=e;return null})]);let r=aramaSira(q,c,birlestir(t,j));if(r.servis||r.iyi&&!err)return r;
+ try{r=aramaSira(q,c,birlestir(t,await nomi(q,c),j))}catch(e){if(!r.features.length)throw e}return r}
+// Adres hiçbir serviste yoksa yazılan ilçeyi haritada aç, sokağı elle seçtir
+function ilceBul(q,c){const W=katla(q).split(' ');if(W.length<2)return null;const L=YER.filter(y=>y.f.split(' ').every(w=>W.includes(w))),il=new Set(L.filter(y=>!y.il).map(y=>y.n));
+ return L.sort((a,b)=>!!b.il-!!a.il||il.has(b.il)-il.has(a.il)||b.f.length-a.f.length||dist(c,a.c)-dist(c,b.c))[0]||null}
+function ilceSatir(q,c){const y=ilceBul(q,c);return y&&placeRow('search',y.n+' haritasını aç','Adres listede yok. Yerini haritada bulup dokun.',()=>{show('results',false);$('q').blur();map.jumpTo({center:y.c,zoom:14});msg('Gideceğin yere haritada dokun.',9000)})}
 'use strict';
 // Kayıtlı gruplar: bir kez girilen grup burada kalır, tekrar kod istenmez. Uygulama kapanırken gruptaysan açılınca geri bağlanır.
 const odaAll=()=>load('odalar',[]).filter(x=>x&&/^[A-Z0-9]{8}$/.test(x.c)).slice(0,12),odaName=n=>String(n??'').replace(/[\x00-\x1f]/g,'').trim().slice(0,24),odaT=x=>x.n||'Grup '+x.c.slice(0,4);
@@ -1190,7 +1233,7 @@ let yoQ=Promise.resolve(); // iletiler sırayla işlensin
 onMsg.yon=(id,d)=>{const c=T.code;yoQ=yoQ.then(()=>yoIn(id,d,c)).catch(()=>{})};
 async function yoIn(id,d,c){const here=()=>T.on&&T.code===c;if(!here())return;if(okKey(d.k))YO.K.set(id,d.k);
  if(d.y){const y=await yoChain(c,d.y),o=here()&&odaNow();if(!o)return;const m=o.y||[];if(y&&y.length>m.length&&m.every((e,i)=>e.k===y[i].k)){odaSet(c,{y});const l=yoLast({y});if(m.length){msg(l.k===YO.k?'Artık bu grubun yöneticisi sensin.':'Grubun yeni yöneticisi: '+l.n+'.',8000)}}}
- if(d.r)await odaRotaIn(d.r,c);if(here()){odaUI();stopsUI()}}
+ if(d.r)await odaRotaIn(d.r,c);if(here()){odaUI();stopsUI();if(d.r)odaDene()}}
 async function odaKur(){await yoReady;if(!YO.k||!T.on||odaNow()?.y)return;odaSet(T.code,{y:[{k:YO.k,n:myName()}]});odaUI();stopsUI();yoSend()}
 async function odaDevret(id){const k=YO.K.get(id),n=T.links.get(id)?.fname,c=T.code;if(!odaYon()||!okKey(k)||k===YO.k)return;if(!confirm('Yöneticilik '+n+' kişisine geçsin mi? Rotayı artık yalnızca o değiştirebilir.'))return;
  const y=[...odaNow().y,{k,n:odaName(n)||'Yönetici'}];if(y.length>30){msg('Bu grupta daha fazla devir yapılamaz. Yeni grup kur.');return}y[y.length-1].s=await yoSign(yoMsg(c,y,y.length-1));if(T.code!==c)return;odaSet(c,{y});yoSend();odaUI();stopsUI();msg('Grubun yöneticisi artık '+n+'.',8000)}
@@ -1206,10 +1249,23 @@ function odaRota(r){ // başka telefondan gelen: her alanı denetle
 function odaRotaPut(c,r){return odaSet(c,{r})&&odaAll().find(x=>x.c===c)?.r?.t===r.t}
 const odaRotaT=r=>r.f.n+', '+fD(r.f.l)+', '+fT(r.f.tm)+(r.f.d.length?'. Molalar: '+r.f.d.map(x=>x[1]).join(', '):'');
 const odaAc=async(r,here)=>{const D=r.f.d.map(x=>({c:x[0],n:x[1]}));show('offer',false);show('talk',false);if(S.nav)end();S.adding=false;if(here){const L=decode(r.f.s);S.manual=null;setDest(L[L.length-1],r.f.n,{stops:D})}else{const q=favRoute(r.f),len=q.len;await openFixed(q,r.f.n);const F=S.fixed;if(!F||F.name!==r.f.n||!D.length)return;F.stops=D.map((x,i)=>({...x,at:F.len-len+r.f.d[i][2]*len}));S.stops=F.stops.map(x=>({c:x.c,n:x.n}));stopsUI()}};
+// Odanın rotası kendiliğinden başlar: gruba girince hemen, gruptayken yeni rota gelince 10 saniye sonra. Başka bir yere gidiyorsan dokunmaz.
+const OG={t:0,son:0,timer:null},odaBas=()=>store.get('odaBas')!=='0',odaUygun=r=>!!r?.f&&odaBas()&&!odaYon()&&(!S.nav||!!S.nav.oda)&&Date.now()-r.t<432e5;
+function odaGir(){OG.t=Date.now();OG.son=0;setTimeout(odaDene,7000)} // 7 sn: gruptan kimse yanıt vermezse telefondaki rota
+function odaDene(){const r=T.on&&odaNow()?.r;if(!OG.t||Date.now()-OG.t>9e4||!r?.f||odaYon())return false;OG.t=0;if(odaUygun(r))odaBasla(r);else if(!S.nav)odaTeklif(r);return true}
+async function odaBasla(r){if(OG.son===r.t)return;OG.son=r.t;clearInterval(OG.timer);const c=T.code,ayni=()=>T.on&&T.code===c&&OG.son===r.t;show('offer',false);
+ if(!S.pos){startWatch();msg('Odanın rotası açılıyor, konumun bekleniyor…',0);for(let i=0;i<40&&!S.pos&&ayni();i++)await new Promise(z=>setTimeout(z,500));if(!ayni()){msg('');return}}
+ const L=decode(r.f.s);if(S.pos&&dist(S.pos,L[L.length-1])<400){show('talk',false);msg('Odanın rotası: '+r.f.n+'. Zaten varış yerindesin.',7000);return}
+ await odaAc(r);if(!ayni()||S.nav||S.fixed?.name!==r.f.n)return;
+ if(!S.pos){msg('Rota açıldı ama konumun yok. Telefonun ayarlarından bu uygulamaya konum izni ver, sonra Başla’ya bas.',12000);return}
+ begin(false);if(S.nav)S.nav.oda=r.t}
+function odaTeklif(r){clearInterval(OG.timer);const oto=odaUygun(r),bas='Odanın rotası: '+r.f.n,P=fD(r.f.l)+', '+fT(r.f.tm)+'. '+r.by+' belirledi. Herkeste aynı yol çıkar.'+(r.f.d.length?' Molalar: '+r.f.d.map(x=>x[1]).join(', ')+'.':'')+(S.nav?' Açarsan şu anki sürüşün biter.':'');
+ $('offerT').textContent=bas;$('offerP').textContent=P;$('offerGo').textContent=oto?'Şimdi başla':'Aynı rotayı aç';$('offerGo').onclick=()=>oto?odaBasla(r):odaAc(r);$('offerB').onclick=()=>odaAc(r,1);show('offerB',true);show('offer',true);
+ if(oto){let n=10;const yaz=()=>$('offerP').textContent=P+' '+n+' saniye sonra kendiliğinden başlayacak.';yaz();OG.timer=setInterval(()=>{if($('offer').hidden||$('offerT').textContent!==bas||!T.on||!odaUygun(r)){clearInterval(OG.timer);return}if(--n>0)yaz();else odaBasla(r)},1000)}
+ say('Odaya rota geldi. '+r.f.n+'.')}
 async function odaRotaIn(x,c){const eski=()=>{const o=T.on&&T.code===c&&odaNow(),L=o?.y?.length;if(!L||!Number.isInteger(x.i)||x.i>=L)return true;return o.r?x.i<o.r.i||x.i===o.r.i&&(x.t<=o.r.t||x.i<L-1):false};
  if(eski())return;let r;try{r=odaRota(x)}catch{}if(!r||!await yoOk(odaNow().y[r.i].k,r.s,rMsg(c,r))||eski())return;if(!odaRotaPut(c,r)){msg('Odanın rotası geldi ama telefonda yer olmadığı için kaydedilemedi.');return}odaUI();
- if(r.x)return;$('offerT').textContent='Odanın rotası: '+r.f.n;$('offerP').textContent=fD(r.f.l)+', '+fT(r.f.tm)+'. '+r.by+' belirledi. Herkeste aynı yol çıkar.'+(r.f.d.length?' Molalar: '+r.f.d.map(x=>x[1]).join(', ')+'.':'')+(S.nav?' Açarsan şu anki sürüşün biter.':'');
- $('offerGo').textContent='Aynı rotayı aç';$('offerGo').onclick=()=>odaAc(r);$('offerB').onclick=()=>odaAc(r,1);show('offerB',true);show('offer',true);say('Odaya rota geldi. '+r.f.n+'.')};
+ if(r.x||OG.t&&odaDene())return;odaTeklif(r)}
 async function odaRotaSet(f){const o=odaNow(),c=T.code;if(!o)return;if(!odaYon()){msg('Odanın rotasını yalnızca yönetici belirler.');return}const r={i:o.y.length-1,t:Math.max(Date.now(),(o.r?.t||0)+1),by:myName(),...(f?{f}:{x:1})};r.s=await yoSign(rMsg(c,r));if(T.code!==c)return;if(f&&f.s.length>15e4){msg('Bu rota odaya koymak için çok uzun.');return}
  if(!odaRotaPut(T.code,r)){msg('Telefonda yer kalmadığı için odaya konamadı.');return}const n=yoSend();odaUI();msg(f?'Odanın rotası: '+f.n+'. '+(n?n+' kişiye ulaştı. ':'')+'Sonradan bağlanan da görecek.':'Odanın rotası kaldırıldı.',8000)}
 $('sendRide').onclick=()=>{const r=S.routes[S.mode];if(!r||!T.on)return;const o=odaNow();if(o?.r?.f&&!confirm('Odanın rotası "'+o.r.f.n+'" yerine "'+S.destName+'" olsun mu? Herkeste değişir.'))return;const L=S.stops.map(s=>r.stops?.find(x=>dist(x.c,s.c)<5)).filter(Boolean);odaRotaSet({...favPack(r,S.destName),d:L.map(x=>[x.c.map(v=>+v.toFixed(6)),cleanName(x.n)||'Mola',+Math.min(1,x.at/r.len).toFixed(6)])})};
@@ -1218,6 +1274,7 @@ function odaUI(){for(const id of YO.K.keys())if(!T.links.has(id))YO.K.delete(id)
  const G=me?[...T.links].filter(([id,c])=>c.open&&YO.K.has(id)&&YO.K.get(id)!==YO.k):[];$('odaY').replaceChildren(el('p',0,!T.on?'':me?'Yönetici sensin. Rotayı ve molaları sen belirlersin.':yo?'Yönetici: '+yo.n:'Yönetici henüz bağlanmadı.'),...(G.length?[(()=>{const d=el('details'),s=el('summary',0,'Yöneticiliği devret'),w=el('div','row');w.append(...G.map(([id,c])=>b(c.fname,()=>odaDevret(id))));d.append(s,w);return d})()]:[]))}
  $('talkH').textContent=T.on&&odaNow()?.n?odaNow().n:'Grup sohbeti';$('mk').textContent=L.length?'Yeni grup kur':'Grup kur';$('mk').classList.toggle('main',!L.length)}
 $('odaAd').onchange=()=>{if(!T.on)return;const n=odaName($('odaAd').value);odaPut(T.code,n);if(n)toAll({f:'ad',n,y:1});odaUI()};
+$('odaBas').checked=odaBas();$('odaBas').onchange=e=>store.set('odaBas',e.target.checked?'1':'0');
 $('odaOto').checked=odaAuto();$('odaOto').onchange=e=>store.set('odaOto',e.target.checked?'1':'0');
 // Açılışta geri bağlan: mikrofon kapalı başlar, haberi olmadan kimse duyulmaz
 async function odaBack(){const c=store.get('odaSon');if(!c||!odaAuto()||T.on||/#g=/i.test(location.hash)||!odaAll().some(x=>x.c===c))return;
@@ -1740,7 +1797,7 @@ async function ekTiles(c){const n=16384,x=(c[0]+180)/360*n,s=Math.sin(c[1]*rad),
  for(const dx of[0,-.45,.45])for(const dy of[0,-.45,.45]){const a=Math.floor(x+dx),b=Math.floor(y+dy),k=a+'/'+b;if(EK.sent.has(k))continue;EK.sent.add(k);if(EK.sent.size>30)EK.sent=new Set([...EK.sent].slice(-12));
   offLoad(tileUrl(14,a,b)).then(r=>r.arrayBuffer()).then(q=>{if(EK.on)N.dashDraw('karo',JSON.stringify(mvt(q)),a,b)}).catch(()=>setTimeout(()=>EK.sent.delete(k),10000))}}
 // ---- sürüş bilgisi: telefonda ne yazıyorsa motorda da o yazar
-function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme==='dark'?1:0,s:n?$('speed').firstChild.textContent:String(Math.round((S.spd||0)*3.6)),w:$('msg').hidden?'':$('msg').textContent};
+function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme==='dark'?1:0,s:n?$('speed').firstChild.textContent:String(Math.round((S.spd||0)*3.6)),w:$('msg').hidden?'':$('msg').firstChild?.data||''};
  const q=n?p&&[p.lng,p.lat]:S.pos;if(q){o.x=+q[0].toFixed(6);o.y=+q[1].toFixed(6)}o.h=Math.round((n?n.hd:S.hd)||0);
  if(n){o.nav=1;const m=n.r.man,k=m.findIndex((m,i)=>i>0&&m.at>n.at+3),a=m[k]||m[m.length-1];o.t=a.type;o.d=$('dist').textContent;o.r=$('road').textContent;if(!$('then').hidden&&m[k+1]){o.nt=m[k+1].type;o.n=fD(m[k+1].at-a.at)+' sonra'}
   if(!$('limit').hidden)o.l=$('limit').textContent.trim();if($('speed').classList.contains('over'))o.o=1;const e=$('eta');o.e=e.firstChild?.textContent||'';o.k=e.querySelector('small')?.textContent||''}

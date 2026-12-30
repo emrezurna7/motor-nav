@@ -24,7 +24,7 @@ let yoQ=Promise.resolve(); // iletiler sırayla işlensin
 onMsg.yon=(id,d)=>{const c=T.code;yoQ=yoQ.then(()=>yoIn(id,d,c)).catch(()=>{})};
 async function yoIn(id,d,c){const here=()=>T.on&&T.code===c;if(!here())return;if(okKey(d.k))YO.K.set(id,d.k);
  if(d.y){const y=await yoChain(c,d.y),o=here()&&odaNow();if(!o)return;const m=o.y||[];if(y&&y.length>m.length&&m.every((e,i)=>e.k===y[i].k)){odaSet(c,{y});const l=yoLast({y});if(m.length){msg(l.k===YO.k?'Artık bu grubun yöneticisi sensin.':'Grubun yeni yöneticisi: '+l.n+'.',8000)}}}
- if(d.r)await odaRotaIn(d.r,c);if(here()){odaUI();stopsUI()}}
+ if(d.r)await odaRotaIn(d.r,c);if(here()){odaUI();stopsUI();if(d.r)odaDene()}}
 async function odaKur(){await yoReady;if(!YO.k||!T.on||odaNow()?.y)return;odaSet(T.code,{y:[{k:YO.k,n:myName()}]});odaUI();stopsUI();yoSend()}
 async function odaDevret(id){const k=YO.K.get(id),n=T.links.get(id)?.fname,c=T.code;if(!odaYon()||!okKey(k)||k===YO.k)return;if(!confirm('Yöneticilik '+n+' kişisine geçsin mi? Rotayı artık yalnızca o değiştirebilir.'))return;
  const y=[...odaNow().y,{k,n:odaName(n)||'Yönetici'}];if(y.length>30){msg('Bu grupta daha fazla devir yapılamaz. Yeni grup kur.');return}y[y.length-1].s=await yoSign(yoMsg(c,y,y.length-1));if(T.code!==c)return;odaSet(c,{y});yoSend();odaUI();stopsUI();msg('Grubun yöneticisi artık '+n+'.',8000)}
@@ -40,10 +40,23 @@ function odaRota(r){ // başka telefondan gelen: her alanı denetle
 function odaRotaPut(c,r){return odaSet(c,{r})&&odaAll().find(x=>x.c===c)?.r?.t===r.t}
 const odaRotaT=r=>r.f.n+', '+fD(r.f.l)+', '+fT(r.f.tm)+(r.f.d.length?'. Molalar: '+r.f.d.map(x=>x[1]).join(', '):'');
 const odaAc=async(r,here)=>{const D=r.f.d.map(x=>({c:x[0],n:x[1]}));show('offer',false);show('talk',false);if(S.nav)end();S.adding=false;if(here){const L=decode(r.f.s);S.manual=null;setDest(L[L.length-1],r.f.n,{stops:D})}else{const q=favRoute(r.f),len=q.len;await openFixed(q,r.f.n);const F=S.fixed;if(!F||F.name!==r.f.n||!D.length)return;F.stops=D.map((x,i)=>({...x,at:F.len-len+r.f.d[i][2]*len}));S.stops=F.stops.map(x=>({c:x.c,n:x.n}));stopsUI()}};
+// Odanın rotası kendiliğinden başlar: gruba girince hemen, gruptayken yeni rota gelince 10 saniye sonra. Başka bir yere gidiyorsan dokunmaz.
+const OG={t:0,son:0,timer:null},odaBas=()=>store.get('odaBas')!=='0',odaUygun=r=>!!r?.f&&odaBas()&&!odaYon()&&(!S.nav||!!S.nav.oda)&&Date.now()-r.t<432e5;
+function odaGir(){OG.t=Date.now();OG.son=0;setTimeout(odaDene,7000)} // 7 sn: gruptan kimse yanıt vermezse telefondaki rota
+function odaDene(){const r=T.on&&odaNow()?.r;if(!OG.t||Date.now()-OG.t>9e4||!r?.f||odaYon())return false;OG.t=0;if(odaUygun(r))odaBasla(r);else if(!S.nav)odaTeklif(r);return true}
+async function odaBasla(r){if(OG.son===r.t)return;OG.son=r.t;clearInterval(OG.timer);const c=T.code,ayni=()=>T.on&&T.code===c&&OG.son===r.t;show('offer',false);
+ if(!S.pos){startWatch();msg('Odanın rotası açılıyor, konumun bekleniyor…',0);for(let i=0;i<40&&!S.pos&&ayni();i++)await new Promise(z=>setTimeout(z,500));if(!ayni()){msg('');return}}
+ const L=decode(r.f.s);if(S.pos&&dist(S.pos,L[L.length-1])<400){show('talk',false);msg('Odanın rotası: '+r.f.n+'. Zaten varış yerindesin.',7000);return}
+ await odaAc(r);if(!ayni()||S.nav||S.fixed?.name!==r.f.n)return;
+ if(!S.pos){msg('Rota açıldı ama konumun yok. Telefonun ayarlarından bu uygulamaya konum izni ver, sonra Başla’ya bas.',12000);return}
+ begin(false);if(S.nav)S.nav.oda=r.t}
+function odaTeklif(r){clearInterval(OG.timer);const oto=odaUygun(r),bas='Odanın rotası: '+r.f.n,P=fD(r.f.l)+', '+fT(r.f.tm)+'. '+r.by+' belirledi. Herkeste aynı yol çıkar.'+(r.f.d.length?' Molalar: '+r.f.d.map(x=>x[1]).join(', ')+'.':'')+(S.nav?' Açarsan şu anki sürüşün biter.':'');
+ $('offerT').textContent=bas;$('offerP').textContent=P;$('offerGo').textContent=oto?'Şimdi başla':'Aynı rotayı aç';$('offerGo').onclick=()=>oto?odaBasla(r):odaAc(r);$('offerB').onclick=()=>odaAc(r,1);show('offerB',true);show('offer',true);
+ if(oto){let n=10;const yaz=()=>$('offerP').textContent=P+' '+n+' saniye sonra kendiliğinden başlayacak.';yaz();OG.timer=setInterval(()=>{if($('offer').hidden||$('offerT').textContent!==bas||!T.on||!odaUygun(r)){clearInterval(OG.timer);return}if(--n>0)yaz();else odaBasla(r)},1000)}
+ say('Odaya rota geldi. '+r.f.n+'.')}
 async function odaRotaIn(x,c){const eski=()=>{const o=T.on&&T.code===c&&odaNow(),L=o?.y?.length;if(!L||!Number.isInteger(x.i)||x.i>=L)return true;return o.r?x.i<o.r.i||x.i===o.r.i&&(x.t<=o.r.t||x.i<L-1):false};
  if(eski())return;let r;try{r=odaRota(x)}catch{}if(!r||!await yoOk(odaNow().y[r.i].k,r.s,rMsg(c,r))||eski())return;if(!odaRotaPut(c,r)){msg('Odanın rotası geldi ama telefonda yer olmadığı için kaydedilemedi.');return}odaUI();
- if(r.x)return;$('offerT').textContent='Odanın rotası: '+r.f.n;$('offerP').textContent=fD(r.f.l)+', '+fT(r.f.tm)+'. '+r.by+' belirledi. Herkeste aynı yol çıkar.'+(r.f.d.length?' Molalar: '+r.f.d.map(x=>x[1]).join(', ')+'.':'')+(S.nav?' Açarsan şu anki sürüşün biter.':'');
- $('offerGo').textContent='Aynı rotayı aç';$('offerGo').onclick=()=>odaAc(r);$('offerB').onclick=()=>odaAc(r,1);show('offerB',true);show('offer',true);say('Odaya rota geldi. '+r.f.n+'.')};
+ if(r.x||OG.t&&odaDene())return;odaTeklif(r)}
 async function odaRotaSet(f){const o=odaNow(),c=T.code;if(!o)return;if(!odaYon()){msg('Odanın rotasını yalnızca yönetici belirler.');return}const r={i:o.y.length-1,t:Math.max(Date.now(),(o.r?.t||0)+1),by:myName(),...(f?{f}:{x:1})};r.s=await yoSign(rMsg(c,r));if(T.code!==c)return;if(f&&f.s.length>15e4){msg('Bu rota odaya koymak için çok uzun.');return}
  if(!odaRotaPut(T.code,r)){msg('Telefonda yer kalmadığı için odaya konamadı.');return}const n=yoSend();odaUI();msg(f?'Odanın rotası: '+f.n+'. '+(n?n+' kişiye ulaştı. ':'')+'Sonradan bağlanan da görecek.':'Odanın rotası kaldırıldı.',8000)}
 $('sendRide').onclick=()=>{const r=S.routes[S.mode];if(!r||!T.on)return;const o=odaNow();if(o?.r?.f&&!confirm('Odanın rotası "'+o.r.f.n+'" yerine "'+S.destName+'" olsun mu? Herkeste değişir.'))return;const L=S.stops.map(s=>r.stops?.find(x=>dist(x.c,s.c)<5)).filter(Boolean);odaRotaSet({...favPack(r,S.destName),d:L.map(x=>[x.c.map(v=>+v.toFixed(6)),cleanName(x.n)||'Mola',+Math.min(1,x.at/r.len).toFixed(6)])})};
@@ -52,6 +65,7 @@ function odaUI(){for(const id of YO.K.keys())if(!T.links.has(id))YO.K.delete(id)
  const G=me?[...T.links].filter(([id,c])=>c.open&&YO.K.has(id)&&YO.K.get(id)!==YO.k):[];$('odaY').replaceChildren(el('p',0,!T.on?'':me?'Yönetici sensin. Rotayı ve molaları sen belirlersin.':yo?'Yönetici: '+yo.n:'Yönetici henüz bağlanmadı.'),...(G.length?[(()=>{const d=el('details'),s=el('summary',0,'Yöneticiliği devret'),w=el('div','row');w.append(...G.map(([id,c])=>b(c.fname,()=>odaDevret(id))));d.append(s,w);return d})()]:[]))}
  $('talkH').textContent=T.on&&odaNow()?.n?odaNow().n:'Grup sohbeti';$('mk').textContent=L.length?'Yeni grup kur':'Grup kur';$('mk').classList.toggle('main',!L.length)}
 $('odaAd').onchange=()=>{if(!T.on)return;const n=odaName($('odaAd').value);odaPut(T.code,n);if(n)toAll({f:'ad',n,y:1});odaUI()};
+$('odaBas').checked=odaBas();$('odaBas').onchange=e=>store.set('odaBas',e.target.checked?'1':'0');
 $('odaOto').checked=odaAuto();$('odaOto').onchange=e=>store.set('odaOto',e.target.checked?'1':'0');
 // Açılışta geri bağlan: mikrofon kapalı başlar, haberi olmadan kimse duyulmaz
 async function odaBack(){const c=store.get('odaSon');if(!c||!odaAuto()||T.on||/#g=/i.test(location.hash)||!odaAll().some(x=>x.c===c))return;

@@ -57,6 +57,12 @@ Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi)
 
 QR iki yolu birden bildirince (`action=73`) uygulama 15 saniyede vazgeçiyor, adresten katılmayı hiç denemiyordu. Yeni sıra: ara, motoru adından veya adresinden bul, aramayı durdur, yarım kalan daveti temizle, adresten katıl, olmazsa ağ adıyla; 60 saniye yineler, sonra normal Wi-Fi. Son denemenin kaydı uygulama kapansa da durur, "Kaydı kopyala" ile alınır.
 
+Arama: TomTom anahtarı olan telefonda TomTom araması da kullanılır (sokak, kapı numarası, işletme). Yazarken yalnızca Photon bulamazsa sorulur. Hiçbiri bulamazsa yazılan ilçenin haritası önerilir. Kısaltmalar (`sok.`, `cad.`, `mah.`) tanınır.
+
+Grup: sürerken durup 2 dakika kıpırdamayan arkadaş, yeniden yola çıkışı ve 3 dakikadır haber alınamayan arkadaş söylenir (`src/friends.js`, `izGel`, `izBak`). Yanında ya da varış yerinde duran için susar.
+
+Gruba katılınca yöneticinin rotası kendiliğinden başlar; gruptayken yeni rota gelirse 10 saniye geri sayar (`odaBasla`, `odaTeklif`, test: `node test/odabas.js`). Başka yere giden, 12 saatten eski rota ve yönetici hariç. Mikrofon izni olmayan gruba sessiz girer.
+
 ## 1.9.1: Gerçek motorun QR'ı
 
 450CL-C'nin gerçek ekranı: ters renkli, 49×49, en düşük hata düzeltme (L), model kodu 66660734, `action=73`. Karanlıkta parlayıp bulanıklaşınca hazır okuyucular QR'ı bulup içini yanlış okuyor. `src/qrzor.js` parlak kareyi bulur, ızgarayı sabit desenlere oturtur, bulanıklığı o desenlerden öğrenip geri alır. Kamera: arka kamera zorlanır, 2x yakınlaşır, parlaklığı kısar. Testteki `motor-*.jpg` görüntüleri yapaydır, bilgileri uydurmadır.

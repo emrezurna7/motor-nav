@@ -123,3 +123,4 @@ body:not([data-view=home]) #tabs{display:none}
 #odaR h3{margin:10px 0 2px}#odaR p,#odaY p{margin:4px 0;color:var(--dim)}#odaR .row{margin:8px 0}#odaY summary{padding:10px 0;font-weight:700;color:var(--acc)}#odaY .row{flex-wrap:wrap;margin-bottom:8px}
 #odaR .row .main,#offer .row .main{margin:0}#offer .row+.row{margin-top:10px}@media(max-width:420px){#fabs{gap:8px}#talkBtn.live{padding-inline:12px}}
 #surumNote{width:100%;margin-top:12px;justify-content:flex-start;background:var(--acc);color:var(--on)}#surumL{margin:12px 0;padding-left:20px;font-size:17px;line-height:1.45}#surumL li{margin:6px 0}
+#msg button{display:block;margin:10px 0 2px;min-height:52px;padding:8px 20px}

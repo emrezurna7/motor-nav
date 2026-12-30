@@ -70,7 +70,7 @@ async function ekTiles(c){const n=16384,x=(c[0]+180)/360*n,s=Math.sin(c[1]*rad),
  for(const dx of[0,-.45,.45])for(const dy of[0,-.45,.45]){const a=Math.floor(x+dx),b=Math.floor(y+dy),k=a+'/'+b;if(EK.sent.has(k))continue;EK.sent.add(k);if(EK.sent.size>30)EK.sent=new Set([...EK.sent].slice(-12));
   offLoad(tileUrl(14,a,b)).then(r=>r.arrayBuffer()).then(q=>{if(EK.on)N.dashDraw('karo',JSON.stringify(mvt(q)),a,b)}).catch(()=>setTimeout(()=>EK.sent.delete(k),10000))}}
 // ---- sürüş bilgisi: telefonda ne yazıyorsa motorda da o yazar
-function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme==='dark'?1:0,s:n?$('speed').firstChild.textContent:String(Math.round((S.spd||0)*3.6)),w:$('msg').hidden?'':$('msg').textContent};
+function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme==='dark'?1:0,s:n?$('speed').firstChild.textContent:String(Math.round((S.spd||0)*3.6)),w:$('msg').hidden?'':$('msg').firstChild?.data||''};
  const q=n?p&&[p.lng,p.lat]:S.pos;if(q){o.x=+q[0].toFixed(6);o.y=+q[1].toFixed(6)}o.h=Math.round((n?n.hd:S.hd)||0);
  if(n){o.nav=1;const m=n.r.man,k=m.findIndex((m,i)=>i>0&&m.at>n.at+3),a=m[k]||m[m.length-1];o.t=a.type;o.d=$('dist').textContent;o.r=$('road').textContent;if(!$('then').hidden&&m[k+1]){o.nt=m[k+1].type;o.n=fD(m[k+1].at-a.at)+' sonra'}
   if(!$('limit').hidden)o.l=$('limit').textContent.trim();if($('speed').classList.contains('over'))o.o=1;const e=$('eta');o.e=e.firstChild?.textContent||'';o.k=e.querySelector('small')?.textContent||''}

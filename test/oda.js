@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),ass
 const srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(html)}).listen(0),b=await chromium.launch({args:['--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream']}),errs=[];
 const mk=async n=>{const c=await b.newContext({viewport:{width:390,height:844},permissions:['microphone','geolocation'],geolocation:{longitude:29,latitude:41}}),p=await c.newPage();p.on('pageerror',e=>errs.push(n+': '+e.message));p.on('dialog',d=>d.accept());
  await p.route('**/*',r=>/127\.0\.0\.1|localhost/.test(r.request().url())?r.continue():r.fulfill({headers:{'access-control-allow-origin':'*'},json:{version:8,sources:{},layers:[]}}));
- await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction(()=>S.pos);await p.click('#talkBtn');await p.fill('#nick',n);return p};
+ await p.goto('http://localhost:'+srv.address().port);await p.evaluate(()=>{store.set('odaBas','0');$('odaBas').checked=false});await p.waitForFunction(()=>S.pos);await p.click('#talkBtn');await p.fill('#nick',n);return p};
 const [a,d,e]=await Promise.all(['Ali','Deniz','Ece'].map(mk));
 await a.click('#mk');await a.waitForFunction(()=>T.peer?.open&&odaYon());const code=await a.textContent('#code');
 const join=async p=>{await p.evaluate(c=>joinGroup(c),code);await p.waitForFunction(()=>odaNow()?.y&&T.links.size>0,null,{timeout:20000})};

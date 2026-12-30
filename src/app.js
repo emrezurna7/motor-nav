@@ -46,7 +46,7 @@ map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
  map.addSource('yk',{type:'geojson',data:EMPTY});map.addLayer({id:'yk',type:'line',source:'yk',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round'},paint:{'line-color':['match',['get','c'],1,dk?'#8a63b8':'#a986dc',2,dk?'#b48cf0':'#7a35c4',3,dk?'#e6d4ff':'#430a78','#f08c00'],'line-width':['interpolate',['linear'],['zoom'],10,2,17,7]}},'alt');map.addLayer({id:'ykp',type:'circle',source:'yk',filter:['==',['geometry-type'],'Point'],paint:{'circle-color':'#ffc21a','circle-stroke-color':'#14181c','circle-stroke-width':1.5,'circle-radius':['interpolate',['linear'],['zoom'],10,2,17,8]}},'alt');if(typeof ykDraw==='function')try{ykDraw()}catch{}
  draw();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)});
 let msgT;
-function msg(t,ms=6000){clearTimeout(msgT);$('msg').textContent=t;show('msg',!!t);if(t&&ms)msgT=setTimeout(()=>show('msg',false),ms)}
+function msg(t,ms=6000,ad,fn){clearTimeout(msgT);$('msg').textContent=t;if(ad){const b=el('button',0,ad);b.onclick=()=>{msg('');fn()};$('msg').append(b)}show('msg',!!t);if(t&&ms)msgT=setTimeout(()=>show('msg',false),ms)}
 function sheet(){const v=document.body.dataset.view,e=$(v);document.body.style.setProperty('--sheet',(e?e.offsetHeight:0)+'px');document.body.style.setProperty('--turn',$('turn').offsetHeight+'px')}
 function view(v){document.body.dataset.view=v;for(const x of['home','plan','nav'])show(x,x===v);show('turn',v==='nav');show('search',v!=='nav');if(v==='home')planOpen(false);if(v==='nav')show('results',false);sheet()}
 const ico=(e,id,t)=>{e.innerHTML='<svg class="i"><use href="#i-'+id+'"/></svg>'+(t?'<span>'+t+'</span>':'')};
@@ -83,17 +83,17 @@ if(heading!=null){pt.heading=Math.round(heading)%360;pt.heading_tolerance=60}
 const nomi=(q,c)=>getJSON('https://nominatim.openstreetmap.org/search?format=geojson&limit=6&addressdetails=1&accept-language=tr&q='+encodeURIComponent(q)+'&viewbox='+[c[0]-.7,c[1]+.5,c[0]+.7,c[1]-.5].map(x=>x.toFixed(2)))
  .then(j=>({features:j.features.map(f=>{const p=f.properties,a=p.address||{};return{geometry:f.geometry,properties:{name:p.name||p.display_name.split(',')[0],street:a.road,district:a.suburb||a.town,city:a.city||a.province,state:a.state,country:a.country,countrycode:a.country_code}}})}));
 const photon=(q,c,ms=5000)=>getJSON(API.geo+'?limit=6&q='+encodeURIComponent(q)+'&lat='+c[1].toFixed(2)+'&lon='+c[0].toFixed(2)+'&zoom=10&location_bias_scale=0.6',{},ms); // yakınlık ağır basmasın: uzaktaki şehir de bulunsun
-function showPlaces(j){const seen=new Set(),rows=[];
+function showPlaces(j,ek){const seen=new Set(),rows=[];
  for(const f of j.features){const p=f.properties,name=p.name||[p.street,p.housenumber].filter(Boolean).join(' '),sub=[...new Set([p.street,p.district,p.city,p.state,/^(TR|)$/i.test(p.countrycode||'')?'':p.country])].filter(x=>x&&x!==name).join(', ');
   if(!name||seen.has(name+sub))continue;seen.add(name+sub);
   rows.push(placeRow('search',name,sub,()=>{show('results',false);$('q').blur();setDest(f.geometry.coordinates,name)}))}
- listResults(rows);return rows.length}
+ if(ek)rows.push(ek);listResults(rows);return rows.length}
 
 // ---- planlama
 $('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;clearTimeout(sugT);$('q').blur();msg('Aranıyor…',0);
  try{const c=origin()||map.getCenter().toArray();
   const j=await yerAra(q,c);msg('');
-  if(!showPlaces(j))msg('Sonuç yok. İlçe veya şehir adını da ekle.');
+  if(!showPlaces(j,j.servis||j.tam?null:ilceSatir(q,c)))msg('Sonuç yok. İlçe veya şehir adını da ekle.');else if(!j.iyi&&!tomVar())msg('Tam bu adres açık haritada yok. Ayarlar > Canlı trafik ve hız kısmına TomTom anahtarı girersen daha çok sokak ve kapı numarası bulunur.',9000);
  }catch{msg('Arama yapılamadı. İnternetini kontrol edip tekrar dene.')}};
 const origin=()=>S.manual||S.pos;
 function setDest(c,name,o){if(!S.adding)S.fixed=null;if(S.adding){addStop(c,name);return}const k=S.saving;S.stops=o?.stops||[];S.via=o?.via||null;
