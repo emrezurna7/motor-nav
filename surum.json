@@ -1,11 +1,15 @@
 {
- "kod": 17,
- "ad": "1.9.1",
- "sha": "1628553e7205d5da1d238534dc90fcc90d94324ad193d08a805b16d86f5ffebb",
+ "kod": 18,
+ "ad": "1.9.2",
+ "sha": "a128b7fe41f68248f9b63d94becec7ec6c561976c5090745fd552c3a9a2b3904",
  "mb": 1.2,
  "yeni": [
-  "Parlak ve bulanık görünen motor ekranı QR'ını okuyan yeni okuyucu",
-  "QR okuturken arka kamera seçilir, kamera değiştirme düğmesi eklendi",
-  "QR kamerasında kendiliğinden yakınlaştırma ve parlaklık ayarı"
+  "Motorun Wi-Fi ağına daha sağlam bağlanma",
+  "Yazım hatası olsa da en yakın benzinlik, eczane, hastane, ATM",
+  "Sürerken yakınlaştırınca harita geri kaçmaz, yer ve AVM adları gece de görünür",
+  "Aynı yoldan dönüş seçeneği",
+  "Gruba katılınca yöneticinin rotası kendiliğinden açılır",
+  "Duran veya haber alınamayan arkadaş için uyarı",
+  "Sokak ve kapı numarası araması, alt çubukta QR"
  ]
 }
