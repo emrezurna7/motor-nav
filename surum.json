@@ -1,14 +1,15 @@
 {
- "kod": 11,
- "ad": "1.8",
- "sha": "46f031932121bfc39450adde17c9464cf7c91dc1b2de7677b6f2ae6828ecd50d",
- "mb": 0.6,
+ "kod": 16,
+ "ad": "1.9",
+ "sha": "16801308f93420f416c017e923e22cf9416fa5569f87970f0956cb29f43ddee8",
+ "mb": 1.2,
  "yeni": [
-  "Uygulama yeni sürümü kendisi haber verir ve kurar",
-  "Kalıcı odalar, oda yöneticisi ve herkeste aynı rota",
-  "Virajlı, deniz ve doğa manzaralı tur önerileri",
-  "Yazım hatasını düzelten arama",
-  "Hava durumu ICON-EU modelinden",
-  "Köprü ve otoyol ücretleri kendiliğinden yenilenir"
+  "Motorun QR'ını çok daha iyi okuyan yeni kamera okuyucu",
+  "Yakında benzinlik, servis, lastikçi ve park bulma",
+  "Hazır güzel rotalar ve rotayı bağlantıyla paylaşma",
+  "Sürüş izini kaydetme ve GPX olarak alma",
+  "Kapalı yolları ve şehir içini dolanan rota",
+  "Yan rüzgâr uyarısı, haritada hava durumu ve pil tasarrufu",
+  "Grupta tek dokunuşla hazır mesaj"
  ]
 }
