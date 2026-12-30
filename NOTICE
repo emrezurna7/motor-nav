@@ -15,9 +15,11 @@ OpenCfMoto (AGPL-3.0-or-later), https://github.com/zanderp/open-cfmoto
   DashQr.java, DashVideo.java. Önceki katkıcılar: coletz/dcoletto, richardbizik,
   BojanJ, ionutradu252, eugen0309.
 
-Belge olarak yararlanılan
--------------------------
-MOTO-HUB (AGPL-3.0), https://github.com/vincenzobpt/moto-hub (akış sözleşmesi belgesi)
+MOTO-HUB (AGPL-3.0-only), https://github.com/vincenzobpt/moto-hub
+  Copyright (C) 2026 Vincenzo Buonomano ve MOTO-HUB katkıcıları.
+  Wi-Fi Direct katılma sırası (TBoxWifiDirectConnector) Java'ya uyarlandı ve
+  Aralık 2026'da değiştirildi: DashWifi.java. Bu dosya, dolayısıyla uygulamanın
+  bütünü AGPL sürüm 3 ile dağıtılır. Akış sözleşmesi belgesinden de yararlanıldı.
 
 Kütüphaneler
 ------------

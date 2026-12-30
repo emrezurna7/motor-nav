@@ -285,9 +285,9 @@ body:not([data-view=home]) #tabs{display:none}
 <section id="rapor" class="panel page" aria-label="Sürüş raporu" hidden><header class="head"><button id="raporX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2 id="raporH">Sürüş raporu</h2></header><div id="raporBody"></div></section>
 <section id="bike" class="panel page tabp" aria-label="Motorum" hidden><header class="head"><h2>Motorum</h2><button id="bikeX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="bikeBody"></div></section>
 <section id="ekran" class="panel page" aria-label="Motor ekranı" hidden><header class="head"><button id="ekX" class="ic" aria-label="Geri"><svg class="i"><use href="#i-back"/></svg></button><h2>Motor ekranı</h2></header>
- <p id="ekState" role="status" hidden></p>
+ <p id="ekState" role="status" hidden></p><div id="ekHata" class="box" hidden><p>Kayıt, bağlantının nerede takıldığını gösterir. Kopyalayıp geliştiriciye gönder. İçinde ağ şifresi yok.</p><button id="ekKop">Kaydı kopyala</button></div>
  <div id="ekApp"><button id="ekScan" class="main"><svg class="i"><use href="#i-qr"/></svg>Motorun QR’ını okut</button><button id="ekAgain">Son motora yeniden bağlan</button><button id="ekStop" class="main">Bağlantıyı kes</button><button id="ekPick">Fotoğraftan oku</button><input type="file" id="ekFile" accept="image/*" hidden>
- <h3>Nasıl bağlanır</h3><ol class="box"><li>CFMOTO uygulaması açıksa tamamen kapat.</li><li>Motorda MotoPlay sayfasını aç, QR ekranda kalsın.</li><li>QR’ı buradan okut ve telefonun sorduğu izinleri ver.</li><li>Ekran gelince haritada yol tarifini başlat.</li></ol>
+ <h3>Nasıl bağlanır</h3><ol class="box"><li>CFMOTO uygulamasını zorla durdur: telefonda Ayarlar > Uygulamalar > CFMOTO. Arkada açık kalırsa bağlantıyı bırakmaz.</li><li>Motorda MotoPlay sayfasını aç, QR ekranda kalsın.</li><li>QR’ı buradan okut ve telefonun sorduğu izinleri ver.</li><li>Ekran gelince haritada yol tarifini başlat.</li></ol>
  <h3>Ayar</h3><div class="box"><label>Kenar boşluğu<select id="ekMar"><option value="0">Yok</option><option value="4">Az</option><option value="8">Orta</option><option value="14">Çok, yuvarlak ekran</option></select></label><p>Yazıların kenarı motorda kesiliyorsa artır.</p></div>
  <h3>QR okunmuyorsa</h3><div class="box"><p>QR’ı telefonun kendi kamerasıyla veya Google Lens ile okut, çıkan yazıyı kopyala ve buraya yapıştır. Bu yazıda motorun ağ şifresi var, kimseye gönderme.</p><input id="ekMetin" placeholder="http://…ssid=…" aria-label="QR’daki yazı" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="ekMetinB">Bu yazıyla bağlan</button></div><h3>Çalışmazsa</h3><div class="box"><p>Kayıt, bağlantının nerede takıldığını gösterir. İçinde ağ şifresi yoktur.</p><button id="ekLog">Bağlantı kaydını gönder</button></div></div>
  <p id="ekWeb" hidden>Motorun ekranına yalnızca Android uygulaması bağlanabilir. iPhone’da ve tarayıcıda çalışmaz.</p></section>
@@ -1673,7 +1673,7 @@ const QZ=(()=>{
 const EK={on:false,st:'',sent:new Set(),route:null,cam:null,loop:0};
 const ekOk=()=>!!(N&&N.dash);
 __est.ekran=(s,t)=>{const was=EK.st;EK.st=s;EK.on=s!=='hata';if(!EK.on)EK.sent.clear();ekUI(t);if(EK.on)ekPush();if(s==='yayin'&&was!==s)msg('Navigasyon motorunun ekranında.');else if(s==='hata'&&$('ekran').hidden)msg('Motor ekranı: '+t,9000)};
-function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
+function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekHata',EK.st==='hata'&&!!N?.copyLog);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
 function ekOpen(){show('ekran',true);const a=ekOk();show('ekApp',a);show('ekWeb',!a);$('ekMar').value=store.get('ekMar')||'0';ekUI()}
 const qrNe=t=>/downsdk|\/down\b|download/i.test(t)?'Bu, uygulama indirme QR’ı; bağlantı QR’ı değil.':/vin:|engine:/i.test(t)?'Bu, motorun kimlik QR’ı; bağlantı QR’ı değil.':/action=128|[?&]bm=/i.test(t)?'Motor, telefonun kendi internet paylaşımına bağlanmak istiyor. Bu bağlantı QR’ı henüz desteklenmiyor.':'Bu QR bağlantı QR’ı değil.';
 function ekGo(raw){ // yalnızca bağlantı bilgisi olan QR
@@ -1750,7 +1750,7 @@ function ekPush(){if(!EK.on)return;const r=S.nav?.r||null;if(r!==EK.route){EK.ro
  const o=ekState(),t=JSON.stringify(o);if(t!==EK.last){EK.last=t;N.dashDraw('durum',t,0,0)}if(o.x)ekTiles([o.x,o.y])}
 setInterval(ekPush,1000);new MutationObserver(ekPush).observe($('msg'),{attributes:true,childList:true});
 $('ekX').onclick=()=>show('ekran',false);$('ekScan').onclick=ekScan;$('ekStop').onclick=ekStop;$('ekAgain').onclick=()=>ekGo(store.get('ekQr'));$('taraX').onclick=()=>{const s=EK.cam&&EK.say;camStop();if(s)ekUI('QR okunamadı ('+s+'). Aşağıdaki “QR okunmuyorsa” bölümünü dene.')};$('ekMetinB').onclick=()=>{const u=qrAdres($('ekMetin').value);if(!u){ekUI('Bu yazıda motorun ağ bilgisi yok. QR’dan çıkan yazının tamamını yapıştır.');$('ekState').scrollIntoView({block:'center'});return}$('ekMetin').value='';ekGo(u);$('ekState').scrollIntoView({block:'center'})};$('ekPick').onclick=()=>$('ekFile').click();$('ekFile').onchange=e=>{ekFile(e.target.files[0]);e.target.value=''};
-$('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();
+$('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();$('ekKop').onclick=()=>{N.copyLog();msg('Kayıt kopyalandı. Mesaja yapıştırabilirsin.')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&EK.cam)camStop()});
 'use strict';
 // Tur önerileri: başladığın yere dönen virajlı, deniz manzaralı ve doğa manzaralı rotalar. Deniz, göl ve orman harita karolarından okunur.
@@ -1978,7 +1978,7 @@ async function planEk(from){await sehirDis(from);await kapaliPlan(from)}
 setTimeout(linkBas);
 'use strict';
 // Güncelleme (yalnızca APK): surum.json yeni sürümü söyler, indirip kurmayı telefon tarafı yapar. Sürüşte haber verilmez.
-const SURUM={"kod":17,"ad":"1.9.1"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
+const SURUM={"kod":18,"ad":"1.9.2"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
 const suOk=x=>!!x&&Number.isInteger(x.kod)&&x.kod>0&&/^[\d.]{1,12}$/.test(x.ad)&&/^[0-9a-f]{64}$/.test(x.sha)&&Array.isArray(x.yeni);
 const suYeni=()=>{const x=load('surum',null)?.x;return N?.update&&suOk(x)&&x.kod>SURUM.kod?x:null};
 const SU={is:'',t:0};

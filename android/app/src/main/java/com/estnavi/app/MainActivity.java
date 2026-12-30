@@ -438,8 +438,9 @@ public class MainActivity extends Activity implements LocationListener {
             catch (org.json.JSONException e) { android.util.Log.w("EST", "ekran verisi", e); }
         }
         @JavascriptInterface public void update(int code, String sha) { ui.post(() -> updater.start(code, sha)); }
-        @JavascriptInterface public String dashLog() { return Dash.logs(); }
-        @JavascriptInterface public void shareLog() { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Dash.logs()), "Kaydı gönder"))); }
+        @JavascriptInterface public void copyLog() { ui.post(() -> getSystemService(android.content.ClipboardManager.class).setPrimaryClip(android.content.ClipData.newPlainText("EST Navi", Dash.logs(MainActivity.this)))); }
+        @JavascriptInterface public String dashLog() { return Dash.logs(MainActivity.this); }
+        @JavascriptInterface public void shareLog() { ui.post(() -> startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, Dash.logs(MainActivity.this)), "Kaydı gönder"))); }
         @JavascriptInterface public void level(double v) { ui.post(() -> { android.view.WindowManager.LayoutParams p = getWindow().getAttributes(); float b = v < 0 ? -1f : (float) Math.max(.05, Math.min(1, v)); if (p.screenBrightness != b) { p.screenBrightness = b; getWindow().setAttributes(p); } }); }
         @JavascriptInterface public void askSms() { ui.post(() -> { if (!has(Manifest.permission.SEND_SMS)) requestPermissions(new String[]{Manifest.permission.SEND_SMS}, 3); }); }
         @JavascriptInterface public void dial(String n) { ui.post(() -> { try { startActivity(new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n))); } catch (ActivityNotFoundException ignored) {} }); }

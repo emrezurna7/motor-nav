@@ -29,13 +29,18 @@ final class Dash implements DashLink.Host {
     void start() { main.start(); }
     void stop() { on = false; DashWifi w = wifi; if (w != null) w.cancel(); DashLink l = link; if (l != null) l.close(); main.interrupt(); }
 
-    static String logs() { synchronized (LOG) { return String.join("\n", LOG); } }
+    static String logs(Context c) { // uygulama kapatılıp açılsa da son denemenin kaydı durur
+        synchronized (LOG) { if (!LOG.isEmpty()) return String.join("\n", LOG); }
+        try { return new String(java.nio.file.Files.readAllBytes(kayit(c).toPath()), java.nio.charset.StandardCharsets.UTF_8); } catch (java.io.IOException e) { return "Henüz bağlantı denemesi yok."; }
+    }
+    private static java.io.File kayit(Context c) { return new java.io.File(c.getFilesDir(), "motor-kayit.txt"); }
+    private void sakla() { String t; synchronized (LOG) { t = String.join("\n", LOG); } try { java.nio.file.Files.write(kayit(c).toPath(), t.getBytes(java.nio.charset.StandardCharsets.UTF_8)); } catch (java.io.IOException ignored) {} }
     @Override public void log(String t) {
         if (!qr.pwd.isEmpty()) t = t.replace(qr.pwd, "***");
         android.util.Log.i("ESTDASH", t);
         synchronized (LOG) { LOG.add(new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date()) + " " + t); while (LOG.size() > 1500) LOG.poll(); }
     }
-    private void say(String s, String t) { if (on) { log("durum " + s + ": " + t); out.state(s, t); } }
+    private void say(String s, String t) { if (on) { log("durum " + s + ": " + t); sakla(); out.state(s, t); } }
 
     private void run() {
         log("---- EST Navi, " + Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE + ", model=" + qr.model + " action=" + qr.action + " ağ=" + qr.ssid.replaceAll("[0-9A-Fa-f]{4}$", "****"));
@@ -58,14 +63,14 @@ final class Dash implements DashLink.Host {
             }
         } catch (InterruptedException ignored) {}
         finally { leave(); DashVideo v = video; video = null; if (v != null) v.close(); mc.release(); wl.release(); }
-        boolean mine = on; on = false; log("kapandı");
+        boolean mine = on; on = false; log("kapandı"); sakla();
         if (mine) out.state("hata", end == null ? "Bağlantı kapandı." : end);
     }
     private void leave() { DashLink l = link; link = null; if (l != null) l.close(); DashWifi w = wifi; wifi = null; if (w != null) w.leave(); }
 
     private void session() throws Exception {
         say("wifi", "Motorun ağına bağlanılıyor…");
-        InetAddress me, bike; DashWifi w = new DashWifi(c, this::log);
+        InetAddress me, bike; DashWifi w = new DashWifi(c, this::log, t -> say("wifi", t));
         if (!qr.ip.isEmpty() && emulator()) { me = InetAddress.getByName("127.0.0.1"); bike = InetAddress.getByName(qr.ip); } // yalnızca emülatör testi
         else { wifi = w; w.join(qr); me = w.me; bike = w.bike; }
         DashLink l = link = new DashLink(this, me, bike); l.listen();

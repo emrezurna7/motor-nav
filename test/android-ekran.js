@@ -14,7 +14,8 @@ const QR='http://www.carbit.com.cn/down/?modelid=66660736&action=8&ssid=DIRECT-g
  
  assert.equal(await ev("qrLoad().then(()=>!!EK.zx)"),true,'QR okuyucu (ZXing) APK içinde açılmadı');
  // gerçek Wi-Fi Direct yolu: motor yokken çökmeden anlaşılır biçimde bitmeli (durdurarak kısa kes)
- await ev("ekOpen();ekGo("+JSON.stringify(QR)+");0");await sleep(6000);console.log('motor yokken:',await ev("EK.st+' | '+$('ekState').textContent"));await ev("ekStop();0");await sleep(1500);console.log(await ev("N.dashLog()"));assert(!(await ev("N.dashLog()")).includes('Ab12Cd34'),'şifre kayıtta');
+ const G=QR.replace('66660736','66660734').replace('action=8','action=73');await ev("ekOpen();ekGo("+JSON.stringify(G)+");0");await until("/Motorun ağına giriliyor/.test($('ekState').textContent)",25);await sleep(22000);console.log('motor yokken:',await ev("EK.st+' | '+$('ekState').textContent"));await ev("ekStop();0");await sleep(1500);console.log(await ev("N.dashLog()"));assert(!(await ev("N.dashLog()")).includes('Ab12Cd34'),'şifre kayıtta');
+ {const k=await ev("N.dashLog()");for(const x of['arama','aramayı durdur','ağ adıyla katıl','kapandı'])assert(k.includes(x),'katılma sırasında yok: '+x);assert(k.indexOf('aramayı durdur')<k.indexOf('ağ adıyla katıl'),'arama durmadan katılıyor');assert(sh('run-as com.estnavi.app cat files/motor-kayit.txt 2>/dev/null || echo yok').length>0);await ev("N.copyLog();0")}
  const g=setInterval(()=>{try{adb('emu','geo','fix','29.0253','40.9903')}catch{}},1500);await until('!!S.pos',40);clearInterval(g);
  await ev("closePages();setDest([29.0290,41.0003],'Test');0");await until("!$('go').disabled",60);await ev("begin(true);0");await sleep(3000);
  for(const p of[10920,10921,10922])adb('forward','tcp:'+p,'tcp:'+p);

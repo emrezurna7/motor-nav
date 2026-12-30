@@ -53,6 +53,10 @@ Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık 
 
 Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
 
+## 1.9.2: Motorun ağına katılma
+
+QR iki yolu birden bildirince (`action=73`) uygulama 15 saniyede vazgeçiyor, adresten katılmayı hiç denemiyordu. Yeni sıra: ara, motoru adından veya adresinden bul, aramayı durdur, yarım kalan daveti temizle, adresten katıl, olmazsa ağ adıyla; 60 saniye yineler, sonra normal Wi-Fi. Son denemenin kaydı uygulama kapansa da durur, "Kaydı kopyala" ile alınır.
+
 ## 1.9.1: Gerçek motorun QR'ı
 
 450CL-C'nin gerçek ekranı: ters renkli, 49×49, en düşük hata düzeltme (L), model kodu 66660734, `action=73`. Karanlıkta parlayıp bulanıklaşınca hazır okuyucular QR'ı bulup içini yanlış okuyor. `src/qrzor.js` parlak kareyi bulur, ızgarayı sabit desenlere oturtur, bulanıklığı o desenlerden öğrenip geri alır. Kamera: arka kamera zorlanır, 2x yakınlaşır, parlaklığı kısar. Testteki `motor-*.jpg` görüntüleri yapaydır, bilgileri uydurmadır.

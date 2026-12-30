@@ -3,7 +3,7 @@
 const EK={on:false,st:'',sent:new Set(),route:null,cam:null,loop:0};
 const ekOk=()=>!!(N&&N.dash);
 __est.ekran=(s,t)=>{const was=EK.st;EK.st=s;EK.on=s!=='hata';if(!EK.on)EK.sent.clear();ekUI(t);if(EK.on)ekPush();if(s==='yayin'&&was!==s)msg('Navigasyon motorunun ekranında.');else if(s==='hata'&&$('ekran').hidden)msg('Motor ekranı: '+t,9000)};
-function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
+function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekHata',EK.st==='hata'&&!!N?.copyLog);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
 function ekOpen(){show('ekran',true);const a=ekOk();show('ekApp',a);show('ekWeb',!a);$('ekMar').value=store.get('ekMar')||'0';ekUI()}
 const qrNe=t=>/downsdk|\/down\b|download/i.test(t)?'Bu, uygulama indirme QR’ı; bağlantı QR’ı değil.':/vin:|engine:/i.test(t)?'Bu, motorun kimlik QR’ı; bağlantı QR’ı değil.':/action=128|[?&]bm=/i.test(t)?'Motor, telefonun kendi internet paylaşımına bağlanmak istiyor. Bu bağlantı QR’ı henüz desteklenmiyor.':'Bu QR bağlantı QR’ı değil.';
 function ekGo(raw){ // yalnızca bağlantı bilgisi olan QR
@@ -80,5 +80,5 @@ function ekPush(){if(!EK.on)return;const r=S.nav?.r||null;if(r!==EK.route){EK.ro
  const o=ekState(),t=JSON.stringify(o);if(t!==EK.last){EK.last=t;N.dashDraw('durum',t,0,0)}if(o.x)ekTiles([o.x,o.y])}
 setInterval(ekPush,1000);new MutationObserver(ekPush).observe($('msg'),{attributes:true,childList:true});
 $('ekX').onclick=()=>show('ekran',false);$('ekScan').onclick=ekScan;$('ekStop').onclick=ekStop;$('ekAgain').onclick=()=>ekGo(store.get('ekQr'));$('taraX').onclick=()=>{const s=EK.cam&&EK.say;camStop();if(s)ekUI('QR okunamadı ('+s+'). Aşağıdaki “QR okunmuyorsa” bölümünü dene.')};$('ekMetinB').onclick=()=>{const u=qrAdres($('ekMetin').value);if(!u){ekUI('Bu yazıda motorun ağ bilgisi yok. QR’dan çıkan yazının tamamını yapıştır.');$('ekState').scrollIntoView({block:'center'});return}$('ekMetin').value='';ekGo(u);$('ekState').scrollIntoView({block:'center'})};$('ekPick').onclick=()=>$('ekFile').click();$('ekFile').onchange=e=>{ekFile(e.target.files[0]);e.target.value=''};
-$('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();
+$('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();$('ekKop').onclick=()=>{N.copyLog();msg('Kayıt kopyalandı. Mesaja yapıştırabilirsin.')};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&EK.cam)camStop()});
