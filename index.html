@@ -1914,7 +1914,7 @@ async function planEk(from){await sehirDis(from);await kapaliPlan(from)}
 setTimeout(linkBas);
 'use strict';
 // Güncelleme (yalnızca APK): surum.json yeni sürümü söyler, indirip kurmayı telefon tarafı yapar. Sürüşte haber verilmez.
-const SURUM={"kod":14,"ad":"1.9"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
+const SURUM={"kod":15,"ad":"1.9"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
 const suOk=x=>!!x&&Number.isInteger(x.kod)&&x.kod>0&&/^[\d.]{1,12}$/.test(x.ad)&&/^[0-9a-f]{64}$/.test(x.sha)&&Array.isArray(x.yeni);
 const suYeni=()=>{const x=load('surum',null)?.x;return N?.update&&suOk(x)&&x.kod>SURUM.kod?x:null};
 const SU={is:'',t:0};
