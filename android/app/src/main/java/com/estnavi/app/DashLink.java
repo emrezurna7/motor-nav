@@ -37,6 +37,7 @@ final class DashLink implements Closeable {
     private volatile boolean on = true;
     volatile long lastFrame, lastClosed;
     volatile int frames, w = 800, h = 384;
+    private int infos;
 
     DashLink(Host host, InetAddress me, InetAddress bike) { this.host = host; this.me = me; this.bike = bike; }
 
@@ -126,7 +127,10 @@ final class DashLink implements Closeable {
         javax.crypto.Cipher c = javax.crypto.Cipher.getInstance("RSA/ECB/PKCS1Padding"); c.init(javax.crypto.Cipher.ENCRYPT_MODE, keys.getPrivate());
         Base64.Encoder b = Base64.getEncoder();
         // Bilinen modeller: 450CL-C ve eski kuşak 0, öbürleri kendi değerini bekliyor
-        int f = j.optString("channel").equals("66660736") || j.optString("HUName").toUpperCase(Locale.ROOT).contains("48FB4C") ? 0 : j.optInt("supportFunction") == 128 ? 128 : 0;
+        boolean belli = j.optString("channel").equals("66660736") || j.optString("HUName").toUpperCase(Locale.ROOT).contains("48FB4C");
+        int f = belli || j.optString("channel").equals("66660734") ? 0 : j.optInt("supportFunction") == 128 ? 128 : 0;
+        if (!belli && frames == 0 && infos++ / 2 % 2 == 1) f = 128 - f; // görüntü hiç istenmediyse iki denemede bir öbür değeri dene
+        host.log("yanıt desteği " + f);
         JSONObject r = host.phone().put("pxcVersion", "1.0.2").put("phoneUUID", uuid).put("phoneOs", "Android").put("package", "com.cfmoto.cfmotointernational").put("versionCode", 126).put("token", 0)
             .put("pubkey", b.encodeToString(keys.getPublic().getEncoded())).put("encryptedHUID", id.isEmpty() ? "" : b.encodeToString(c.doFinal(id.getBytes(StandardCharsets.UTF_8))))
             .put("bluetoothName", "EST Navi").put("supportH264IFrame", true).put("supportFunction", f).put("supportSyncCorrectTime", false).put("appVersionFingerPrint", "estnavi");

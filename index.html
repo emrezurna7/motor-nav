@@ -121,7 +121,7 @@ body:not([data-view=home]) #tabs{display:none}
 #ekState{margin:12px 0 0;padding:14px 16px;border-radius:18px;background:var(--bg);font-weight:700;font-size:19px}#ekState[data-s=yayin]{background:#0b7a3b;color:#fff}#ekState[data-s=hata]{background:#b3160d;color:#fff}
 #ekApp>button{width:100%;min-height:56px;margin-top:12px}#ekApp>button:not(.main){background:var(--bg)}#ekScan .i{margin-right:10px;vertical-align:-5px}#ekran ol{padding-left:38px}#ekran li{margin:8px 0;font-size:17px;line-height:1.4}#ekran .box p{color:var(--dim)}#ekran .box>button{width:100%}
 #tara{position:absolute;z-index:19;top:0;right:0;bottom:0;left:0;background:#000;color:#fff}#tara video{position:absolute;width:100%;height:100%;object-fit:cover}.qrBox{position:absolute;left:50%;top:44%;width:min(74vw,46vh);height:min(74vw,46vh);transform:translate(-50%,-50%);border:4px solid #fff;border-radius:24px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
-#taraA{position:absolute;left:24px;right:24px;bottom:104px;display:flex;gap:14px;align-items:center}#taraA button{min-height:52px;margin:0;background:#fff;color:#14181c;border-radius:14px}#taraA button[aria-pressed=true]{background:#ffd54a}#taraA button[hidden],#taraA input[hidden]{display:none}#taraA input{flex:1;height:52px;margin:0;padding:0;accent-color:#fff;background:none}#ekMetin{width:100%;margin:10px 0}#taraP{position:absolute;left:24px;right:24px;bottom:172px;text-align:center;font-size:20px;font-weight:700;margin:0}#taraX{position:absolute;left:24px;right:24px;bottom:28px;min-height:64px;background:#fff;color:#14181c;font-size:20px;border-radius:18px}
+#taraA{position:absolute;left:24px;right:24px;bottom:104px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}#taraA button{min-height:52px;margin:0;background:#fff;color:#14181c;border-radius:14px}#taraA button[aria-pressed=true]{background:#ffd54a}#taraA button[hidden],#taraA input[hidden]{display:none}#taraA button{flex:1}#taraA input{flex:1 0 100%;order:-1;height:52px;margin:0;padding:0;accent-color:#fff;background:none}#ekMetin{width:100%;margin:10px 0}#taraP{position:absolute;left:24px;right:24px;top:48px;text-align:center;font-size:20px;font-weight:700;margin:0}#taraX{position:absolute;left:24px;right:24px;bottom:28px;min-height:64px;background:#fff;color:#14181c;font-size:20px;border-radius:18px}
 .ucr{padding:10px 0 12px;border-top:1px solid var(--line)}.box>.ucr:first-child,h4+.ucr{border-top:0}.ucr>div{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px;margin-top:6px}.ucr small{color:var(--dim)}.ucr.el small{color:var(--fg);font-weight:700}.ucr button{min-height:44px;font-size:15px;flex:none}#detayBody h4{margin:18px 0 0;font-size:18px}#detayBody p.bad,#ucretBody p.bad{color:var(--red)}[data-theme=dark] #detayBody p.bad,[data-theme=dark] #ucretBody p.bad{color:#ff9c93}
 .tbox .seg{margin:12px 0}.tbox .seg button{flex:1 1 auto;padding-inline:10px}.tbox>button{width:100%;margin-top:10px}.tbox .row select{flex:1;min-width:0}#tSug:not(:empty){margin-top:14px}#tSug small{display:block}.ride>.tpic{flex:none;width:64px;height:64px;border-radius:14px;background:var(--soft)}.box .tpic{background:var(--soft)}.tpic svg{display:block;width:64px;height:64px;fill:none;stroke:var(--acc);stroke-width:2.6;stroke-linejoin:round}.tpic circle{fill:var(--fg);stroke:var(--bg);stroke-width:2}
 .box .tbox .seg button:not([aria-pressed=true]){background:var(--soft)}
@@ -291,7 +291,7 @@ body:not([data-view=home]) #tabs{display:none}
  <h3>Ayar</h3><div class="box"><label>Kenar boşluğu<select id="ekMar"><option value="0">Yok</option><option value="4">Az</option><option value="8">Orta</option><option value="14">Çok, yuvarlak ekran</option></select></label><p>Yazıların kenarı motorda kesiliyorsa artır.</p></div>
  <h3>QR okunmuyorsa</h3><div class="box"><p>QR’ı telefonun kendi kamerasıyla veya Google Lens ile okut, çıkan yazıyı kopyala ve buraya yapıştır. Bu yazıda motorun ağ şifresi var, kimseye gönderme.</p><input id="ekMetin" placeholder="http://…ssid=…" aria-label="QR’daki yazı" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="ekMetinB">Bu yazıyla bağlan</button></div><h3>Çalışmazsa</h3><div class="box"><p>Kayıt, bağlantının nerede takıldığını gösterir. İçinde ağ şifresi yoktur.</p><button id="ekLog">Bağlantı kaydını gönder</button></div></div>
  <p id="ekWeb" hidden>Motorun ekranına yalnızca Android uygulaması bağlanabilir. iPhone’da ve tarayıcıda çalışmaz.</p></section>
-<section id="tara" aria-label="QR okut" hidden><video id="ekVid" playsinline muted></video><div class="qrBox"></div><p id="taraP" role="status"></p><div id="taraA"><button id="taraF" hidden aria-pressed="false">Işık</button><input type="range" id="taraZ" aria-label="Yakınlaştır" hidden></div><button id="taraX">Vazgeç</button></section>
+<section id="tara" aria-label="QR okut" hidden><video id="ekVid" playsinline muted></video><div class="qrBox"></div><p id="taraP" role="status"></p><div id="taraA"><button id="taraF" hidden aria-pressed="false">Işık</button><button id="taraK" hidden>Kamera değiştir</button><input type="range" id="taraZ" aria-label="Yakınlaştır" hidden></div><button id="taraX">Vazgeç</button></section>
 <section id="sos" role="alertdialog" aria-labelledby="sosT" hidden><h2 id="sosT"></h2><div id="sosN" role="timer"></div><p id="sosP" role="status"></p>
  <button id="sosNo">İyiyim, iptal et</button><div id="sosEnd" hidden><a id="sosSms" hidden>Yakınıma SMS yaz</a><button id="sosClose">Kapat</button></div><button id="sos112">112’yi ara</button></section>
 <section id="hazir" class="panel" aria-label="Hazır mesaj" hidden><header class="head"><h2>Gruba mesaj</h2><button id="hmX" class="ic" aria-label="Kapat"><svg class="i"><use href="#i-x"/></svg></button></header><div id="hmGrid"></div></section>
@@ -1621,6 +1621,53 @@ function yearCard(Z){const c=el('canvas','card'),x=c.getContext('2d'),F=(w,s)=>{
 function shareCard(c,y){const name='EST-Navi-'+y+'.png';if(N?.shareImage){N.shareImage(name,c.toDataURL('image/png').split(',')[1]);return}c.toBlob(async b=>{const f=new File([b],name,{type:'image/png'});try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e.name==='AbortError')return}const a=el('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);msg('Resim indirildi.')})}
 $('raporX').onclick=()=>show('rapor',false);const raporOpen=t=>{rapor(t);show('rapor',true);$('rapor').scrollTop=0};
 statInit();if(RP.first&&Object.keys(load('gun',{})).length)badges();freeUI();setTimeout(()=>{gezSync();const n=new Date(),y=String(n.getMonth()===11&&n.getDate()>=28?n.getFullYear():n.getMonth()===0&&n.getDate()<=15?n.getFullYear()-1:'');if(y&&store.get('ozet')!==y&&!S.nav&&!S.dest&&sumR(load('gun',{}),y+'-01-01',y+'-12-31').n){store.set('ozet',y);RP.yil=y;msg(y+' sürüş özetin hazır. Sürüşlerim, Yıl özeti bölümünden bak.',12000)}},6000);
+// Parlayan ve bulanık motor ekranı için zor QR: parlak kareyi bul, ızgarayı bilinen desenlere oturt, bulanıklığı o desenlerden öğrenip geri al.
+// Girdi gri görüntü; çıktı temiz modül ızgarası (n, bits) adayları. Çözmeyi ZXing yapar.
+const QZ=(()=>{
+ const AL={25:[6,18],29:[6,22],33:[6,26],37:[6,30],41:[6,34],45:[6,22,38],49:[6,24,42],53:[6,26,46],57:[6,28,50],61:[6,30,54]},SAB={};
+ // sabit desenler: [x,y,koyu mu]
+ function sabit(n){if(SAB[n])return SAB[n];const o=[],v=new Set(),ek=(x,y,k)=>{if(x<0||y<0||x>=n||y>=n||v.has(y*n+x))return;v.add(y*n+x);o.push([x,y,k?1:-1])};
+  for(const[a,b]of[[0,0],[n-7,0],[0,n-7]])for(let y=-1;y<8;y++)for(let x=-1;x<8;x++){const m=Math.max(Math.abs(x-3),Math.abs(y-3));ek(a+x,b+y,m!==2&&m<4)}
+  for(const b of AL[n])for(const a of AL[n]){if(a===6&&b===6||a===6&&b===n-7||a===n-7&&b===6)continue;for(let y=-2;y<3;y++)for(let x=-2;x<3;x++)ek(a+x,b+y,Math.max(Math.abs(x),Math.abs(y))!==1)}
+  for(let i=8;i<n-8;i++){ek(i,6,i%2===0);ek(6,i,i%2===0)}return SAB[n]=o}
+ // parlak kareler: eşik üstü bağlı parçaların dört köşesi
+ function kareler(g,w,h){const k=Math.max(1,Math.ceil(Math.max(w,h)/640)),W=Math.floor(w/k),H=Math.floor(h/k),s=new Uint8Array(W*H),o=[];
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){let t=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++)t+=g[(y*k+j)*w+x*k+i];s[y*W+x]=t/(k*k)}
+  const im=new Uint8Array(W*H),st=new Int32Array(W*H);
+  for(const T of[225,190,150,110]){im.fill(0);for(let q=0;q<s.length;q++){if(im[q]||s[q]<T)continue;let n=0,c=[1e9,-1e9,1e9,-1e9],p=[0,0,0,0],top=0;st[top++]=q;im[q]=1;
+    while(top){const a=st[--top],x=a%W,y=(a-x)/W;n++;const u=x+y,v=x-y;if(u<c[0]){c[0]=u;p[0]=a}if(u>c[1]){c[1]=u;p[1]=a}if(v<c[2]){c[2]=v;p[2]=a}if(v>c[3]){c[3]=v;p[3]=a}
+     for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const X=x+dx,Y=y+dy,b=Y*W+X;if(X>=0&&Y>=0&&X<W&&Y<H&&!im[b]&&s[b]>=T){im[b]=1;st[top++]=b}}}
+    const P=[p[0],p[3],p[1],p[2]].map(a=>[(a%W+.5)*k,(Math.floor(a/W)+.5)*k]),L=P.map((a,i)=>Math.hypot(a[0]-P[(i+1)%4][0],a[1]-P[(i+1)%4][1])),mn=Math.min(...L),mx=Math.max(...L);
+    if(mn<90||mn/mx<.55||n*k*k<mn*mx*.08)continue;
+    if(!o.some(r=>r.P.every((a,i)=>Math.hypot(a[0]-P[i][0],a[1]-P[i][1])<mn*.03)))o.push({P,b:mn})}}
+  return o.sort((a,b)=>b.b-a.b).slice(0,6)}
+ // birim kareden dörtgene izdüşüm
+ function izdus(P){const[[a,b],[c,d],[e,f],[g,h]]=P,sx=a-c+e-g,sy=b-d+f-h,d1=c-e,d2=g-e,e1=d-f,e2=h-f,D=d1*e2-d2*e1,G=(sx*e2-d2*sy)/D,K=(d1*sy-sx*e1)/D;return[c-a+G*c,g-a+K*g,a,d-b+G*d,h-b+K*h,b,G,K]}
+ const al=(g,w,h,x,y)=>{x-=.5;y-=.5;if(!(x>=0&&y>=0&&x<w-1&&y<h-1))return 0;const a=x|0,b=y|0,f=x-a,q=y-b,i=b*w+a;return(g[i]*(1-f)+g[i+1]*f)*(1-q)+(g[i+w]*(1-f)+g[i+w+1]*f)*q};
+ const ornek=(g,w,h,H,u,v)=>{const z=H[6]*u+H[7]*v+1;return al(g,w,h,(H[0]*u+H[1]*v+H[2])/z,(H[3]*u+H[4]*v+H[5])/z)};
+ function puan(g,w,h,P,n){const H=izdus(P),F=sabit(n);let a=0,b=0,c=0,m=0;for(const[x,y,k]of F){const v=ornek(g,w,h,H,(x+.5)/n,(y+.5)/n);a+=v;b+=v*v;c+=v*k;m+=k}const N=F.length,V=(b-a*a/N)*(N-m*m/N);return V>0?(c-a*m/N)/Math.sqrt(V):0}
+ // köşeleri küçük adımlarla kaydırarak en iyi oturan yeri bul
+ function otur(g,w,h,P,n,s0,ad,isa){P=P.map(p=>[...p]);let e=isa*puan(g,w,h,P,n);for(let s=s0,t=0;s>.08&&t<ad;t++){let d=0;for(let i=0;i<4;i++)for(let j=0;j<2;j++)for(const q of[s,-s]){P[i][j]+=q;const y=isa*puan(g,w,h,P,n);if(y>e){e=y;d=1}else P[i][j]-=q}
+   for(const[dx,dy]of[[s,0],[-s,0],[0,s],[0,-s]]){for(const p of P){p[0]+=dx;p[1]+=dy}const y=isa*puan(g,w,h,P,n);if(y>e){e=y;d=1}else for(const p of P){p[0]-=dx;p[1]-=dy}}
+   if(!d)s/=2}return{P,e}}
+ const ic=(P,m)=>{const x=P.reduce((a,p)=>a+p[0],0)/4,y=P.reduce((a,p)=>a+p[1],0)/4;return P.map(p=>[x+(p[0]-x)*m,y+(p[1]-y)*m])};
+ // doğrusal denklem takımı (sırt düzenlemeli en küçük kareler)
+ function coz(A,b){const n=b.length;for(let i=0;i<n;i++){let p=i;for(let j=i+1;j<n;j++)if(Math.abs(A[j][i])>Math.abs(A[p][i]))p=j;[A[i],A[p]]=[A[p],A[i]];[b[i],b[p]]=[b[p],b[i]];for(let j=i+1;j<n;j++){const f=A[j][i]/A[i][i];for(let k=i;k<n;k++)A[j][k]-=f*A[i][k];b[j]-=f*b[i]}}
+  for(let i=n-1;i>=0;i--){for(let k=i+1;k<n;k++)b[i]-=A[i][k]*b[k];b[i]/=A[i][i]}return b}
+ function izgara(g,w,h,P,n){const H=izdus(P),m=n+2,G=new Float64Array(m*m);for(let y=0;y<m;y++)for(let x=0;x<m;x++)G[y*m+x]=ornek(g,w,h,H,(x-.5)/n,(y-.5)/n)/255;
+  const oz=(x,y)=>{const i=(y+1)*m+x+1,c=G[i];return[1,c,c*c,G[i-1]+G[i+1],G[i-m]+G[i+m],G[i-m-1]+G[i-m+1]+G[i+m-1]+G[i+m+1]]};
+  const F=sabit(n),K=6,A=[...Array(K)].map(()=>new Array(K).fill(0)),b=new Array(K).fill(0);for(const[x,y,k]of F){const f=oz(x,y);for(let i=0;i<K;i++){b[i]+=f[i]*k;for(let j=0;j<K;j++)A[i][j]+=f[i]*f[j]}}
+  for(let i=1;i<K;i++)A[i][i]+=.02;const c=coz(A,b),r=new Float64Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const f=oz(x,y);let v=0;for(let i=0;i<K;i++)v+=f[i]*c[i];r[y*n+x]=v}
+  let ham=[];for(const[x,y,k]of F)ham.push([G[(y+1)*m+x+1],k]);return{r,G,m,ham}}
+ function*adaylar(g,w,h){for(const{P}of kareler(g,w,h)){let en=[];
+   // köşe sırası: hangi köşede bulucu desen yok bilinmez; dört dönüş, birkaç boy ve iç pay
+   for(const n of[49,45,53,41,57,37,61])for(const pay of[1,.965,.935,.9]){const Q=ic(P,pay);for(let t=0;t<4;t++){const R=[0,1,2,3].map(i=>Q[(i+t)%4]),s=puan(g,w,h,R,n);en.push([Math.abs(s),s<0?-1:1,R,n])}}
+   en.sort((a,b)=>b[0]-a[0]);const son=[];for(const[,isa,R,n]of en.slice(0,10)){const m=Math.hypot(R[0][0]-R[1][0],R[0][1]-R[1][1])/n,o=otur(g,w,h,R,n,m*.8,14,isa);son.push([o.e,o.P,n,isa,m])}
+   son.sort((a,b)=>b[0]-a[0]);let say=0;for(const[e,R,n,isa,m]of son.slice(0,2)){if(e<.45)break;const o=otur(g,w,h,R,n,m*.25,30,isa),z=izgara(g,w,h,o.P,n);
+     for(const es of[0,.12,-.12,.25,-.25]){const b=new Uint8Array(n*n);for(let i=0;i<b.length;i++)b[i]=z.r[i]>es?1:0;yield{n,b,e:o.e,P:o.P}}
+     for(const p of[.5,.6,.68,.4]){const A=z.ham.filter(x=>x[1]>0).map(x=>x[0]).sort((a,b)=>a-b),B=z.ham.filter(x=>x[1]<0).map(x=>x[0]).sort((a,b)=>a-b),ko=A[A.length>>1],ac=B[B.length>>1],T=Math.min(ko,ac)+Math.abs(ko-ac)*p,b=new Uint8Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){const v=z.G[(y+1)*z.m+x+1];b[y*n+x]=(ko>ac?v>T:v<T)?1:0}yield{n,b,e:o.e,P:o.P}}}}}
+ function resim({n,b},k=4){const W=(n+8)*k,d=new Uint8ClampedArray(W*W*4).fill(255);for(let y=0;y<n*k;y++)for(let x=0;x<n*k;x++)if(b[(y/k|0)*n+(x/k|0)]){const i=((y+4*k)*W+x+4*k)*4;d[i]=d[i+1]=d[i+2]=0}return{data:d,width:W,height:W}}
+ return{adaylar,resim,kareler}})();
 'use strict';
 // Motorun ekranı (CFMOTO MotoPlay): QR okut, bağlan, dönüş ve harita bilgisini Android'e ver. Resmi Android çizer (DashPaint).
 const EK={on:false,st:'',sent:new Set(),route:null,cam:null,loop:0};
@@ -1637,28 +1684,44 @@ function ekStop(){N.dashStop();EK.on=false;EK.st='';EK.sent.clear();ekUI('Bağla
 // Asıl okuyucu ZXing (dalgalı, parlak ve ters renkli ekranı da okur); açılmazsa jsQR
 let qrLib;const qrJs=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>x(new Error(u));document.head.append(s)});
 const qrLoad=()=>qrLib||(qrLib=(async()=>{try{if(!window.ZXingWASM)await qrJs('zxing.js');const w=Uint8Array.from(atob(ZXW),c=>c.charCodeAt(0));await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:w.buffer},fireImmediately:true});EK.zx=true}catch(e){console.warn('zxing',e);await qrJs('jsqr.js')}})().catch(e=>{qrLib=null;throw e}));
-async function qrRead(src,w,h,max,tur=0){const k=Math.min(1,max/Math.max(w,h)),c=EK.cv||(EK.cv=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);const im=g.getImageData(0,0,c.width,c.height);
- if(EK.zx){const L=(await ZXingWASM.readBarcodes(im,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:4,binarizer:tur%2?'GlobalHistogram':'LocalAverage'})).map(x=>x.text).filter(Boolean);return L.find(qrAdres)||L[0]||''} // yan yana iki QR varsa bağlantı olanı
- return window.jsQR(im.data,c.width,c.height,{inversionAttempts:'attemptBoth'})?.data||''}
+const zxOku=async(im,o)=>(await ZXingWASM.readBarcodes(im,{formats:['QRCode'],maxNumberOfSymbols:4,...o})).map(x=>x.text).filter(Boolean);
+async function qrRead(src,w,h,max,tur=0,zor){const k=Math.min(1,max/Math.max(w,h)),c=EK.cv||(EK.cv=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);const im=g.getImageData(0,0,c.width,c.height);
+ if(!EK.zx)return window.jsQR(im.data,c.width,c.height,{inversionAttempts:'attemptBoth'})?.data||'';
+ const L=await zxOku(im,{tryHarder:true,binarizer:tur%2?'GlobalHistogram':'LocalAverage'}),q=L.find(qrAdres)||L[0]||'';if(q||!zor)return q; // yan yana iki QR varsa bağlantı olanı
+ const G=new Uint8Array(c.width*c.height),d=im.data;for(let i=0,j=0;j<G.length;i+=4,j++)G[j]=(d[i]*77+d[i+1]*150+d[i+2]*29)>>8; // parlak ve bulanık ekran: qrzor.js
+ for(const a of QZ.adaylar(G,c.width,c.height)){const r=QZ.resim(a),t=(await zxOku(new ImageData(r.data,r.width,r.height),{tryInvert:false}))[0];if(t)return t}return''}
 // QR'daki yazı: motorun adresi veya düz Wi-Fi kodu (WIFI:S:ad;P:şifre;;)
 function qrAdres(t){t=String(t||'').trim();if(/^WIFI:/i.test(t)){const m={};for(const x of t.slice(5).match(/(?:\\.|[^;\\])+/g)||[]){const i=x.indexOf(':');if(i>0)m[x.slice(0,i).toUpperCase()]=x.slice(i+1).replace(/\\(.)/g,'$1')}return m.S?'http://wifi/?ssid='+encodeURIComponent(m.S)+'&pwd='+encodeURIComponent(m.P||''):''}return/[?&]ssid=[^&]/i.test(t)?t:''}
 function camStop(){clearTimeout(EK.loop);EK.cam?.getTracks().forEach(t=>t.stop());EK.cam=null;$('ekVid').srcObject=null;show('tara',false)}
-const netle=(t,o)=>t.applyConstraints({advanced:[o]}).catch(()=>{});
-function camAyar(m){ // yakınlaştırma, ışık ve sürekli netleme: telefon destekliyorsa
- const t=m.getVideoTracks()[0],C=t?.getCapabilities?.()||{};if(C.focusMode?.includes('continuous'))netle(t,{focusMode:'continuous'});
- const z=$('taraZ'),f=$('taraF');show('taraZ',!!(C.zoom&&C.zoom.max>C.zoom.min));if(C.zoom){z.min=C.zoom.min;z.max=Math.min(C.zoom.max,C.zoom.min*6);z.step=C.zoom.step||.1;z.value=t.getSettings().zoom||C.zoom.min;z.oninput=()=>netle(t,{zoom:+z.value})}
+// Ayarlar birlikte gönderilir; tek tek gönderilince önceki ayar düşebiliyor
+const netle=(t,o)=>t.applyConstraints({advanced:[{...Object.assign(EK.ay||(EK.ay={}),o)}]}).catch(()=>{});
+const isikAy=(C,i)=>{const e=C.exposureCompensation;return e&&e.min<0?{exposureCompensation:Math.max(e.min,[-1,-2,0][i%3])}:null}; // ekran karanlıkta parlayıp taşıyor: biraz kıs
+function camAyar(m){ // yakınlaştırma, ışık, parlaklık ve netleme: telefon destekliyorsa
+ const t=m.getVideoTracks()[0],C=t?.getCapabilities?.()||{},z=$('taraZ'),f=$('taraF'),ilk={};EK.ay={};EK.kab=C;if(C.focusMode?.includes('continuous'))ilk.focusMode='continuous';
+ show('taraZ',!!(C.zoom&&C.zoom.max>C.zoom.min));if(C.zoom){z.min=C.zoom.min;z.max=Math.min(C.zoom.max,C.zoom.min*6);z.step=C.zoom.step||.1;ilk.zoom=Math.min(+z.max,Math.max(C.zoom.min,2));z.value=ilk.zoom;z.oninput=()=>netle(t,{zoom:+z.value})}
+ Object.assign(ilk,isikAy(C,0));if(Object.keys(ilk).length)netle(t,ilk);
  show('taraF',!!C.torch);f.setAttribute('aria-pressed',false);f.onclick=()=>{const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);netle(t,{torch:on})};
  $('ekVid').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(C.focusMode?.includes('single-shot'))netle(t,{focusMode:'single-shot',...(C.pointsOfInterest!==undefined?{pointsOfInterest:[{x,y}]}:{})}).then(()=>setTimeout(()=>{if(EK.cam===m&&C.focusMode.includes('continuous'))netle(t,{focusMode:'continuous'})},2500))}}
-async function ekScan(){show('tara',true);$('taraP').textContent='Kamera açılıyor…';show('taraZ',false);show('taraF',false);
- try{await qrLoad();const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+const onKam=(t,d)=>/front|user|ön kamera/i.test(d?.label||t?.label||'')||!d&&t?.getSettings?.().facingMode==='user';
+async function camAc(id){ // arka kamera; bazı telefonlar istesek de önü açıyor
+ const v=x=>navigator.mediaDevices.getUserMedia({video:{...x,width:{ideal:1920},height:{ideal:1080}}});let m;
+ if(id)return v({deviceId:{exact:id}});const eski=store.get('ekCam');if(eski)try{m=await v({deviceId:{exact:eski}});if(!onKam(m.getVideoTracks()[0]))return m;m.getTracks().forEach(t=>t.stop())}catch(e){if(e.name==='NotAllowedError')throw e}
+ m=await v({facingMode:'environment'});if(!onKam(m.getVideoTracks()[0]))return m;
+ const d=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&!onKam(null,d)),a=d.find(d=>/back|rear|environment|arka/i.test(d.label));if(!a)return m;
+ m.getTracks().forEach(t=>t.stop());return v({deviceId:{exact:a.deviceId}})}
+async function ekScan(id){id=typeof id==='string'?id:'';show('tara',true);$('taraP').textContent='Kamera açılıyor…';for(const k of['taraZ','taraF','taraK'])show(k,false);
+ try{await qrLoad();const m=await camAc(id);
   if($('tara').hidden){m.getTracks().forEach(t=>t.stop());return}
-  EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();camAyar(m);const t0=Date.now();let n=0,yan=0;$('taraP').textContent='Motorun ekranındaki QR’ı kareye getir.';
-  const step=async()=>{if(EK.cam!==m)return;let q='';try{if(v.videoWidth){q=await qrRead(v,v.videoWidth,v.videoHeight,n%3===2?1100:1920,n);n++}}catch(e){console.warn('qr',e)}if(EK.cam!==m)return;EK.say=v.videoWidth+'×'+v.videoHeight+', '+n+' kare';
-   if(q){const u=qrAdres(q);if(u){camStop();ekGo(u);return}yan=Date.now();$('taraP').textContent=qrNe(q)+' Motorda MotoPlay sayfasındaki QR’ı göster.'}
-   else if(Date.now()-yan>4000){const s=(Date.now()-t0)/1000;$('taraP').textContent=s<7?'Motorun ekranındaki QR’ı kareye getir.':s%16<8?'Biraz uzaklaş veya yaklaş, telefonu hafif eğ. Netlemek için ekrana dokun.':'Motorun ekran parlaklığını kıs, güneşi gölgele.'}
-   EK.loop=setTimeout(step,120)};step()}
+  EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();camAyar(m);const tr=m.getVideoTracks()[0],kim=tr.getSettings?.().deviceId||'',kl=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput'&&d.deviceId);if(EK.cam!==m)return;
+  show('taraK',kl.length>1);$('taraK').onclick=()=>{const i=kl.findIndex(d=>d.deviceId===kim);camStop();ekScan(kl[(i+1)%kl.length].deviceId)};
+  const t0=Date.now();let n=0,yan=0,is=0;const bas=onKam(tr)?'Ön kamera açık. “Kamera değiştir”e bas.':'QR’ı kareye getir. Telefonu 20-30 cm uzakta, düz ve sabit tut.';$('taraP').textContent=bas;
+  const step=async()=>{if(EK.cam!==m)return;let q='';try{if(v.videoWidth){q=await qrRead(v,v.videoWidth,v.videoHeight,1920,n,n%2===1);n++}}catch(e){console.warn('qr',e)}if(EK.cam!==m)return;const s=(Date.now()-t0)/1000;EK.say=v.videoWidth+'×'+v.videoHeight+', '+n+' kare'+(onKam(tr)?', ön kamera':'');
+   if(q){const u=qrAdres(q);if(u){if(kim)store.set('ekCam',kim);camStop();ekGo(u);return}yan=Date.now();$('taraP').textContent=qrNe(q)+' Motorda MotoPlay sayfasındaki QR’ı göster.'}
+   else if(Date.now()-yan>4000)$('taraP').textContent=onKam(tr)||s<7?bas:s%16<8?'Biraz uzaklaş veya yaklaş. Netlemek için ekrandaki QR’a dokun.':kl.length>1?'Olmuyorsa “Kamera değiştir”e bas veya motorun ekran parlaklığını kıs.':'Motorun ekran parlaklığını kıs, güneşi gölgele.';
+   const i=Math.floor(s/3);if(i!==is){is=i;const p=isikAy(EK.kab,i);if(p)netle(tr,p)}
+   EK.loop=setTimeout(step,100)};step()}
  catch(e){camStop();ekUI(e.name==='NotAllowedError'?'Kamera izni yok. Telefon ayarlarından kamera iznini aç veya QR’ın fotoğrafını seç.':'Kamera açılamadı. QR’ın fotoğrafını çekip “Fotoğraftan oku” düğmesini kullan.')}}
-async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjectURL(f);const i=new Image();i.src=u;await i.decode();let q='';for(const m of[1800,1000,3000,600])for(const t of[0,1])if(!q)q=await qrRead(i,i.naturalWidth,i.naturalHeight,m,t);
+async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjectURL(f);const i=new Image();i.src=u;await i.decode();let q='';for(const m of[1800,1000,3000,600])for(const t of[0,1])if(!q)q=await qrRead(i,i.naturalWidth,i.naturalHeight,m,t,t===1);
   q?ekGo(qrAdres(q)||q):ekUI('Fotoğrafta QR bulunamadı. Daha yakından ve net çek.')}catch{ekUI('Fotoğraf açılamadı.')}finally{if(u)URL.revokeObjectURL(u)}}
 // ---- yolları vektör karosundan çıkar: ekranı kapalı telefonda harita çizilmez, bu yüzden veri doğrudan gider
 const ROADS={motorway:5,trunk:4,primary:3,secondary:2,tertiary:1,minor:0,service:0,track:0,raceway:0};
@@ -1915,7 +1978,7 @@ async function planEk(from){await sehirDis(from);await kapaliPlan(from)}
 setTimeout(linkBas);
 'use strict';
 // Güncelleme (yalnızca APK): surum.json yeni sürümü söyler, indirip kurmayı telefon tarafı yapar. Sürüşte haber verilmez.
-const SURUM={"kod":16,"ad":"1.9"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
+const SURUM={"kod":17,"ad":"1.9.1"},SURL='https://emrezurna7.github.io/motor-nav/surum.json';
 const suOk=x=>!!x&&Number.isInteger(x.kod)&&x.kod>0&&/^[\d.]{1,12}$/.test(x.ad)&&/^[0-9a-f]{64}$/.test(x.sha)&&Array.isArray(x.yeni);
 const suYeni=()=>{const x=load('surum',null)?.x;return N?.update&&suOk(x)&&x.kod>SURUM.kod?x:null};
 const SU={is:'',t:0};

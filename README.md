@@ -53,6 +53,10 @@ Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık 
 
 Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
 
+## 1.9.1: Gerçek motorun QR'ı
+
+450CL-C'nin gerçek ekranı: ters renkli, 49×49, en düşük hata düzeltme (L), model kodu 66660734, `action=73`. Karanlıkta parlayıp bulanıklaşınca hazır okuyucular QR'ı bulup içini yanlış okuyor. `src/qrzor.js` parlak kareyi bulur, ızgarayı sabit desenlere oturtur, bulanıklığı o desenlerden öğrenip geri alır. Kamera: arka kamera zorlanır, 2x yakınlaşır, parlaklığı kısar. Testteki `motor-*.jpg` görüntüleri yapaydır, bilgileri uydurmadır.
+
 ## 1.9: Ücretli yol farkı ve gezilecek yerler
 
 - "Ücretli yoldan kaçın" açıkken ücretli yol en az 5 dakika ve yüzde 5 kısaysa rota ekranında fark ve geçiş ücreti yazar (`src/ucret.js`, `tollTip`). Seçim telefonda hatırlanır.
@@ -82,7 +86,7 @@ ICON (`icon_seamless`): Türkiye ve Avrupa'da ICON-EU, dışında ICON Global; O
 `src/oda.js`: bir kez girilen grup telefonda kalır (`odalar`), uygulama açılınca mikrofon kapalı olarak geri bağlanır. Grubu kuran yöneticidir; odanın rotasını ve molalarını yalnızca o belirler. Sunucu olmadığından rota yöneticinin telefonundaki ECDSA anahtarıyla imzalanır, her telefon imzayı kendisi denetler. Yöneticilik imzalı bir kayıtla devredilir. Rota telefonlar arasında yayılır: yeni bağlanan, o anda bağlı olan herhangi birinden alır. Uygulama verisi silinirse yönetici anahtarı da gider, yeni grup kurmak gerekir. Test: `test/oda.js`.
 
 ## 1.6: Motor ekranı (CFMOTO MotoPlay)
-Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorda ilk denemede kamera QR'ı okuyamadı; okuyucu ZXing'e geçirildi, bağlantı henüz doğrulanmadı**, sahte ekranla (`test/gosterge.js`) sınandı.
+Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorun QR'ı fotoğraftan okundu, bağlantı henüz doğrulanmadı**, sahte ekranla (`test/gosterge.js`) sınandı.
 - `DashQr` QR'ı okur, `DashWifi` ağa katılır, `DashLink` motorla konuşur, `DashPaint` resmi çizer, `DashVideo` H.264'e çevirir, `Dash` hepsini yönetir. Sayfa tarafı `src/ekran.js`.
 - Emülatör testi: `node test/android-ekran.js` (ffmpeg gerekir).
 
