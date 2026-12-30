@@ -14,20 +14,26 @@ function splice(a,b,from,turn){ // a'nın sonuna b'nin "from" metresinden sonras
  const g=walker(b)(from),k=b.cum.findIndex(c=>c>from+1),line=[...a.line,g,...(k<0?[]:b.line.slice(k))],sh=dist(a.line[a.line.length-1],g)+a.len-from;
  const man=[...a.man.filter((m,i)=>i===0||!ends(m)),...(turn?[{type:8,instruction:turn,at:a.len}]:[]),...b.man.filter(m=>m.at>=from&&!starts(m)).map(m=>({...m,at:m.at+sh}))];
  return fixR(line,man,a.time+remain(b,from),b.name,{toll:a.toll||b.toll,ferry:a.ferry||b.ferry})}
-async function rejoin(r,n,p,heading){ // rotadan çıkınca çizginin ilerisine bağlan
- const q=project(p,r,n.i,r.cum.findIndex(c=>c>n.at+15000)<0?Infinity:r.cum.findIndex(c=>c>n.at+15000)),at=Math.min(r.len,Math.max(n.at+200,q.at+250)),s=S.stops[0];
+async function rejoin(r,n,p,heading){const D=donAt(r),son=D!=null&&!n.gecti?r.cum.findIndex(c=>c>=D-1):Infinity; // rotadan çıkınca çizginin ilerisine bağlan
+ const q=project(p,r,n.i,Math.min(son,r.cum.findIndex(c=>c>n.at+15000)<0?Infinity:r.cum.findIndex(c=>c>n.at+15000))),at=Math.min(r.len,Math.max(n.at+200,q.at+250)),s=S.stops[0];
  let a=await leg([p,...[s?s.c:walker(r)(at)]],{heading});if(s){const len=a.len;a=splice(a,{...await leg([s.c,walker(r)(at)]),jams:[]},0);a.sat=len}const x=splice(a,r,at);x.name=r.name;if(s)x.stops=[{...s,at:a.sat}];return x}
 // ---- hazır çizgiyi aç
 async function openFixed(r,name){goHome();const id=S.req;if(S.pos&&dist(S.pos,r.line[0])>200&&project(S.pos,r,0,Infinity).d>60){msg('Rotanın başlangıcına yol çiziliyor…',0);try{const a=await leg([S.pos,r.line[0]],{opt:MODES[1].opt});if(id!==S.req)return;r=splice(a,r,0,name+' başlıyor')}catch{if(id!==S.req)return;msg('Başlangıca yol çizilemedi. Rotanın başına kendin git.',9000)}}
  r.name=name;r.fixed=true;S.fixed=r;S.manual=null;S.dest=r.line[r.line.length-1];S.destName=name;S.userMode=null;$('q').value='';$('destName').textContent=name;flag.setLngLat(S.dest).addTo(map);S.mode='ozel';showFixed();if(!/kendin git/.test($('msg').textContent))msg('');fit()}
 function showFixed(){S.routes={ozel:S.fixed};S.mode='ozel';view('plan');$('fromText').textContent='Kayıtlı çizgiyi izler';cards();draw()}
 // ---- gidiş dönüş: dönüşte gidilen yolu kapat
-const overlap=(a,b)=>{const g=walker(b);let n=0,k=0;for(let s=0;s<b.len;s+=100){n++;if(project(g(s),a,0,Infinity).d<25)k++}return k/n};
+const overlap=(a,b,tol=25)=>{const g=walker(b);let n=0,k=0;for(let s=0;s<b.len;s+=100){n++;if(project(g(s),a,0,Infinity).d<tol)k++}return k/n};
 async function roundTrip(){const r=S.routes[S.mode],id=S.req,name=S.destName;if(!r||RT.busy)return;RT.busy=true;msg('Farklı bir dönüş yolu aranıyor…',0);show('detay',false);
  try{const g=walker(r),a=r.line[0],z=r.line[r.line.length-1],m=Math.min(1500,r.len*.15),n=Math.max(3,Math.min(45,Math.round(r.len/700))),X=[...Array(n)].map((_,i)=>g(m+(r.len-2*m)*i/(n-1)));let b=null;
   for(const e of[X,X.filter((_,i)=>i%3===1)])try{b=await leg([z,a],{excl:e});if(!b.ferry&&b.time<r.time*3+1200)break;b=null}catch{}
   if(id!==S.req)return;if(!b){msg('Farklı bir dönüş yolu bulunamadı. Buraya tek yol gidiyor olabilir.');return}
   const same=overlap(r,b),x=splice({...r,jams:[]},b,0,name+', dönüş noktası');await openFixed(x,name+' gidiş dönüş');msg('Dönüş yolunun %'+Math.round((1-same)*100)+' kadarı gidişten farklı.',9000)}finally{RT.busy=false;if(/aranıyor…$/.test($('msg').textContent))msg('')}}
+// Aynı yoldan dönüş: gidişin noktalarından ters sırayla geçer. Tek yönlü yerlerde yan yola kayabilir, oranı söylenir.
+async function ayniDonus(){const r=S.routes[S.mode],id=S.req,name=S.destName;if(!r||RT.busy)return;RT.busy=true;msg('Dönüş yolu hesaplanıyor…',0);show('detay',false);
+ try{const g=walker(r),a=r.line[0],z=r.line[r.line.length-1],opt=(MODES.find(m=>m.id===S.mode)||MODES[1]).opt,n=Math.min(27,Math.floor(r.len/1500)),V=n?[...Array(n)].map((_,i)=>g(r.len-r.len*(i+1)/(n+1))):[];
+  const D=(await Promise.all([leg([z,a],{opt}).catch(()=>null),V.length?legs([z,...V,a],{opt,near:60}).catch(()=>null):null])).filter(b=>b&&(!b.ferry||r.ferry)&&b.time<r.time*1.6+600).map(b=>({b,k:overlap(r,b,60)})).sort((x,y)=>y.k-x.k)[0];
+  if(id!==S.req)return;if(!D){msg('Dönüş yolu hesaplanamadı. İnternetini kontrol edip tekrar dene.');return}
+  await openFixed(splice({...r,jams:[]},D.b,0,name+', dönüş noktası'),name+' gidiş dönüş');msg(D.k>=.95?'Dönüş aynı yoldan.':'Dönüşün %'+Math.round(D.k*100)+' kadarı aynı yoldan. Kalanında tek yön var ya da yol dönüşe izin vermiyor.',9000)}finally{RT.busy=false;if(/hesaplanıyor…$/.test($('msg').textContent))msg('')}}
 // ---- manzaralı yol: deniz, göl kıyısı ve seyir noktalarına yakınlık + viraj
 async function scenic(){const from=origin(),to=S.dest,id=S.req,base=Object.values(S.routes);if(!from||S.fixed||RT.busy)return;const D=dist(from,to);if(D<5000||D>15e4){msg('Manzaralı yol 5 ile 150 km arası mesafelerde aranır.');return}if(S.stops.length){msg('Manzaralı yol molasız rotada aranır.');return}
  RT.busy=true;show('detay',false);try{msg('Manzaralı yerler aranıyor…',0);const pad=Math.max(.04,Math.min(.2,D/111195*.3)),B=[Math.min(from[1],to[1])-pad,Math.min(from[0],to[0])-pad*1.3,Math.max(from[1],to[1])+pad,Math.max(from[0],to[0])+pad*1.3].map(x=>x.toFixed(3)).join();
@@ -90,7 +96,7 @@ function detay(){const r=S.nav?S.nav.r:S.routes[S.mode],B=$('detayBody');if(!r)r
  if(!D()){let k=0;const t=setInterval(()=>{if($('detay').hidden||D()||++k>40)clearInterval(t)},1000);if(k>40)z.replaceChildren(el('p',0,'Zorluk hesaplanamadı.'))}
  e.append(el('p',0,'Rakım alınıyor…'));heights(r).then(h=>e.replaceChildren(el('p',0,'Toplam '+h.up+' m tırmanış, '+h.dn+' m iniş. En alçak '+Math.round(h.min)+' m, en yüksek '+Math.round(h.max)+' m.'),eleChart(h,r.len))).catch(()=>e.replaceChildren(el('p',0,'Rakım bilgisi alınamadı.')));cost(r,m);
  const L=el('div','list'),nm=field('Rota adı',name,{inputMode:'text',maxLength:60});L.append(nm,btn('Favorilere ekle',()=>{if(favAdd(r,nm.i.value||name))msg('Favorilere eklendi. Rotalarım ekranından açabilirsin.')},'main'),btn('GPX olarak kaydet',()=>saveFile(dosyaAd(nm.i.value||name),gpxOut(r,nm.i.value||name))),btn('Rotayı bağlantıyla gönder',linkYolla));
- if(!S.fixed&&!S.nav)L.append(btn('Manzaralı yol ara',scenic),btn('Gidiş dönüş yap, farklı yoldan dön',roundTrip));B.append(L)}
+ if(!S.fixed&&!S.nav)L.append(btn('Manzaralı yol ara',scenic),btn('Gidiş dönüş yap, aynı yoldan dön',ayniDonus),btn('Gidiş dönüş yap, farklı yoldan dön',roundTrip));B.append(L)}
 $('detayBtn').onclick=()=>{detay();show('detay',true);$('detay').scrollTop=0};$('detayX').onclick=()=>show('detay',false);
 // ---- virajlı yollar haritası
 function bends(P){ // yolun 1 km'lik parçalarında km başına viraj derecesi

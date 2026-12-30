@@ -63,6 +63,12 @@ Grup: sürerken durup 2 dakika kıpırdamayan arkadaş, yeniden yola çıkışı
 
 Gruba katılınca yöneticinin rotası kendiliğinden başlar; gruptayken yeni rota gelirse 10 saniye geri sayar (`odaBasla`, `odaTeklif`, test: `node test/odabas.js`). Başka yere giden, 12 saatten eski rota ve yönetici hariç. Mikrofon izni olmayan gruba sessiz girer.
 
+Harita: sürerken iki parmakla verilen yakınlık korunur, konum düğmesi otomatiğe döndürür (`S.uz`). Gece stilinde olmayan dükkân, AVM, hastane adları eklendi, rota çizgisi yazıların altına alındı (`adlar`). Test: `node test/harita.js`.
+
+Rota ayrıntılarında "aynı yoldan dön" (`ayniDonus`). Gidiş ve dönüş üst üste binince konum yanlış yöne atlamaz (`donSinir`).
+
+Yakındaki yerler: benzinlik, eczane, hastane gibi 13 tür ve bilinen markalar arama kutusundan da bulunur (`turBul`, yazım hatasına dayanıklı). Eski arama 20 km'lik kutudan en çok 30 kaydı önem sırasıyla aldığı için en yakındaki listeye girmeyebiliyordu; şimdi küçük kutudan başlar, sıra gerçek yol uzunluğuna göredir (Valhalla `sources_to_targets`). Test: `node test/yakin.js`.
+
 Alt çubukta QR düğmesi (motor ekranı). Ana panel çizgisi dokununca değil, parmakla çekince açılır kapanır (`gripSet`).
 
 ## 1.9.1: Gerçek motorun QR'ı

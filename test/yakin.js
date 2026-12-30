@@ -1,0 +1,30 @@
+// En yakın ihtiyaç yerleri: yazım hatası, marka, gerçek yol sırası, çift kayıt, açık/kapalı, hazır düğmeler, internetsiz. Servisler benzetilmiş.
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),assert=require('assert');(async()=>{const h={'access-control-allow-origin':'*','access-control-allow-headers':'*'},srv=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(__dirname+'/../index.html'))}).listen(0),b=await chromium.launch(),errs=[],Q=[];let kop=false,matris=true;
+const p=await(await b.newContext({viewport:{width:360,height:740},timezoneId:'Europe/Istanbul',permissions:['geolocation'],geolocation:{longitude:29,latitude:41}})).newPage();p.on('pageerror',e=>errs.push(e.message));
+const os=(id,n,x,y,e)=>({geometry:{coordinates:[x,y]},properties:{osm_type:'node',osm_id:id,name:n,address:{road:'Yol'},extratags:e||{}}}),OS=[os(1,'Opet <b>',29.004,41),os(2,'Shell',29.02,41,{opening_hours:'24/7'}),os(3,'Uzak',29.2,41.1)];
+const gun=d=>new Date(Date.now()+d*864e5+108e5).toISOString().slice(0,10),tt=(n,x,y,ac)=>({poi:{name:n,phone:'+90 216 555 11 22',...(ac==null?{}:{openingHours:{timeRanges:[ac?{startTime:{date:gun(-1),hour:0,minute:0},endTime:{date:gun(1),hour:0,minute:0}}:{startTime:{date:gun(1),hour:8,minute:0},endTime:{date:gun(1),hour:20,minute:0}}]}})},position:{lat:y,lon:x},address:{streetName:'Cadde',municipality:'İstanbul'}}),TT=[tt('BP',29.006,41,true),tt('Shell',29.0203,41.0002,null),tt('Aytemiz',29.03,41,false),tt('Lukoil',29.04,41),{position:{}}];
+await p.route('**/*',async r=>{const u=decodeURIComponent(r.request().url());if(/localhost/.test(u))return r.continue();if(kop)return r.abort();
+ if(u.includes('nominatim')){Q.push(u);const B=/viewbox=([\d.,]+)/.exec(u)?.[1].split(',').map(Number);return r.fulfill({headers:h,json:{features:B&&/fuel/.test(u)?OS.filter(f=>{const[x,y]=f.geometry.coordinates;return x>B[0]&&x<B[2]&&y<B[1]&&y>B[3]}):[]}})}
+ if(/nearbySearch/.test(u)){Q.push(u);return r.fulfill({headers:h,json:{results:/categorySet=7311/.test(u)?TT:[]}})}
+ if(/sources_to_targets/.test(u)){if(r.request().method()==='OPTIONS')return r.fulfill({headers:h});if(!matris)return r.fulfill({status:500,headers:h,body:''});const T=r.request().postDataJSON().targets;return r.fulfill({headers:h,json:{sources_to_targets:[T.map(t=>({distance:t.lon<29.005?9.4:(t.lon-29)*100,time:300}))]}})} // en yakın görünen yer aslında karşı şeritte
+ return r.fulfill({headers:h,json:{version:8,sources:{},layers:[]}})});
+await p.goto('http://localhost:'+srv.address().port);await p.waitForFunction(()=>S.pos);
+const T=await p.evaluate(()=>Object.fromEntries(['benzlik','bezinlik','En yakın BENZİNLİK','eczne','yakındaki hastne','atm','opet','a101','lastikçi','eceabat','ezine','kağıthane','market sokak','polatlı','edirne','kahta','ab','<b>'].map(q=>{const t=turBul(q);return[q,t?t.k+(t.m?'/'+t.m:''):null]})));console.log(T);
+assert.deepEqual(T,{benzlik:'benzin',bezinlik:'benzin','En yakın BENZİNLİK':'benzin',eczne:'eczane','yakındaki hastne':'hastane',atm:'atm',opet:'benzin/opet',a101:'market/a101','lastikçi':'lastik',eceabat:null,ezine:null,'kağıthane':null,'market sokak':null,'polatlı':null,edirne:null,kahta:null,ab:null,'<b>':null});
+// il ve ilçe adları asla ele geçirilmez
+assert.deepEqual(await p.evaluate(()=>YER.filter(y=>turBul(y.n)).map(y=>y.n)),[]);
+// hazır düğmeler
+await p.click('#q');await p.waitForSelector('.ykd');const D=await p.$$eval('.ykd button',L=>L.map(x=>x.textContent));assert(D.includes('Benzinlik')&&D.includes('Eczane')&&D.includes('Hastane'));assert(await p.evaluate(()=>{const r=$('results').getBoundingClientRect();return[...document.querySelectorAll('.ykd button')].every(b=>{const q=b.getBoundingClientRect();return q.right<=r.right&&q.height>=48})}));
+// yazarken, anahtarsız: karşı şeritteki en yakın görünen sona düşer; her harfte istek gitmez
+const oku=()=>p.$$eval('#results .place span',L=>L.map(x=>x.innerText.replace('\n','|')));await p.keyboard.type('benzlik',{delay:25});await p.waitForFunction(()=>document.querySelectorAll('#results .place').length>1,null,{timeout:15000});let L=await oku();console.log(L,Q.length);assert.match(L[0],/^Shell\|2\.0 km|^Shell\|2,0 km/);assert.match(L[0],/Şu an açık/);assert.match(L[1],/^Opet <b>\|9,4 km/);assert(Q.length<=4&&!Q.some(u=>/tomtom/.test(u)));
+await p.click('#results button');await p.waitForFunction(()=>S.destName==='Shell');await p.evaluate(()=>goHome());
+// anahtarla: iki servis birleşir, aynı yer bir kez; Enter tam listeyi açar
+await p.evaluate(()=>{CFG.key='K';ykSon=null});await p.fill('#q','benzlik');await p.press('#q','Enter');await p.waitForSelector('#yakinB .box',{timeout:15000});L=await p.$$eval('#yakinB .box',L=>L.map(x=>x.innerText.replace(/\n/g,'|')));console.log(L);assert.deepEqual(L.map(x=>x.split('|')[0]),['BP','Shell','Aytemiz','Lukoil','Opet <b>','Uzak'].filter(n=>L.some(x=>x.startsWith(n))));assert.equal(L.filter(x=>/^Shell/.test(x)).length,1);assert.match(L[0],/Şu an açık/);assert.match(L.find(x=>/^Aytemiz/.test(x)),/Kayda göre şu an kapalı/);assert.match(L[0],/Ara\|Git/);
+// marka
+await p.click('#yakinX');await p.fill('#q','opet');await p.press('#q','Enter');await p.waitForSelector('#yakinB .box',{timeout:15000});assert.deepEqual(await p.$$eval('#yakinB h3',L=>L.map(x=>x.textContent)),['Opet <b>']);
+// yol hesabı yanıt vermezse kuş uçuşu; internet yoksa açıklama ve tekrar dene
+matris=false;await p.evaluate(()=>{ykSon=null});await p.click('#yakinS button:has-text("Benzinlik")');await p.waitForFunction(()=>/Kuş uçuşu/.test($('yakinB').textContent),null,{timeout:15000});assert.match(await p.textContent('#yakinB h3'),/Opet/);
+kop=true;await p.evaluate(()=>{ykSon=null});await p.click('#yakinS button:has-text("Eczane")');await p.waitForSelector('#yakinB button:has-text("Tekrar dene")',{timeout:15000});await p.click('#yakinX');
+// ev kaydederken "market" yazmak listeyi açmaz
+await p.click('#q-home');assert.equal(await p.locator('.ykd').count(),0);
+assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

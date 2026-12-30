@@ -7,12 +7,7 @@ const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=nu
 function placeRow(icon,name,sub,fn){const b=el('button','place'),d=el('span',0,name);b.innerHTML='<svg class="i"><use href="#i-'+icon+'"/></svg>';if(sub)d.append(el('small',0,sub));b.append(d);b.onclick=fn;return b}
 function quick(){const P=load('places',{});$('quick').replaceChildren(...[['home','Ev'],['work','İş'],['fuel','Benzinlik']].map(([k,t])=>{const b=el('button');ico(b,k,t);b.id='q-'+k;
  b.onclick=k==='fuel'?fuel:()=>{const p=load('places',{})[k];if(p)setDest(p.c,p.n);else{S.saving=k;msg((k==='home'?'Evini':'İş yerini')+' yukarıdan ara veya haritada dokun, buraya kaydedilsin.',0);$('q').focus()}};return b}),$('freeBtn'))}
-async function fuel(){const c=S.pos||map.getCenter().toArray();msg('Yakındaki benzinlikler aranıyor…',0);
- try{const d=.09,j=await getJSON('https://nominatim.openstreetmap.org/search?format=geojson&limit=30&bounded=1&addressdetails=1&accept-language=tr&q=%5Bfuel%5D&viewbox='+[c[0]-d*1.3,c[1]+d,c[0]+d*1.3,c[1]-d].map(x=>x.toFixed(3)));
-  const L=j.features.map(f=>({n:f.properties.name||'Benzinlik',s:f.properties.address?.road||'',c:f.geometry.coordinates})).map(x=>({...x,d:dist(c,x.c)})).sort((a,b)=>a.d-b.d).slice(0,6);
-  if(!L.length){msg('10 km çevrede kayıtlı benzinlik bulunamadı.');return}msg('');
-  listResults(L.map(x=>placeRow('fuel',x.n,fD(x.d)+(x.s?', '+x.s:''),()=>{show('results',false);setDest(x.c,x.n)})))}
- catch{msg('Benzinlikler alınamadı. Biraz sonra tekrar dene.')}}
+const fuel=()=>yakinAc('benzin');
 function listResults(rows){$('results').replaceChildren(...rows.map(r=>{const li=el('li');li.append(r);return li}));show('results',rows.length)}
 function remember(c,n){if(!n)return;const L=load('recent',[]).filter(x=>x.n!==n&&dist(x.c,c)>30);L.unshift({c,n});save('recent',L.slice(0,8));recents()}
 function recents(){const L=load('recent',[]).slice(0,3);$('recent').replaceChildren(...L.map(x=>placeRow('clock',x.n,'',()=>setDest(x.c,x.n))));show('recent',L.length);sheet()}
@@ -82,7 +77,7 @@ function gripSet(o){show('more',o);$('grip').setAttribute('aria-expanded',o);she
  G.onclick=e=>{if(e.detail===0)gripSet(M.hidden)}}
 $('planX').onclick=()=>goHome();
 // ---- yazarken öneri
-let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
+let sugT;$('q').oninput=()=>{clearTimeout(sugT);const q=$('q').value.trim();ykO++;if(!q){show('results',false);yakinDugme();return}const t=!S.saving&&turBul(q);if(t){yakinOner(t,q);return}if(q.length<3){show('results',false);return}showPlaces(aramaSira(q,origin()||map.getCenter().toArray()));
  sugT=setTimeout(async()=>{const c=origin()||map.getCenter().toArray();const r=await oneriAra(q,c);if($('q').value.trim()===q&&document.activeElement===$('q'))showPlaces(r,r.servis||r.tam?null:ilceSatir(q,c))},450)};
 // Android geri tuşu: önce açık paneli kapat
 window.__est.back=()=>{if(!$('sos').hidden)return true;if(!$('alert').hidden){show('alert',false);return true}if(!$('tara').hidden){camStop();return true}for(const id of['hazir','yakin','surum','gez','ucret','ekran','rapor','detay','rotalar','bike','offer','navMenu','hzNew','hzInfo','rides','set','talk','katman','menu','results'])if(!$(id).hidden){show(id,false);return true}if(S.nav)return false;if(!$('plan').hidden){if(S.adding){S.adding=false;show('results',false);$('q').value=S.destName;msg('');return true}goHome();return true}return false};

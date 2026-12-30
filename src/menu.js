@@ -15,7 +15,7 @@ const MN=[
  ['Birlikte','cup','Kilometre yarışması',()=>raceOn()?'Katılıyorsun':'Kapalı','arkadas yaris siralama',()=>raporOpen('yaris')],
  ['Motorun','dash','Motor ekranı',()=>EK.st==='yayin'?'Bağlı':EK.on?'Bağlanıyor':'QR okut, harita motorun ekranına gelsin','qr yansit ayna motoplay cfmoto mirror gosterge ekran bagla easyconnect',()=>ekOpen()],
  ['Motorun','road','Köprü ve otoyol ücretleri','Otomatik gelir, yanlışsa düzelt','gecis ucreti hgs ogs gise tunel avrasya osmangazi para masraf',()=>ucOpen()],
- ['Motorun','wrench','Servis, lastikçi, motor parkı','Yakınındakileri bul','tamirci usta tamir ariza patlak park yeri bayi',()=>yakinAc()],
+ ['Motorun','pin','Yakındaki yerler','Benzinlik, eczane, hastane, ATM, servis, lastikçi','eczane hastane atm market yemek kafe tuvalet polis otel benzinlik lastikci servis tamirci usta tamir ariza patlak park yeri bayi',()=>yakinAc()],
  ['Güvenlik','sos','Acil durum',()=>crashOn()?'Kaza algılama açık':'Kaza algılama kapalı','sos kaza sms yakin telefon 112',goSet('acil')],
  ['Güvenlik','warn','Yol uyarıları','Viraj, eğim, kasis ve hız kamerası','radar kamera cevirme bozuk dar ses',goSet('uyari')],
  ['Uygulama','sun','Görünüm','Gece modu ve yatış açısı','tema koyu acik karanlik renk gunes parlak karsitlik',goSet('gorunum')],

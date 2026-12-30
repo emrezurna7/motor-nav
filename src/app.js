@@ -30,6 +30,17 @@ function d3Look(){if(!map.getLayer('b3'))return;const nav=!!S.nav,k=nav?.35:1; /
 function d3UI(){const b=$('d3Btn');b.setAttribute('aria-pressed',!!S.d3)}
 function d3Set(on){if(on&&pilVar())pilSet(false);S.d3=on;store.set('d3',on?'1':'0');d3UI();d3Look();if(S.nav){S.nav.follow=true;map.easeTo({pitch:S.d3?55:0,duration:600});return}
  const z=map.getZoom();map.easeTo({pitch:tilt(),zoom:on&&document.body.dataset.view==='home'?Math.max(z,16):z,duration:600})}
+// Yer adları: gece stilinde dükkân, AVM ve yakından semt adı hiç yok; iki temada da aynı adlar çıksın, yazılar okunacak boyda olsun
+const AD=['coalesce',['get','name:tr'],['get','name:latin'],['get','name']],ONEM=['any',['==',['get','subclass'],'mall'],['match',['get','class'],['hospital','fuel','railway','stadium'],true,false]];
+const buyut=(v,k)=>typeof v==='number'?v*k:Array.isArray(v)&&v[0]==='interpolate'?v.map((x,i)=>i>3&&i%2===0?buyut(x,k):x):v&&Array.isArray(v.stops)?{...v,stops:v.stops.map(([z,x])=>[z,x*k])}:v;
+function adlar(dk){const Y=map.getStyle().layers;
+ for(const l of Y)if(l.type==='symbol'&&/"name/.test(JSON.stringify(l.layout?.['text-field']||''))){map.setLayoutProperty(l.id,'text-field',AD);const z=l.layout['text-size'];if(z!=null&&l['source-layer']==='transportation_name')map.setLayoutProperty(l.id,'text-size',buyut(z,dk?1.35:1.15));
+  if(l['source-layer']==='place'&&/suburb|village|town|other/.test(l.id)&&l.maxzoom)map.setLayerZoomRange(l.id,l.minzoom||0,18)}
+ if(!map.getSource('openmaptiles'))return;const P=(id,min,f,b)=>map.addLayer({id,type:'symbol',source:'openmaptiles','source-layer':'poi',minzoom:min,filter:['all',['has','name'],f],layout:{'icon-image':['match',['get','subclass'],['florist','furniture'],['get','subclass'],['get','class']],'text-field':AD,'text-font':[b?'Noto Sans Bold':'Noto Sans Regular'],'text-anchor':'top','text-offset':[0,.7],'text-max-width':9,'text-size':b?14:13,'icon-size':b?1.15:1,'symbol-sort-key':['get','rank'],'text-optional':!b},
+  paint:{'text-color':dk?(b?'#fff':'#c3ced8'):b?'#14181c':'#555','text-halo-color':dk?'#12181e':'#fff','text-halo-width':1.5,'icon-opacity':dk?.7:1}},b?undefined:Y.find(l=>l['source-layer']==='transportation_name')?.id); // önce sokak adı yerleşir, dükkânlar boşluğa
+ const az=['!',['match',['get','class'],['bus','entrance','gate','lift_gate','bollard','waste_basket','recycling','parking','bicycle_parking','atm','toilets','telephone','cycle_barrier','railway','hospital','fuel','stadium'],true,false]],dgl=['!=',['get','subclass'],'mall'];
+ if(!Y.some(l=>l['source-layer']==='poi'))for(const[id,min,a,b]of[['yer3',17.4,20,1e9],['yer2',16,7,20],['yer1',15,0,7]])P(id,min,['all',az,dgl,['>=',['get','rank'],a],['<',['get','rank'],b]]);
+ P('yerO',14.5,['all',ONEM,['<',['get','rank'],60]],true)} // AVM, hastane, benzinlik: en son eklenen önce yerleşir, kalabalıkta kaybolmaz
 map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
  map.addSource('r',{type:'geojson',data:EMPTY});const dk=S.theme==='dark';
  for(const l of map.getStyle().layers){const sl=l['source-layer'],P=(k,v)=>map.setPaintProperty(l.id,k,v);
@@ -40,8 +51,8 @@ map.on('style.load',()=>{ // tema değişince katmanlar yeniden kurulur
   else if(l.type==='fill')P('fill-color',sl==='water'?'#123049':sl==='building'?'#222b34':/park|wood|grass/.test(l.id+sl)?'#1c2b26':'#1d252d');
   else if(l.type==='line'&&/transportation/.test(sl))P('line-color',/casing/.test(l.id)?'#141a20':/motorway|trunk|major|primary/.test(l.id)?'#64748a':'#435062');
   else if(l.type==='symbol'){P('text-color','#d3dde6');P('text-halo-color','#12181e');P('text-halo-width',1.4)}}
- const sym=map.getStyle().layers.find(l=>l.type==='symbol')?.id;if(map.getSource('openmaptiles'))map.addLayer({id:'b3',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,filter:['!',['has','hide_3d']],paint:{'fill-extrusion-color':dk?'#4d5f70':'#d9dde0'}},sym);d3Look();
- const L=(id,on,color,w)=>map.addLayer({id,type:'line',source:'r',filter:['==',['get','on'],on],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],11,w*.7,17,w*1.5]}});
+ adlar(dk);const KY=map.getStyle().layers,sym=KY.find(l=>l.type==='symbol')?.id,ust=KY.slice(KY.reduce((a,l,i)=>l.type!=='symbol'&&/transportation|building|water|land/.test(l['source-layer'])?i:a,-1)+1).find(l=>l.type==='symbol')?.id;if(map.getSource('openmaptiles'))map.addLayer({id:'b3',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,filter:['!',['has','hide_3d']],paint:{'fill-extrusion-color':dk?'#4d5f70':'#d9dde0'}},sym);d3Look();
+ const L=(id,on,color,w)=>map.addLayer({id,type:'line',source:'r',filter:['==',['get','on'],on],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':color,'line-width':['interpolate',['linear'],['zoom'],11,w*.7,17,w*1.5]}},ust); // rota adların altında kalır, sokak adı kapanmaz
  L('alt',false,dk?'#66727d':'#8d99a5',6);L('edge',true,dk?'#0a1420':'#fff',12);L('on',true,dk?'#5aa2ff':'#1467e0',8);L('jam','jam',dk?'#ff5a4d':'#d1261c',8);L('bad','bad','#f08c00',5);
  map.addSource('yk',{type:'geojson',data:EMPTY});map.addLayer({id:'yk',type:'line',source:'yk',filter:['==',['geometry-type'],'LineString'],layout:{'line-cap':'round'},paint:{'line-color':['match',['get','c'],1,dk?'#8a63b8':'#a986dc',2,dk?'#b48cf0':'#7a35c4',3,dk?'#e6d4ff':'#430a78','#f08c00'],'line-width':['interpolate',['linear'],['zoom'],10,2,17,7]}},'alt');map.addLayer({id:'ykp',type:'circle',source:'yk',filter:['==',['geometry-type'],'Point'],paint:{'circle-color':'#ffc21a','circle-stroke-color':'#14181c','circle-stroke-width':1.5,'circle-radius':['interpolate',['linear'],['zoom'],10,2,17,8]}},'alt');if(typeof ykDraw==='function')try{ykDraw()}catch{}
  draw();setTimeout(()=>document.querySelector('.maplibregl-ctrl-attrib')?.classList.remove('maplibregl-compact-show'),4000)});
@@ -90,7 +101,7 @@ function showPlaces(j,ek){const seen=new Set(),rows=[];
  if(ek)rows.push(ek);listResults(rows);return rows.length}
 
 // ---- planlama
-$('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;clearTimeout(sugT);$('q').blur();msg('Aranıyor…',0);
+$('search').onsubmit=async e=>{e.preventDefault();const q=$('q').value.trim();if(!q)return;clearTimeout(sugT);$('q').blur();{const t=!S.saving&&!S.adding&&turBul(q);if(t){yakinAc(t.k,t.m);return}}msg('Aranıyor…',0);
  try{const c=origin()||map.getCenter().toArray();
   const j=await yerAra(q,c);msg('');
   if(!showPlaces(j,j.servis||j.tam?null:ilceSatir(q,c)))msg('Sonuç yok. İlçe veya şehir adını da ekle.');else if(!j.iyi&&!tomVar())msg('Tam bu adres açık haritada yok. Ayarlar > Canlı trafik ve hız kısmına TomTom anahtarı girersen daha çok sokak ve kapı numarası bulunur.',9000);
@@ -152,8 +163,17 @@ function startWatch(){if(N){N.startLocation();return}
  if(!navigator.geolocation||S.watch!=null)return;
  S.watch=navigator.geolocation.watchPosition(p=>onPos(p.coords),e=>{if(e.code===1){navigator.geolocation.clearWatch(S.watch);S.watch=null}onPosErr(e.code)},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}
 $('d3Btn').onclick=()=>d3Set(!S.d3);d3UI();
-$('locate').onclick=()=>{if(S.nav){S.nav.follow=true;return}if(S.pos){S.manual=null;startFlag.remove();map.flyTo({center:S.pos,zoom:16,pitch:tilt()});if(S.dest)plan()}else startWatch()};
-map.on('dragstart',()=>{if(S.nav)S.nav.follow=false});
+$('locate').onclick=()=>{if(S.nav){if(S.nav.follow)S.uz=0;S.nav.follow=true;return}if(S.pos){S.manual=null;startFlag.remove();map.flyTo({center:S.pos,zoom:16,pitch:tilt()});if(S.dest)plan()}else startWatch()};
+// Sürerken yakınlaştırma kalıcıdır: hız değişince fark korunur. Konum düğmesi otomatiğe döndürür. Parmak ekrandayken kamera bekler.
+// (Harita zaten kayarken MapLibre kullanıcıya ait zoom olayı vermeyebiliyor; o yüzden dokunuş doğrudan dinlenir.)
+const uzTut=ms=>{if(S.nav)S.nav.pinch=Date.now()+ms},uzTutuk=n=>Date.now()<(n.pinch||0);let uzT;
+function uzBitir(){const n=S.nav;if(!n)return;n.pinch=0;n.uzT=Date.now();const d=map.getZoom()-n.oz;S.uz=Math.max(-5,Math.min(4,d))}
+{const C=map.getCanvasContainer(),iki=e=>e.touches.length>1;let var2=false;
+ for(const k of['touchstart','touchmove'])C.addEventListener(k,e=>{if(iki(e)){var2=true;uzTut(2000)}},{passive:true,capture:true});
+ for(const k of['touchend','touchcancel'])C.addEventListener(k,e=>{if(var2&&!iki(e)){var2=false;uzTut(400);clearTimeout(uzT);uzT=setTimeout(uzBitir,250)}},{passive:true,capture:true}); // kısa kayma da sayılsın
+ C.addEventListener('wheel',()=>{uzTut(600);clearTimeout(uzT);uzT=setTimeout(uzBitir,400)},{passive:true,capture:true});
+ map.on('dblclick',()=>{uzTut(700);clearTimeout(uzT);uzT=setTimeout(uzBitir,450)})}
+map.on('dragstart',e=>{const n=S.nav;if(n&&!uzTutuk(n)&&!(e.originalEvent?.touches?.length>1)&&Date.now()-(n.uzT||0)>400)n.follow=false});
 
 // ---- sürüş
 const speaking=()=>N?!!duck.on:!!window.speechSynthesis?.speaking;
@@ -161,11 +181,11 @@ function hush(){N?N.stopSpeak():window.speechSynthesis?.cancel();duck(false)}
 function say(t){if(S.mute||!t)return;if(N){N.speak(t);return}if(!window.speechSynthesis)return;hush();const u=new SpeechSynthesisUtterance(t);u.lang='tr-TR';u.onstart=()=>duck(true);u.onend=u.onerror=()=>duck(false);speechSynthesis.speak(u)}
 async function wake(){if(N){N.setActive(!!S.nav||!!S.free,T.on);return}try{S.wake=await navigator.wakeLock?.request('screen')}catch{}}
 document.addEventListener('visibilitychange',()=>{if((S.nav||S.free||T.on)&&!document.hidden)wake()});
-const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:false,last:0,hd:null});
+const newNav=r=>({r,i:0,at:0,off:0,said:{},fresh:Date.now(),follow:true,busy:false,last:0,hd:null,oz:17});
 function begin(sim){const r=S.routes[S.mode];if(!r)return;
  if(!sim&&!S.pos){msg('Sürüşü başlatmak için GPS konumu gerekiyor. Açık alana çıkıp biraz bekle.');return}
  if(S.free&&!sim){S.free=false;endLog();freeUI()}
- S.req++;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
+ S.req++;S.uz=0;S.nav=newNav(r);document.body.classList.add('navving');startFlag.remove();
  if(!sim){motionOk();store.set('navOn',Date.now());if(S.mode!=='kayit')saveRoute(r,S.dest,S.destName)}S.log=sim?null:{t:Date.now(),m:0,max:0,p:S.pos,name:S.destName};view('nav');theme();msg('');draw();yolPins();d3Look();wake();
  say(r.man[0].verbal_pre_transition_instruction||r.man[0].instruction);
  if(sim){let at=0;const v=14;let i=0;onFix(r.line[0],0,null,5);
@@ -181,16 +201,23 @@ function end(){clearInterval(S.sim);S.sim=null;S.nav=null;store.set('navOn','');
  view('plan');theme();msg('');d3Look();const sum=endLog();
  if(S.manual)startFlag.setLngLat(S.manual).addTo(map);
  if(S.pos)me.setLngLat(S.pos).addTo(map);else me.remove();sheet();draw();fit();return sum}
+// Gidiş dönüşte iki yön üst üste biner: varmadan dönüş çizgisine, dönerken gidişe atlama. Erken dönen, ters yöne gidişinden anlaşılır.
+const donAt=r=>r.don!==undefined?r.don:(r.don=r.man.find(m=>/dönüş noktası$/.test(m.instruction))?.at??null);
+function donSinir(n,hd){const r=n.r,D=donAt(r);if(D==null)return[0,Infinity];const k=Math.max(1,r.cum.findIndex(c=>c>=D-1));if(n.gecti)return[k,Infinity];
+ if(n.at>=D-40){n.gecti=true;n.i=k;return[k,Infinity]}
+ if(hd!=null&&n.at>300&&r.line[n.i+1]&&Math.abs(((hd-bearing(r.line[n.i],r.line[n.i+1])+540)%360)-180)>130){if((n.ters=(n.ters||0)+1)>=5){n.gecti=true;n.i=k;return[k,Infinity]}}else n.ters=0;
+ return[0,k]}
 function onFix(p,speed,heading,acc){
  me.setLngLat(p).addTo(map);const n=S.nav;if(!n)return;
  $('speed').firstChild.textContent=Math.round(speed*3.6);
- const r=n.r;let q=project(p,r,n.i-3,n.i+60);if(q.d>40){const g=project(p,r,0,Infinity);if(g.d<q.d-15)q=g}
- const moving=heading!=null&&!Number.isNaN(heading)&&speed>1.5;
+ const r=n.r,moving=heading!=null&&!Number.isNaN(heading)&&speed>1.5,[lo,hi]=donSinir(n,moving?heading:null);
+ let q=project(p,r,Math.max(lo,n.i-3),Math.min(hi,n.i+60));if(q.d>40){const g=project(p,r,lo,hi);if(g.d<q.d-15)q=g}
  const limit=Math.max(45,Math.min(100,acc*1.5));
  if(q.d>limit){me.setLngLat(p);if(++n.off>=3)reroute(p,moving?heading:null)}
  else{n.off=0;n.i=q.i;n.at=q.at;me.setLngLat(q.q)}
  n.hd=moving?heading:n.hd??bearing(r.line[n.i],r.line[n.i+1]);me.setRotation(n.hd);
- if(n.follow)map.easeTo({center:p,bearing:n.hd,pitch:S.d3?55:0,zoom:speed>22?15.5:17,offset:[0,innerHeight*.18],duration:pilVar()?0:900,easing:t=>t});
+ n.oz=speed>22?15.5:17;
+ if(n.follow&&!uzTutuk(n))map.easeTo({center:p,bearing:n.hd,pitch:S.d3?55:0,zoom:Math.max(10,Math.min(20,n.oz+(S.uz||0))),offset:[0,innerHeight*.18],duration:pilVar()?0:900,easing:t=>t});
  speedLimit(n,speed*3.6);
  n.p=p;hzWarn(p,n,speed);yolNav(n);stopCheck(p,n);fuelCheck(n);wayRide(n);gunNav(n);kapaliNav(n);
  const left=r.len-n.at;
