@@ -2,13 +2,13 @@ plugins { id 'com.android.application' version '8.7.3' }
 // Web uygulaması (index.html) APK'nın içine konur
 def web = layout.buildDirectory.dir('web')
 def copyWeb = tasks.register('copyWeb', Sync) {
-    from('../..') { include 'index.html', 'manifest.webmanifest', 'icon-*.png', 'jsqr.js' }
+    from('../..') { include 'index.html', 'manifest.webmanifest', 'icon-*.png', 'jsqr.js', 'zxing.js' }
     into web
 }
 android {
     namespace 'com.estnavi.app'
     compileSdk 34
-    defaultConfig { applicationId 'com.estnavi.app'; minSdk 26; targetSdk 34; versionCode 14; versionName "1.9" }
+    defaultConfig { applicationId 'com.estnavi.app'; minSdk 26; targetSdk 34; versionCode 15; versionName "1.9" }
     sourceSets.main.assets.srcDir web
     compileOptions { sourceCompatibility 17; targetCompatibility 17 }
     // İmza anahtarı depoda durmaz: EST_KEYSTORE ve EST_PASS ortam değişkenleri

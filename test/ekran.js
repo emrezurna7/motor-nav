@@ -1,7 +1,7 @@
 // Motor ekranı sayfası: kameradan ve fotoğraftan QR, Android'e giden veriler, durumlar, menü, karo çözme
 const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),assert=require('assert'),h={'access-control-allow-origin':'*'};
 const QR='http://www.carbit.com.cn/down/?modelid=66660736&sn=ABC123456789&action=8&ssid=DIRECT-go-CFMOTO-48FB4C&pwd=Ab12Cd34&auth=wpa2-psk&mac=48fb4c112233&name=CFMOTO-48FB4C';
-(async()=>{const srv=http.createServer((q,r)=>{const f=q.url==='/jsqr.js'?'jsqr.js':'index.html';r.setHeader('content-type',f==='jsqr.js'?'text/javascript':'text/html');r.end(fs.readFileSync(__dirname+'/../'+f))}).listen(0),dir=fs.mkdtempSync(path.join(os.tmpdir(),'est-')),url='http://localhost:'+srv.address().port;
+(async()=>{const srv=http.createServer((q,r)=>{const f=['/jsqr.js','/zxing.js'].includes(q.url)?q.url.slice(1):'index.html';r.setHeader('content-type',f!=='index.html'?'text/javascript':'text/html');r.end(fs.readFileSync(__dirname+'/../'+f))}).listen(0),dir=fs.mkdtempSync(path.join(os.tmpdir(),'est-')),url='http://localhost:'+srv.address().port;
 const W=640,H=480,gen=await chromium.launch(),g=await gen.newPage({viewport:{width:W,height:H}});
 // QR resmi: qrcode-generator; biraz eğik ve gri zeminli, gerçek kamera gibi
 await g.setContent('<body style="margin:0;background:#777;display:grid;place-items:center;height:100vh"><div id=q style="background:#fff;padding:14px;transform:rotate(7deg)"></div>');await g.addScriptTag({path:require.resolve('qrcode-generator')});
@@ -34,6 +34,21 @@ const e=await p.evaluate(()=>{L.length=0;msg('Dikkat, kasis');return new Promise
 await p.evaluate(()=>__est.ekran('hata','Motorun Wi-Fi’ı kapandı.'));assert.match(await p.textContent('#msg'),/Motor ekranı: Motorun/);await p.evaluate(()=>{L.length=0;ekPush();ekOpen()});assert.equal((await calls('dashDraw')).length,0,'bağlı değilken veri gitmemeli');assert(await p.isVisible('#ekAgain'));
 await p.selectOption('#ekMar','8');await p.click('#ekAgain');assert.deepEqual(await calls('dash'),[['dash',QR]]);assert.deepEqual((await calls('dashDraw')).filter(x=>x[1]==='bosluk').pop(),['dashDraw','bosluk','',8,0]);await p.click('#ekStop');assert.equal((await calls('dashStop')).length,1);assert(await p.isVisible('#ekScan'));
 await p.click('#ekLog');assert.equal((await calls('shareLog')).length,1);await p.click('#ekScan');await p.evaluate(()=>__est.back());assert(await p.isHidden('#tara'));await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>EK.cam),null);await p.evaluate(()=>__est.back());assert(await p.isHidden('#ekran'));
+// zor görüntüler (uydurma bilgiyle üretildi): dalgalanma, parlama, ters renk
+p=await mk(true);await p.evaluate(()=>ekOpen());
+for(const n of['dalga','parlama','ters']){await p.evaluate(()=>{L.length=0;ekStop()});await p.setInputFiles('#ekFile',__dirname+'/qr/'+n+'.jpg');await p.waitForFunction(()=>L.some(x=>x[0]==='dash'));assert.deepEqual((await calls('dash')),[['dash',QR]],n);console.log('zor görüntü okundu:',n)}
+assert.equal(await p.evaluate(()=>EK.zx),true,'ZXing kullanılmalı');await p.evaluate(()=>{ekStop();L.length=0});
+// yazıyı yapıştırma ve düz Wi-Fi kodu
+await p.fill('#ekMetin','merhaba');await p.click('#ekMetinB');assert.match(await p.textContent('#ekState'),/ağ bilgisi yok/);assert.equal((await calls('dash')).length,0);
+await p.fill('#ekMetin','  '+QR+' ');await p.click('#ekMetinB');assert.deepEqual(await calls('dash'),[['dash',QR]]);assert.equal(await p.inputValue('#ekMetin'),'');
+assert.deepEqual(await p.evaluate(()=>[qrAdres('WIFI:S:Motor\\;1;T:WPA;P:a\\:b&c;;'),qrAdres('WIFI:T:WPA;P:x;;'),qrAdres('https://a.b/?x=1')]),['http://wifi/?ssid=Motor%3B1&pwd=a%3Ab%26c','','']);
+if(process.env.SHOT){await p.evaluate(()=>{ekStop();$('ekMetin').scrollIntoView({block:'center'})});await p.screenshot({path:process.env.SHOT+'/ekran3.png'})}
+// vazgeçince ne yapacağını söyler; kamera ayarları varsa düğmeler çıkar
+await p.evaluate(()=>{ekStop();window.qrRead=qrRead=async()=>'';const T=MediaStreamTrack.prototype;window.AY=[];T.getCapabilities=()=>({zoom:{min:1,max:8,step:.1},torch:true,focusMode:['continuous','single-shot']});T.applyConstraints=async c=>{AY.push(c.advanced[0])}});
+await p.click('#ekScan');await p.waitForFunction(()=>EK.cam&&!$('taraF').hidden&&!$('taraZ').hidden);await p.click('#taraF');await p.fill('#taraZ','3');await p.waitForFunction(()=>EK.say);if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/ekran4.png'});
+const ay=JSON.stringify(await p.evaluate(()=>AY));assert(/"continuous"/.test(ay)&&/"torch":true/.test(ay)&&/"zoom":3/.test(ay),ay);await p.click('#taraX');assert.match(await p.textContent('#ekState'),/QR okunamadı \(\d+×\d+, \d+ kare\)/);
+// ZXing açılmazsa yedek okuyucu
+p=await mk(true);await p.route('**/zxing.js',r=>r.abort());await p.evaluate(()=>ekOpen());await p.setInputFiles('#ekFile',png);await p.waitForFunction(()=>L.some(x=>x[0]==='dash'));assert(!await p.evaluate(()=>EK.zx));console.log('yedek okuyucu tamam');
 // tarayıcıda: yalnızca açıklama
 p=await mk(false);await p.evaluate(()=>ekOpen());assert(await p.isVisible('#ekWeb'));assert(await p.isHidden('#ekApp'));
 assert.deepEqual(errs,[]);console.log('OK');process.exit()})().catch(e=>{console.error(e);process.exit(1)});

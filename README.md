@@ -82,7 +82,7 @@ ICON (`icon_seamless`): Türkiye ve Avrupa'da ICON-EU, dışında ICON Global; O
 `src/oda.js`: bir kez girilen grup telefonda kalır (`odalar`), uygulama açılınca mikrofon kapalı olarak geri bağlanır. Grubu kuran yöneticidir; odanın rotasını ve molalarını yalnızca o belirler. Sunucu olmadığından rota yöneticinin telefonundaki ECDSA anahtarıyla imzalanır, her telefon imzayı kendisi denetler. Yöneticilik imzalı bir kayıtla devredilir. Rota telefonlar arasında yayılır: yeni bağlanan, o anda bağlı olan herhangi birinden alır. Uygulama verisi silinirse yönetici anahtarı da gider, yeni grup kurmak gerekir. Test: `test/oda.js`.
 
 ## 1.6: Motor ekranı (CFMOTO MotoPlay)
-Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorda henüz denenmedi**, sahte ekranla (`test/gosterge.js`) sınandı.
+Menü > Motor ekranı: motorun QR'ı okutulur, uygulama motorun ağına katılır ve navigasyonu motorun ekranına yollar. Yalnızca Android 10 ve üstü. 450CL-C (2024) hedeflendi; **gerçek motorda ilk denemede kamera QR'ı okuyamadı; okuyucu ZXing'e geçirildi, bağlantı henüz doğrulanmadı**, sahte ekranla (`test/gosterge.js`) sınandı.
 - `DashQr` QR'ı okur, `DashWifi` ağa katılır, `DashLink` motorla konuşur, `DashPaint` resmi çizer, `DashVideo` H.264'e çevirir, `Dash` hepsini yönetir. Sayfa tarafı `src/ekran.js`.
 - Emülatör testi: `node test/android-ekran.js` (ffmpeg gerekir).
 

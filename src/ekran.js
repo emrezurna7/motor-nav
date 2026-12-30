@@ -10,20 +10,32 @@ function ekGo(raw){ // yalnızca bağlantı bilgisi olan QR
  store.set('ekQr',raw);EK.sent.clear();EK.route=null;EK.last='';EK.on=true;EK.st='wifi';ekUI('Motorun ağına bağlanılıyor…');N.dashDraw('bosluk','',+(store.get('ekMar')||0),0);N.dash(raw);return true}
 function ekStop(){N.dashStop();EK.on=false;EK.st='';EK.sent.clear();ekUI('Bağlantı kesildi.')}
 // ---- QR okuma
-let qrLib;const qrLoad=()=>qrLib||(qrLib=new Promise((r,x)=>{const s=document.createElement('script');s.src='jsqr.js';s.onload=r;s.onerror=()=>{qrLib=null;x(new Error('jsqr'))};document.head.append(s)}));
-function qrRead(src,w,h,max){const k=Math.min(1,max/Math.max(w,h)),c=EK.cv||(EK.cv=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);
- return window.jsQR(g.getImageData(0,0,c.width,c.height).data,c.width,c.height,{inversionAttempts:'attemptBoth'})?.data||''}
+// Asıl okuyucu ZXing (dalgalı, parlak ve ters renkli ekranı da okur); açılmazsa jsQR
+let qrLib;const qrJs=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>x(new Error(u));document.head.append(s)});
+const qrLoad=()=>qrLib||(qrLib=(async()=>{try{if(!window.ZXingWASM)await qrJs('zxing.js');const w=Uint8Array.from(atob(ZXW),c=>c.charCodeAt(0));await ZXingWASM.prepareZXingModule({overrides:{wasmBinary:w.buffer},fireImmediately:true});EK.zx=true}catch(e){console.warn('zxing',e);await qrJs('jsqr.js')}})().catch(e=>{qrLib=null;throw e}));
+async function qrRead(src,w,h,max,tur=0){const k=Math.min(1,max/Math.max(w,h)),c=EK.cv||(EK.cv=document.createElement('canvas'));c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.drawImage(src,0,0,c.width,c.height);const im=g.getImageData(0,0,c.width,c.height);
+ if(EK.zx){const L=(await ZXingWASM.readBarcodes(im,{formats:['QRCode'],tryHarder:true,maxNumberOfSymbols:4,binarizer:tur%2?'GlobalHistogram':'LocalAverage'})).map(x=>x.text).filter(Boolean);return L.find(qrAdres)||L[0]||''} // yan yana iki QR varsa bağlantı olanı
+ return window.jsQR(im.data,c.width,c.height,{inversionAttempts:'attemptBoth'})?.data||''}
+// QR'daki yazı: motorun adresi veya düz Wi-Fi kodu (WIFI:S:ad;P:şifre;;)
+function qrAdres(t){t=String(t||'').trim();if(/^WIFI:/i.test(t)){const m={};for(const x of t.slice(5).match(/(?:\\.|[^;\\])+/g)||[]){const i=x.indexOf(':');if(i>0)m[x.slice(0,i).toUpperCase()]=x.slice(i+1).replace(/\\(.)/g,'$1')}return m.S?'http://wifi/?ssid='+encodeURIComponent(m.S)+'&pwd='+encodeURIComponent(m.P||''):''}return/[?&]ssid=[^&]/i.test(t)?t:''}
 function camStop(){clearTimeout(EK.loop);EK.cam?.getTracks().forEach(t=>t.stop());EK.cam=null;$('ekVid').srcObject=null;show('tara',false)}
-async function ekScan(){show('tara',true);$('taraP').textContent='Kamera açılıyor…';
- try{await qrLoad();const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});
+const netle=(t,o)=>t.applyConstraints({advanced:[o]}).catch(()=>{});
+function camAyar(m){ // yakınlaştırma, ışık ve sürekli netleme: telefon destekliyorsa
+ const t=m.getVideoTracks()[0],C=t?.getCapabilities?.()||{};if(C.focusMode?.includes('continuous'))netle(t,{focusMode:'continuous'});
+ const z=$('taraZ'),f=$('taraF');show('taraZ',!!(C.zoom&&C.zoom.max>C.zoom.min));if(C.zoom){z.min=C.zoom.min;z.max=Math.min(C.zoom.max,C.zoom.min*6);z.step=C.zoom.step||.1;z.value=t.getSettings().zoom||C.zoom.min;z.oninput=()=>netle(t,{zoom:+z.value})}
+ show('taraF',!!C.torch);f.setAttribute('aria-pressed',false);f.onclick=()=>{const on=f.getAttribute('aria-pressed')!=='true';f.setAttribute('aria-pressed',on);netle(t,{torch:on})};
+ $('ekVid').onclick=e=>{const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;if(C.focusMode?.includes('single-shot'))netle(t,{focusMode:'single-shot',...(C.pointsOfInterest!==undefined?{pointsOfInterest:[{x,y}]}:{})}).then(()=>setTimeout(()=>{if(EK.cam===m&&C.focusMode.includes('continuous'))netle(t,{focusMode:'continuous'})},2500))}}
+async function ekScan(){show('tara',true);$('taraP').textContent='Kamera açılıyor…';show('taraZ',false);show('taraF',false);
+ try{await qrLoad();const m=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
   if($('tara').hidden){m.getTracks().forEach(t=>t.stop());return}
-  EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();$('taraP').textContent='Motorun ekranındaki QR’ı kareye getir.';
-  const step=()=>{if(EK.cam!==m)return;const q=v.videoWidth?qrRead(v,v.videoWidth,v.videoHeight,1000):'';
-   if(q){if(/[?&]ssid=./i.test(q)){camStop();ekGo(q);return}$('taraP').textContent='Bu, bağlantı QR’ı değil. MotoPlay sayfasındaki QR’ı göster.'}
-   EK.loop=setTimeout(step,180)};step()}
+  EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();camAyar(m);const t0=Date.now();let n=0,yan=0;$('taraP').textContent='Motorun ekranındaki QR’ı kareye getir.';
+  const step=async()=>{if(EK.cam!==m)return;let q='';try{if(v.videoWidth){q=await qrRead(v,v.videoWidth,v.videoHeight,n%3===2?1100:1920,n);n++}}catch(e){console.warn('qr',e)}if(EK.cam!==m)return;EK.say=v.videoWidth+'×'+v.videoHeight+', '+n+' kare';
+   if(q){const u=qrAdres(q);if(u){camStop();ekGo(u);return}yan=Date.now();$('taraP').textContent='QR okundu ama bağlantı QR’ı değil. Motorda MotoPlay sayfasındaki QR’ı göster.'}
+   else if(Date.now()-yan>4000){const s=(Date.now()-t0)/1000;$('taraP').textContent=s<7?'Motorun ekranındaki QR’ı kareye getir.':s%16<8?'Biraz uzaklaş veya yaklaş, telefonu hafif eğ. Netlemek için ekrana dokun.':'Motorun ekran parlaklığını kıs, güneşi gölgele.'}
+   EK.loop=setTimeout(step,120)};step()}
  catch(e){camStop();ekUI(e.name==='NotAllowedError'?'Kamera izni yok. Telefon ayarlarından kamera iznini aç veya QR’ın fotoğrafını seç.':'Kamera açılamadı. QR’ın fotoğrafını çekip “Fotoğraftan oku” düğmesini kullan.')}}
-async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjectURL(f);const i=new Image();i.src=u;await i.decode();let q='';for(const m of[1000,1800,600])if(!q)q=qrRead(i,i.naturalWidth,i.naturalHeight,m);
-  q?ekGo(q):ekUI('Fotoğrafta QR bulunamadı. Daha yakından ve net çek.')}catch{ekUI('Fotoğraf açılamadı.')}finally{if(u)URL.revokeObjectURL(u)}}
+async function ekFile(f){if(!f)return;let u;try{await qrLoad();u=URL.createObjectURL(f);const i=new Image();i.src=u;await i.decode();let q='';for(const m of[1800,1000,3000,600])for(const t of[0,1])if(!q)q=await qrRead(i,i.naturalWidth,i.naturalHeight,m,t);
+  q?ekGo(qrAdres(q)||q):ekUI('Fotoğrafta QR bulunamadı. Daha yakından ve net çek.')}catch{ekUI('Fotoğraf açılamadı.')}finally{if(u)URL.revokeObjectURL(u)}}
 // ---- yolları vektör karosundan çıkar: ekranı kapalı telefonda harita çizilmez, bu yüzden veri doğrudan gider
 const ROADS={motorway:5,trunk:4,primary:3,secondary:2,tertiary:1,minor:0,service:0,track:0,raceway:0};
 function mvt(buf,kinds){const b=new Uint8Array(buf),dec=new TextDecoder(),out=kinds?{sea:[],lake:[],wood:[]}:{r:[[],[],[],[],[],[]],w:[],g:[]};let p=0;
@@ -50,6 +62,6 @@ function ekState(){const n=S.nav,p=n||S.pos?me.getLngLat():null,o={dk:S.theme===
 function ekPush(){if(!EK.on)return;const r=S.nav?.r||null;if(r!==EK.route){EK.route=r;N.dashDraw('rota',JSON.stringify(r?{l:r.line.flatMap(p=>[+p[0].toFixed(6),+p[1].toFixed(6)]),j:(r.jams||[]).filter(s=>s.car-s.moto>1).map(s=>[s.i,s.j])}:{l:[]}),0,0)}
  const o=ekState(),t=JSON.stringify(o);if(t!==EK.last){EK.last=t;N.dashDraw('durum',t,0,0)}if(o.x)ekTiles([o.x,o.y])}
 setInterval(ekPush,1000);new MutationObserver(ekPush).observe($('msg'),{attributes:true,childList:true});
-$('ekX').onclick=()=>show('ekran',false);$('ekScan').onclick=ekScan;$('ekStop').onclick=ekStop;$('ekAgain').onclick=()=>ekGo(store.get('ekQr'));$('taraX').onclick=camStop;$('ekPick').onclick=()=>$('ekFile').click();$('ekFile').onchange=e=>{ekFile(e.target.files[0]);e.target.value=''};
+$('ekX').onclick=()=>show('ekran',false);$('ekScan').onclick=ekScan;$('ekStop').onclick=ekStop;$('ekAgain').onclick=()=>ekGo(store.get('ekQr'));$('taraX').onclick=()=>{const s=EK.cam&&EK.say;camStop();if(s)ekUI('QR okunamadı ('+s+'). Aşağıdaki “QR okunmuyorsa” bölümünü dene.')};$('ekMetinB').onclick=()=>{const u=qrAdres($('ekMetin').value);if(!u){ekUI('Bu yazıda motorun ağ bilgisi yok. QR’dan çıkan yazının tamamını yapıştır.');$('ekState').scrollIntoView({block:'center'});return}$('ekMetin').value='';ekGo(u);$('ekState').scrollIntoView({block:'center'})};$('ekPick').onclick=()=>$('ekFile').click();$('ekFile').onchange=e=>{ekFile(e.target.files[0]);e.target.value=''};
 $('ekMar').onchange=e=>{store.set('ekMar',e.target.value);if(ekOk())N.dashDraw('bosluk','',+e.target.value,0)};$('ekLog').onclick=()=>N.shareLog();
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&EK.cam)camStop()});

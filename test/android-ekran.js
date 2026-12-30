@@ -12,7 +12,7 @@ const QR='http://www.carbit.com.cn/down/?modelid=66660736&action=8&ssid=DIRECT-g
  if(process.env.CI)sh('pm disable-user --user 0 com.google.android.gms');
  adb('emu','geo','fix','29.0253','40.9903');sh('am start -W -n com.estnavi.app/.MainActivity');{let ok=false;for(let i=0;i<4&&!ok;i++)try{await connect();await until("document.readyState==='complete'&&typeof EK!=='undefined'");ok=true}catch(e){console.log('açılış beklemesi:',e.message)}assert(ok,'sayfa açılmadı')} // yeni açılmış emülatörde ilk bağlantı boşa düşebiliyor
  
- assert.equal(await ev("qrLoad().then(()=>typeof jsQR)"),'function','QR okuyucu APK içinde yok');
+ assert.equal(await ev("qrLoad().then(()=>!!EK.zx)"),true,'QR okuyucu (ZXing) APK içinde açılmadı');
  // gerçek Wi-Fi Direct yolu: motor yokken çökmeden anlaşılır biçimde bitmeli (durdurarak kısa kes)
  await ev("ekOpen();ekGo("+JSON.stringify(QR)+");0");await sleep(6000);console.log('motor yokken:',await ev("EK.st+' | '+$('ekState').textContent"));await ev("ekStop();0");await sleep(1500);console.log(await ev("N.dashLog()"));assert(!(await ev("N.dashLog()")).includes('Ab12Cd34'),'şifre kayıtta');
  const g=setInterval(()=>{try{adb('emu','geo','fix','29.0253','40.9903')}catch{}},1500);await until('!!S.pos',40);clearInterval(g);

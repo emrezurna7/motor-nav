@@ -21,7 +21,7 @@ MOTO-HUB (AGPL-3.0), https://github.com/vincenzobpt/moto-hub (akış sözleşmes
 
 Kütüphaneler
 ------------
-MapLibre GL JS (BSD-3-Clause), PeerJS (MIT), jsQR (Apache-2.0), Overpass yazı tipi (OFL-1.1)
+MapLibre GL JS (BSD-3-Clause), PeerJS (MIT), zxing-wasm (MIT) ve zxing-cpp (Apache-2.0), jsQR (Apache-2.0), Overpass yazı tipi (OFL-1.1)
 
 CFMOTO, MotoPlay, EasyConn ve Carbit kendi sahiplerinin markalarıdır. EST Navi
 bağımsızdır; bu firmalarla ilgisi yoktur ve onlar tarafından onaylanmamıştır.
