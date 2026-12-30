@@ -21,7 +21,7 @@ const TILE=Buffer.from([...f(3,[...f(1,st('transportation')),...feat(2,[0,0],[[1
 let p=await mk(true);const calls=k=>p.evaluate(k=>L.filter(x=>x[0]===k),k),txt=()=>p.textContent('#ekState');
 await p.evaluate(()=>__est.fix(41,29,0,null,5));await p.click('#menuBtn');await p.click('#menuBody .mn:has-text("Motor ekranı")');assert(await p.isVisible('#ekScan'));assert(await p.isHidden('#ekAgain'));assert(await p.isHidden('#ekWeb'));if(process.env.SHOT)await p.screenshot({path:process.env.SHOT+'/ekran1.png'});
 // bağlantı QR'ı olmayan fotoğraf
-await p.setInputFiles('#ekFile',path.join(dir,'baska.png'));await p.waitForFunction(()=>/bağlantı QR/.test(document.getElementById('ekState').textContent));assert.equal((await calls('dash')).length,0);
+await p.setInputFiles('#ekFile',path.join(dir,'baska.png'));await p.waitForFunction(()=>/uygulama indirme QR/.test(document.getElementById('ekState').textContent));assert.equal((await calls('dash')).length,0);
 // canlı kamera
 await p.click('#ekScan');await p.waitForFunction(()=>L.some(x=>x[0]==='dash'));assert.deepEqual(await calls('dash'),[['dash',QR]]);assert(await p.isHidden('#tara'));assert.equal(await p.evaluate(()=>EK.cam),null);assert(await p.isVisible('#ekStop'));console.log('kamera: QR okundu');
 await p.waitForFunction(()=>L.some(x=>x[1]==='karo'));const k=(await calls('dashDraw')).find(x=>x[1]==='karo');assert.deepEqual(JSON.parse(k[2]),{r:[[],[],[],[[10,20,300,20,300,-50]],[],[]],w:[[0,0,100,0,100,100]],g:[]});assert.deepEqual(k.slice(3),[Math.floor((29+180)/360*16384),await p.evaluate(()=>ty(41,14))]);

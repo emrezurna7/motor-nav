@@ -21,7 +21,7 @@ final class DashQr {
         DashQr r = new DashQr();
         r.ssid = m.getOrDefault("ssid", "").trim(); r.pwd = m.getOrDefault("pwd", ""); r.model = m.getOrDefault("modelid", ""); r.ip = m.getOrDefault("ip", "");
         try { r.action = Integer.parseInt(m.getOrDefault("action", "0").trim()); } catch (NumberFormatException ignored) {}
-        String x = m.getOrDefault("mac", "").replaceAll("[^0-9A-Fa-f]", "").toLowerCase(Locale.ROOT);
+        String x = m.getOrDefault("mac", m.getOrDefault("bm", "")).replaceAll("[^0-9A-Fa-f]", "").toLowerCase(Locale.ROOT);
         if (x.length() == 12) r.mac = x.replaceAll("(..)(?!$)", "$1:");
         return r.ssid.isEmpty() ? null : r;
     }

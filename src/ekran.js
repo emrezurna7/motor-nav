@@ -5,8 +5,9 @@ const ekOk=()=>!!(N&&N.dash);
 __est.ekran=(s,t)=>{const was=EK.st;EK.st=s;EK.on=s!=='hata';if(!EK.on)EK.sent.clear();ekUI(t);if(EK.on)ekPush();if(s==='yayin'&&was!==s)msg('Navigasyon motorunun ekranında.');else if(s==='hata'&&$('ekran').hidden)msg('Motor ekranı: '+t,9000)};
 function ekUI(t){if(t!=null)$('ekState').textContent=t;$('ekState').dataset.s=EK.st;show('ekState',!!$('ekState').textContent);show('ekStop',EK.on);show('ekScan',!EK.on);show('ekAgain',!EK.on&&!!store.get('ekQr'));show('ekPick',!EK.on)}
 function ekOpen(){show('ekran',true);const a=ekOk();show('ekApp',a);show('ekWeb',!a);$('ekMar').value=store.get('ekMar')||'0';ekUI()}
+const qrNe=t=>/downsdk|\/down\b|download/i.test(t)?'Bu, uygulama indirme QR’ı; bağlantı QR’ı değil.':/vin:|engine:/i.test(t)?'Bu, motorun kimlik QR’ı; bağlantı QR’ı değil.':/action=128|[?&]bm=/i.test(t)?'Motor, telefonun kendi internet paylaşımına bağlanmak istiyor. Bu bağlantı QR’ı henüz desteklenmiyor.':'Bu QR bağlantı QR’ı değil.';
 function ekGo(raw){ // yalnızca bağlantı bilgisi olan QR
- if(!/[?&]ssid=./i.test(raw)){ekUI('Bu QR bağlantı QR’ı değil. Motorda MotoPlay sayfasındaki QR’ı okut.');return false}
+ if(!/[?&]ssid=./i.test(raw)){ekUI(qrNe(raw)+' Motorda MotoPlay sayfasındaki QR’ı okut.');return false}
  store.set('ekQr',raw);EK.sent.clear();EK.route=null;EK.last='';EK.on=true;EK.st='wifi';ekUI('Motorun ağına bağlanılıyor…');N.dashDraw('bosluk','',+(store.get('ekMar')||0),0);N.dash(raw);return true}
 function ekStop(){N.dashStop();EK.on=false;EK.st='';EK.sent.clear();ekUI('Bağlantı kesildi.')}
 // ---- QR okuma
@@ -30,7 +31,7 @@ async function ekScan(){show('tara',true);$('taraP').textContent='Kamera açıl�
   if($('tara').hidden){m.getTracks().forEach(t=>t.stop());return}
   EK.cam=m;const v=$('ekVid');v.srcObject=m;await v.play();camAyar(m);const t0=Date.now();let n=0,yan=0;$('taraP').textContent='Motorun ekranındaki QR’ı kareye getir.';
   const step=async()=>{if(EK.cam!==m)return;let q='';try{if(v.videoWidth){q=await qrRead(v,v.videoWidth,v.videoHeight,n%3===2?1100:1920,n);n++}}catch(e){console.warn('qr',e)}if(EK.cam!==m)return;EK.say=v.videoWidth+'×'+v.videoHeight+', '+n+' kare';
-   if(q){const u=qrAdres(q);if(u){camStop();ekGo(u);return}yan=Date.now();$('taraP').textContent='QR okundu ama bağlantı QR’ı değil. Motorda MotoPlay sayfasındaki QR’ı göster.'}
+   if(q){const u=qrAdres(q);if(u){camStop();ekGo(u);return}yan=Date.now();$('taraP').textContent=qrNe(q)+' Motorda MotoPlay sayfasındaki QR’ı göster.'}
    else if(Date.now()-yan>4000){const s=(Date.now()-t0)/1000;$('taraP').textContent=s<7?'Motorun ekranındaki QR’ı kareye getir.':s%16<8?'Biraz uzaklaş veya yaklaş, telefonu hafif eğ. Netlemek için ekrana dokun.':'Motorun ekran parlaklığını kıs, güneşi gölgele.'}
    EK.loop=setTimeout(step,120)};step()}
  catch(e){camStop();ekUI(e.name==='NotAllowedError'?'Kamera izni yok. Telefon ayarlarından kamera iznini aç veya QR’ın fotoğrafını seç.':'Kamera açılamadı. QR’ın fotoğrafını çekip “Fotoğraftan oku” düğmesini kullan.')}}

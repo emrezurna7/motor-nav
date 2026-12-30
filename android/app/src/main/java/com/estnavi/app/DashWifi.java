@@ -24,7 +24,7 @@ final class DashWifi {
     private ConnectivityManager.NetworkCallback cb;
     private volatile Network net;
     private volatile WifiP2pInfo info;
-    private volatile String iface;
+    private volatile String iface, peer; // peer: motorun arama listesindeki gerçek adresi
     private volatile boolean stop, asked, lost;
     private volatile int refused;
     Inet4Address me, bike;
@@ -34,7 +34,7 @@ final class DashWifi {
     /** Bağlanana kadar bekler. */
     void join(DashQr q) throws Exception {
         boolean direct = q.ssid.startsWith("DIRECT-"), p = q.p2p() && !q.ap() || direct && (q.p2p() || !q.ap());
-        if (p) try { p2p(q, q.ap() ? 15000 : 40000); return; } catch (Fail e) { if (!q.ap() || stop) throw e; log.accept(e.getMessage() + " Öbür yol deneniyor."); leaveP2p(); }
+        if (p) try { p2p(q, q.ap() ? 15000 : 40000); return; } catch (Fail e) { if (stop || !q.ap() && q.pwd.length() < 8) throw e; log.accept(e.getMessage() + " Öbür yol deneniyor."); leaveP2p(); }
         ap(q);
     }
     private final class Did implements WifiP2pManager.ActionListener {
@@ -55,12 +55,15 @@ final class DashWifi {
                 asked = true; again = System.currentTimeMillis() + 2500;
                 WifiP2pConfig k = null;
                 if (q.ssid.startsWith("DIRECT-") && q.pwd.length() >= 8 && refused < 3) try { k = new WifiP2pConfig.Builder().setNetworkName(q.ssid).setPassphrase(q.pwd).enablePersistentMode(false).build(); } catch (RuntimeException e) { log.accept("ad uygun değil: " + e.getMessage()); }
-                if (k == null && !q.mac.isEmpty()) { k = new WifiP2pConfig(); k.deviceAddress = q.mac; k.wps.setup = WpsInfo.PBC; }
+                String mac = peer != null ? peer : q.mac;
+                if (k == null && !mac.isEmpty()) { // bazı telefonlar arama sürerken adresle katılmayı reddediyor
+                    k = new WifiP2pConfig(); k.deviceAddress = mac; k.wps.setup = WpsInfo.PBC; p2p.stopPeerDiscovery(ch, null); nap(300);
+                }
                 if (k == null) throw new Fail("Motorun ağına girilemedi. Motorda QR ekranını yenileyip tekrar okut.");
-                p2p.connect(ch, k, new Did(k.deviceAddress != null && k.deviceAddress.equals(q.mac) ? "katıl (adres)" : "katıl (ad)"));
+                p2p.connect(ch, k, new Did(!mac.isEmpty() && mac.equals(k.deviceAddress) ? "katıl (adres)" : "katıl (ad)"));
             }
-            if (asked && System.currentTimeMillis() > again + 17500) { p2p.cancelConnect(ch, null); asked = false; refused++; log.accept("yanıt yok, yeniden"); } // sessiz kalan istek
-            look(); nap(500);
+            if (asked && System.currentTimeMillis() > again + 17500) { p2p.cancelConnect(ch, null); asked = false; refused++; log.accept("yanıt yok, yeniden"); p2p.discoverPeers(ch, new Did("arama")); } // sessiz kalan istek
+            look(); peers(q); nap(500);
             WifiP2pInfo i = info;
             if (i == null || !i.groupFormed) continue;
             if (i.isGroupOwner) throw new Fail("Telefon ağı kendisi kurdu. Telefonun Wi-Fi'ını kapatıp aç, tekrar dene.");
@@ -73,6 +76,25 @@ final class DashWifi {
     private void look() {
         p2p.requestConnectionInfo(ch, i -> info = i);
         p2p.requestGroupInfo(ch, g -> iface = g == null ? null : g.getInterface());
+    }
+    /** Motoru arama listesinde bul: adres QR'dakiyle aynı ya da son hanesi bir kaymış olabilir, yoksa ada bakılır. */
+    private void peers(DashQr q) {
+        if (peer != null) return;
+        p2p.requestPeers(ch, l -> {
+            if (peer != null) return;
+            String byName = null;
+            for (WifiP2pDevice d : l.getDeviceList()) {
+                if (near(q.mac, d.deviceAddress)) { found(d.deviceAddress, l, "adresten"); return; }
+                if (d.deviceName != null && d.deviceName.length() > 3 && (d.deviceName.equalsIgnoreCase(q.ssid) || q.ssid.toLowerCase(Locale.ROOT).endsWith("-" + d.deviceName.toLowerCase(Locale.ROOT)))) byName = d.deviceAddress;
+            }
+            if (byName != null) found(byName, l, "adından");
+        });
+    }
+    private void found(String a, WifiP2pDeviceList l, String how) { peer = a.toLowerCase(Locale.ROOT); log.accept("motor listede " + how + " bulundu (" + l.getDeviceList().size() + " cihaz)"); }
+    static boolean near(String a, String b) {
+        if (a == null || b == null || a.length() != 17 || b.length() != 17) return false;
+        if (a.equalsIgnoreCase(b)) return true;
+        try { return a.regionMatches(true, 0, b, 0, 15) && Math.abs(Integer.parseInt(a.substring(15), 16) - Integer.parseInt(b.substring(15), 16)) == 1; } catch (NumberFormatException e) { return false; }
     }
     private Inet4Address mine() throws SocketException {
         for (NetworkInterface n : Collections.list(NetworkInterface.getNetworkInterfaces())) {
