@@ -51,7 +51,7 @@ Rapor (`src/rapor.js`): günlük, haftalık, aylık kilometre, rekorlar, aylık 
 ## 1.6: Köprü ve otoyol ücretleri
 `src/ucret.js` rotadaki köprü, tünel ve otoyolları bulur, motosiklet (6. sınıf) tutarını kendisi yazar. Otoyol kilometresi Valhalla'nın yol verisinden gelir, tutar `ucret.json` içindeki [km, TL] noktaları arasında oranlanır; bu yüzden tahmindir. Elle yazılan tutar önceliklidir ve hatırlanır.
 
-Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı.
+Tarife değişince yalnızca `ucret.json` güncellenir (`d`: yürürlük tarihi): uygulamalar dosyayı günde bir kez `emrezurna7.github.io/motor-nav/ucret.json` adresinden alır, yeni APK gerekmez. `node build.js` aynı dosyayı uygulamanın içine de koyar. Yeni tarife, ondan önce elle yazılmış tutarların yerine geçer. İlk tablo 1 Temmuz 2026 tarifesinden, otoyollar.net'teki açık sayfalardan derlendi; Avrasya Tüneli tutarı haberlerden alındı. 1 Ocak 2027 tablosu Karayolları'nın resmî PDF'lerinden (kgm.gov.tr, Otoyol ve Köprü Geçiş Ücretleri) aynı gişe çiftleriyle alındı: `o5` iki kesimin toplamıdır (Bursa Kuzey'e kadar + Bursa Batı'dan sonra), `o6` ve `kmy` köprü ücreti düşülmüş halidir. Avrasya Tüneli'nin 2027 tutarı 2 Ocak'ta açıklanmamıştı, Temmuz 2026 tutarı duruyor.
 
 ## 1.9.2: Motorun ağına katılma
 
